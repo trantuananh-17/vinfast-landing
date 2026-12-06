@@ -1,0 +1,43 @@
+import sanitizeHtml from "sanitize-html";
+
+export function isArticleHtml(content: string) {
+  const t = content.trim();
+  return t.startsWith("<") && /<\/[a-z][\s\S]*>/i.test(t);
+}
+
+export function bodyForEditor(content: string) {
+  const t = content.trim();
+  if (!t) return "";
+  return t;
+}
+
+const allowedTags = sanitizeHtml.defaults.allowedTags.concat([
+  "img",
+  "h1",
+  "h2",
+  "h3",
+  "u",
+  "span",
+]);
+
+export function sanitizeArticleHtml(html: string) {
+  return sanitizeHtml(html, {
+    allowedTags,
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      "*": ["style", "class"],
+      a: ["href", "title", "class", "target", "rel"],
+      img: ["src", "alt", "title", "width", "height"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan"],
+    },
+    allowedStyles: {
+      "*": {
+        "font-size": [/^\d+(px|em|rem|%)$/],
+        "line-height": [/^\d+(\.\d+)?(px|em|rem|%)?$/],
+        "text-align": [/^(left|right|center|justify)$/],
+        "font-family": [/.*/],
+      },
+    },
+  });
+}

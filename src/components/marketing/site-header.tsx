@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { Menu } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+const sections = [
+  { id: "xe", label: "Xe máy điện" },
+  { id: "uudai", label: "Ưu đãi" },
+  { id: "dichvu", label: "Dịch vụ" },
+  { id: "tintuc", label: "Tin tức" },
+  { id: "lienhe", label: "Liên hệ" },
+] as const;
+
+function headerOffsetPx() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(
+    "--site-header-offset",
+  );
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 88;
+}
+
+/** Cuộn ít hơn vài px để tiêu đề section sát dưới navbar (trừ khoảng trắng thừa). */
+const SCROLL_ANCHOR_NUDGE_UP = 14;
+
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top =
+    el.getBoundingClientRect().top +
+    window.scrollY -
+    headerOffsetPx() +
+    SCROLL_ANCHOR_NUDGE_UP;
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  window.history.pushState(null, "", `#${id}`);
+}
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    if (!header) return;
+
+    const sync = () => {
+      document.documentElement.style.setProperty(
+        "--site-header-offset",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(header);
+    window.addEventListener("resize", sync);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    const id = window.setTimeout(() => scrollToSection(hash), 0);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
+
+  const onSectionClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+      setOpen(false);
+      if (pathname !== "/") return;
+      e.preventDefault();
+      scrollToSection(id);
+    },
+    [pathname],
+  );
+
+  return (
+    <header
+      data-site-header
+      className="sticky top-0 z-50 border-b border-[#e8edf3] bg-white/95 backdrop-blur"
+    >
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6">
+        <Link href="/" className="leading-tight">
+          <span className="text-xl font-black tracking-wide sm:text-2xl">
+            VINFAST
+          </span>
+          <small className="mt-1 block text-[11px] font-semibold tracking-[0.25em] text-[#4773a6]">
+            VÂN CANH · 3S
+          </small>
+        </Link>
+
+        <div className="hidden items-center gap-6 text-sm font-semibold md:flex">
+          {sections.map((l) => (
+            <Link
+              key={l.id}
+              href={`/#${l.id}`}
+              onClick={(e) => onSectionClick(e, l.id)}
+              className="text-foreground/90 hover:text-primary"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button asChild className="hidden sm:inline-flex">
+            <Link href="/#lienhe" onClick={(e) => onSectionClick(e, "lienhe")}>
+              Đăng ký lái thử
+            </Link>
+          </Button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="md:hidden">
+                <Menu className="size-5" />
+                <span className="sr-only">Mở menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="w-[min(100%,20rem)] gap-0 border-0 border-l-0 p-0 shadow-xl sm:max-w-xs"
+            >
+              <SheetHeader className="space-y-0 border-b border-[#e8edf3] p-0">
+                <div className="flex items-center px-5 py-4 pr-12">
+                  <Link
+                    href="/"
+                    className="leading-tight"
+                    onClick={() => setOpen(false)}
+                  >
+                    <span className="text-base font-black tracking-wide">
+                      VINFAST
+                    </span>
+                    <small className="mt-0.5 block text-[9px] font-semibold tracking-[0.2em] text-[#4773a6]">
+                      VÂN CANH · 3S
+                    </small>
+                  </Link>
+                  <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
+                </div>
+              </SheetHeader>
+              <nav className="flex flex-col px-4 py-3 text-base font-semibold">
+                {sections.map((l) => (
+                  <Link
+                    key={l.id}
+                    href={`/#${l.id}`}
+                    onClick={(e) => onSectionClick(e, l.id)}
+                    className="rounded-md px-3 py-3.5 text-foreground/90 transition-colors hover:bg-[#f0f4f9] hover:text-primary"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+                <Button asChild className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]">
+                  <Link
+                    href="/#lienhe"
+                    onClick={(e) => onSectionClick(e, "lienhe")}
+                  >
+                    Đăng ký lái thử
+                  </Link>
+                </Button>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </nav>
+    </header>
+  );
+}

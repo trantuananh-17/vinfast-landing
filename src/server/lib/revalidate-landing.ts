@@ -1,0 +1,15 @@
+import { revalidatePath, revalidateTag } from "next/cache";
+
+export const LANDING_VEHICLES_TAG = "landing-vehicles";
+export const LANDING_PROMO_TAG = "landing-promo";
+
+/** Gọi sau khi admin sửa danh mục xe để trang chủ không giữ bản cache cũ. */
+export function revalidateLandingVehicles() {
+  revalidateTag(LANDING_VEHICLES_TAG, { expire: 0 });
+  revalidatePath("/");
+}
+
+export function revalidateLandingPromo() {
+  revalidateTag(LANDING_PROMO_TAG, { expire: 0 });
+  revalidatePath("/");
+}

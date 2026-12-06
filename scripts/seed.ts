@@ -1,0 +1,126 @@
+import fs from "fs";
+import path from "path";
+import { db, pool } from "../src/server/db/client";
+import { blogPosts, landingPromo, vehicles } from "../src/server/db/schema";
+import { slugify } from "../src/server/lib/slug";
+import { blogSeedData } from "./seed-data";
+
+const catalogOnly = new Set([
+  "Flazz",
+  "ZGoo",
+  "Evo Grand",
+  "Evo Grand Lite",
+  "Evo Lite Neo",
+  "Feliz 2025",
+  "Vero X",
+]);
+
+function loadLegacyData() {
+  const html = fs.readFileSync(
+    path.join(process.cwd(), "legacy/index.html"),
+    "utf8",
+  );
+  const dataRaw = html.match(
+    /const data = (\[[\s\S]*?\]);\s*\n\s*const catalogue/,
+  )?.[1];
+  const catalogueRaw = html.match(
+    /const catalogue = (\{[\s\S]*\});\s*\n\s*data\.forEach/,
+  )?.[1];
+  if (!dataRaw || !catalogueRaw) {
+    throw new Error("Could not parse legacy index.html");
+  }
+  // eslint-disable-next-line no-eval
+  const data = eval(dataRaw) as Array<
+    [string, number, number | null, string, string?]
+  >;
+  const catalogue = JSON.parse(catalogueRaw) as Record<
+    string,
+    { photos: { src: string; label: string }[]; source: string }
+  >;
+  return { data, catalogue };
+}
+
+async function seedVehicles() {
+  const { data, catalogue } = loadLegacyData();
+  await db.delete(vehicles);
+  let order = 0;
+  for (const row of data) {
+    const [name, priceWithBattery, priceRentBattery, category] = row;
+    const cat = catalogue[name];
+    if (!cat) continue;
+    const colorVariants = cat.photos.map((p, i) => ({
+      id: slugify(p.label),
+      label: p.label,
+      imageSrc: `/${p.src}`,
+      sort: i,
+    }));
+    const heroImageSrc = colorVariants[0]?.imageSrc ?? null;
+    const defaultColorId = colorVariants[0]?.id ?? null;
+    const specNote =
+      name === "Amio S"
+        ? "Amio S có bàn đạp, dùng pin LFP và phanh cơ. Hãng công bố tốc độ tối đa khoảng 25 km/h ở chế độ Sport với người lái 65 kg, quãng đường khoảng 65 km/lần sạc và công suất tối đa khoảng 800 W."
+        : null;
+    await db.insert(vehicles).values({
+      name,
+      slug: slugify(name),
+      category,
+      priceWithBattery: String(priceWithBattery),
+      priceRentBattery:
+        priceRentBattery != null ? String(priceRentBattery) : null,
+      heroImageSrc,
+      gallery: colorVariants,
+      defaultColorId,
+      vinfastSourceUrl: cat.source,
+      specNote,
+      catalogOnlyPriceLabel: catalogOnly.has(name),
+      isPublished: true,
+      sortOrder: order++,
+    });
+  }
+  console.log(`Seeded ${data.length} vehicles.`);
+}
+
+async function seedBlog() {
+  await db.delete(blogPosts);
+  for (const post of blogSeedData) {
+    const { publishedAt, ...rest } = post;
+    await db.insert(blogPosts).values({
+      ...rest,
+      status: "published",
+      publishedAt: publishedAt ? new Date(publishedAt) : new Date("2026-12-04"),
+    });
+  }
+  console.log(`Seeded ${blogSeedData.length} blog posts.`);
+}
+
+async function seedPromo() {
+  await db
+    .insert(landingPromo)
+    .values({
+      id: "default",
+      dateLabel: "06–20.12.2026",
+      title: "Tuần lễ khai trương VinFast Vân Canh",
+      subtitle: "Mũ bảo hiểm · Áo mưa · Quà tặng khai trương",
+      ctaLabel: "Tìm hiểu ưu đãi",
+      ctaHref: "#lienhe",
+      themeId: "vinfast-sky",
+      isActive: true,
+    })
+    .onConflictDoNothing();
+}
+
+async function main() {
+  await seedPromo();
+  await seedVehicles();
+  await seedBlog();
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@vinfast-vancanh.local";
+  console.log(
+    `Seed done. Create admin via: curl -X POST ${process.env.APP_URL ?? "http://localhost:3000"}/api/auth/sign-up/email -d '{"email":"${adminEmail}","password":"...","name":"Admin"}' (set ALLOW_PUBLIC_SIGNUP=true once) or use better-auth CLI.`,
+  );
+  await pool.end();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
