@@ -77,6 +77,12 @@ export type BlogSummary = {
   viewCount: number;
 };
 
+export async function getPublicVehicleBySlug(slug: string) {
+  return fetchLanding<VehiclePublic>(`/vehicles/${encodeURIComponent(slug)}`, {
+    cacheTags: [LANDING_VEHICLES_TAG],
+  });
+}
+
 export async function getPublicVehicles(params?: {
   category?: string;
   search?: string;

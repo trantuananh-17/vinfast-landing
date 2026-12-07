@@ -17,6 +17,15 @@ export function resolveDefaultColorId(
   return variants[0]?.id ?? null;
 }
 
+/** PDP pill: "VinFast Amio S màu Đỏ Tươi" → "Đỏ Tươi". */
+export function shortColorLabel(label: string): string {
+  const match = label.match(/màu\s+(.+)$/iu);
+  if (match?.[1]) return match[1].trim();
+  const em = label.split("—").pop()?.trim();
+  if (em) return em;
+  return label;
+}
+
 export function pickHeroImage(
   variants: VehicleColorVariant[],
   defaultColorId?: string | null,

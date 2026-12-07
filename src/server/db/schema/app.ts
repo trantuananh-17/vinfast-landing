@@ -54,6 +54,7 @@ export const contactSubmissions = pgTable("contact_submissions", {
   id: uuid("id").primaryKey().defaultRandom(),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull(),
+  email: text("email"),
   interestedVehicleId: uuid("interested_vehicle_id"),
   interestedModelName: text("interested_model_name"),
   message: text("message"),

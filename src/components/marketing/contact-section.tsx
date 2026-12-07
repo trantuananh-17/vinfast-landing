@@ -8,8 +8,13 @@ export function ContactSection({ vehicles }: { vehicles: VehiclePublic[] }) {
   return (
     <section
       id="lienhe"
-      className="mx-auto grid max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-16"
+      className="relative mx-auto grid max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-16"
     >
+      <div
+        id="tuvan"
+        className="pointer-events-none absolute top-0 scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))]"
+        aria-hidden
+      />
       <FadeIn>
         <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
           Ghé thăm showroom

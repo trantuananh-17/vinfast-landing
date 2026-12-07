@@ -4,7 +4,13 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { VehiclePdpSubnavBar } from "@/components/marketing/vehicle-pdp/vehicle-pdp-subnav-bar";
 import { Button } from "@/components/ui/button";
+import {
+  isPdpPathname,
+  PDP_LEAD_FOOTER_ID,
+  scrollToPdpSection,
+} from "@/lib/vehicle-pdp-scroll";
 import {
   Sheet,
   SheetContent,
@@ -46,7 +52,10 @@ function scrollToSection(id: string) {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [pdpModelName, setPdpModelName] = useState<string | null>(null);
+  const [pdpSubnavActive, setPdpSubnavActive] = useState(false);
   const pathname = usePathname();
+  const isPdp = isPdpPathname(pathname);
 
   useEffect(() => {
     const header = document.querySelector<HTMLElement>("[data-site-header]");
@@ -69,12 +78,60 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (!isPdp) return;
+    const readModel = () => {
+      setPdpModelName(
+        document.documentElement.dataset.pdpModel?.trim() || null,
+      );
+    };
+    readModel();
+    const observer = new MutationObserver(readModel);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-pdp-model"],
+    });
+    return () => observer.disconnect();
+  }, [isPdp]);
+
+  useEffect(() => {
+    if (!isPdp || !pdpModelName) return;
+
+    const sync = () => {
+      const hero = document.querySelector<HTMLElement>(
+        '[data-ebike-pdp-section="hero"]',
+      );
+      if (!hero) {
+        setPdpSubnavActive(window.scrollY > 200);
+        return;
+      }
+      /** Hiện subnav ~150px sau khi qua giữa hero (trong khoảng 100–200px user yêu cầu). */
+      const pastMidPx = 150;
+      const heroMidY = hero.offsetTop + hero.offsetHeight / 2;
+      const triggerScrollY = heroMidY + pastMidPx - headerOffsetPx();
+      setPdpSubnavActive(window.scrollY >= Math.max(0, triggerScrollY));
+    };
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [isPdp, pdpModelName]);
+
+  useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
     if (!hash) return;
-    const id = window.setTimeout(() => scrollToSection(hash), 0);
-    return () => window.clearTimeout(id);
-  }, [pathname]);
+    if (pathname === "/") {
+      const id = window.setTimeout(() => scrollToSection(hash), 0);
+      return () => window.clearTimeout(id);
+    }
+    if (isPdp) {
+      const id = window.setTimeout(() => scrollToPdpSection(hash), 100);
+      return () => window.clearTimeout(id);
+    }
+  }, [pathname, isPdp]);
 
   const onSectionClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -86,11 +143,26 @@ export function SiteHeader() {
     [pathname],
   );
 
+  const showPdpSubnav = isPdp && pdpModelName && pdpSubnavActive;
+
+  const onPdpLeadClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
+      setOpen(false);
+      scrollToPdpSection(PDP_LEAD_FOOTER_ID);
+    },
+    [],
+  );
+
   return (
     <header
       data-site-header
+      data-pdp-subnav={showPdpSubnav ? "true" : undefined}
       className="sticky top-0 z-50 border-b border-[#e8edf3] bg-white/95 backdrop-blur"
     >
+      {showPdpSubnav ? (
+        <VehiclePdpSubnavBar modelName={pdpModelName} />
+      ) : (
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6">
         <Link href="/" className="leading-tight">
           <span className="text-xl font-black tracking-wide sm:text-2xl">
@@ -116,9 +188,18 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Button asChild className="hidden sm:inline-flex">
-            <Link href="/#lienhe" onClick={(e) => onSectionClick(e, "lienhe")}>
-              Đăng ký lái thử
-            </Link>
+            {isPdp ? (
+              <a
+                href={`#${PDP_LEAD_FOOTER_ID}`}
+                onClick={onPdpLeadClick}
+              >
+                Đăng ký tư vấn
+              </a>
+            ) : (
+              <Link href="/#lienhe" onClick={(e) => onSectionClick(e, "lienhe")}>
+                Đăng ký lái thử
+              </Link>
+            )}
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -160,18 +241,25 @@ export function SiteHeader() {
                   </Link>
                 ))}
                 <Button asChild className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]">
-                  <Link
-                    href="/#lienhe"
-                    onClick={(e) => onSectionClick(e, "lienhe")}
-                  >
-                    Đăng ký lái thử
-                  </Link>
+                  {isPdp ? (
+                    <a href={`#${PDP_LEAD_FOOTER_ID}`} onClick={onPdpLeadClick}>
+                      Đăng ký tư vấn
+                    </a>
+                  ) : (
+                    <Link
+                      href="/#lienhe"
+                      onClick={(e) => onSectionClick(e, "lienhe")}
+                    >
+                      Đăng ký lái thử
+                    </Link>
+                  )}
                 </Button>
               </nav>
             </SheetContent>
           </Sheet>
         </div>
       </nav>
+      )}
     </header>
   );
 }

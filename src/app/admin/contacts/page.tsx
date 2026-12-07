@@ -32,6 +32,7 @@ type Contact = {
   id: string;
   fullName: string;
   phone: string;
+  email: string | null;
   interestedModelName: string | null;
   message: string | null;
   status: string;
@@ -128,6 +129,7 @@ export default function AdminContactsPage() {
                 <DialogTitle>{selected.fullName}</DialogTitle>
               </DialogHeader>
               <p>SĐT: {selected.phone}</p>
+              {selected.email ? <p>Email: {selected.email}</p> : null}
               <p>Mẫu xe: {selected.interestedModelName ?? "Chưa chọn"}</p>
               {selected.message && <p className="text-sm">{selected.message}</p>}
               <div className="flex gap-2 pt-4">

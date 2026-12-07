@@ -6,11 +6,13 @@ import { getAppBaseUrl, internalFetchHeaders } from "@/server/lib/app-url";
 const schema = z.object({
   fullName: z.string().min(2).max(120),
   phone: z.string().regex(/^(\+84|0)(3|5|7|8|9)[0-9]{8}$/),
+  email: z.string().email().max(255).optional(),
   interestedVehicleId: z.string().uuid().optional(),
   interestedModelName: z.string().optional(),
   message: z.string().max(2000).optional(),
   deviceId: z.string().min(8).max(64),
   website: z.string().optional(),
+  leadPosition: z.enum(["landing", "footer"]).optional(),
 });
 
 export async function submitContact(
