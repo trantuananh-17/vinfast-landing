@@ -32,6 +32,7 @@ import { authClient } from "@/lib/auth-client";
 
 const navBtnClass = cn(
   "h-10 gap-x-3 px-3",
+  "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
   "hover:bg-gradient-to-r hover:from-[#eaf2fc] hover:to-transparent hover:text-[#075bc7]",
   "data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#d4e8fc] data-[active=true]:to-[#eef5fd] data-[active=true]:font-medium data-[active=true]:text-[#075bc7]",
 );
@@ -104,19 +105,22 @@ export function AppSidebar({ role }: { role: string }) {
 
   return (
     <Sidebar collapsible="icon" className="border-[#e8edf3] border-r bg-white">
-      <SidebarHeader className="h-12 shrink-0 justify-center gap-0 border-b border-[#e8edf3] p-0 px-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
+      <SidebarHeader className="h-12 shrink-0 justify-center gap-0 border-b border-[#e8edf3] p-0 px-2 group-data-[collapsible=icon]:px-0">
+        <SidebarMenu className="group-data-[collapsible=icon]:items-center">
+          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
             <SidebarMenuButton
               asChild
               tooltip="VinFast Admin"
               className={cn(
                 "h-9 gap-x-3 px-2 hover:bg-gradient-to-r hover:from-[#eaf2fc] hover:to-transparent hover:text-[#075bc7]",
-                "group-data-[collapsible=icon]:!size-9 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
+                "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
               )}
             >
-              <Link href="/admin" className="flex w-full min-w-0 items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#075bc7] text-[10px] font-black leading-none text-white">
+              <Link
+                href="/admin"
+                className="flex w-full min-w-0 items-center gap-3 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#075bc7] text-[10px] font-black leading-none text-white group-data-[collapsible=icon]:h-7 group-data-[collapsible=icon]:w-7">
                   VF
                 </span>
                 <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">

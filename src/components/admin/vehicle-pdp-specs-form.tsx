@@ -510,7 +510,7 @@ export function VehiclePdpSpecsForm({
                         setDropRowIndex(null);
                       }}
                     />
-                    <div className="grid min-w-0 flex-1 grid-cols-[minmax(5.5rem,8rem)_minmax(0,1fr)] items-start gap-2 sm:gap-3">
+                    <div className="grid min-w-0 flex-1 grid-cols-1 items-start gap-2 sm:grid-cols-[minmax(5.5rem,8rem)_minmax(0,1fr)] sm:gap-3">
                       <div className="min-w-0">
                         <Label className="text-sm font-medium">Nhãn</Label>
                         <Input

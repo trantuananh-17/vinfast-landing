@@ -249,7 +249,7 @@ export function VehiclePdpSummaryForm({
                 }
               />
               <AdminListItemHeader label={`Chỉ số ${index + 1}`} />
-              <div className="grid min-w-0 grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,3fr)] gap-2 sm:gap-3">
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,3fr)] lg:gap-3">
                 <FieldGroup
                   label="Tiêu đề"
                   className="min-w-0"

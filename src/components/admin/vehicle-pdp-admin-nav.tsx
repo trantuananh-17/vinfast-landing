@@ -46,7 +46,7 @@ export function VehiclePdpAdminNav({
       className="mb-3 border-b border-[#e8edf3] pb-0"
       aria-label="Nội dung trang chi tiết xe"
     >
-      <ul className="-mb-px flex gap-0 overflow-x-auto">
+      <ul className="-mb-px flex gap-0 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const href = tab.href(vehicleId);
           const active =
@@ -58,7 +58,7 @@ export function VehiclePdpAdminNav({
               <Link
                 href={href}
                 className={cn(
-                  "inline-flex border-b-2 px-3 py-2 text-sm transition-colors",
+                  "inline-flex max-w-[min(100vw-2rem,14rem)] border-b-2 px-2.5 py-2 text-center text-xs leading-snug transition-colors sm:max-w-none sm:px-3 sm:text-sm",
                   active
                     ? "border-[#075bc7] font-medium text-[#075bc7]"
                     : "border-transparent text-[#536278] hover:border-[#cfd8e6] hover:text-[#1a2332]",

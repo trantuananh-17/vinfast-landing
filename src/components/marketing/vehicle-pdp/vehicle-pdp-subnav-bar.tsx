@@ -61,18 +61,29 @@ export function VehiclePdpSubnavBar({ modelName }: VehiclePdpSubnavBarProps) {
 
   return (
     <nav
-      className="ebike-pdp-v2-subnav mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6"
+      className="ebike-pdp-v2-subnav mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-3"
       aria-label="Điều hướng trang sản phẩm"
     >
-      <SiteBrand className="shrink-0 [&_img]:h-7 [&_img]:w-auto sm:[&_img]:h-8" />
+      <div className="flex min-w-0 items-center justify-between gap-2 sm:contents">
+        <SiteBrand className="shrink-0 [&_img]:h-7 [&_img]:w-auto sm:[&_img]:h-8" />
 
-      <span className="hidden h-6 w-px shrink-0 bg-[#e0e0e0] sm:block" aria-hidden />
+        <span className="min-w-0 truncate text-sm font-semibold text-[#0b0b0b] sm:max-w-[10rem] md:max-w-none md:text-base">
+          {modelName}
+        </span>
 
-      <span className="shrink-0 text-sm font-semibold text-[#0b0b0b] sm:text-base">
-        {modelName}
-      </span>
+        <Button
+          asChild
+          size="sm"
+          className="h-9 shrink-0 rounded-md px-3 sm:order-last sm:px-4"
+        >
+          <a href={`#${PDP_LEAD_FOOTER_ID}`} onClick={onLeadClick}>
+            <span className="sm:hidden">Tư vấn</span>
+            <span className="hidden sm:inline">Đăng ký tư vấn</span>
+          </a>
+        </Button>
+      </div>
 
-      <div className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto text-sm font-medium sm:justify-center sm:gap-8 sm:text-[15px]">
+      <div className="flex min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain text-sm font-medium [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-1 sm:justify-center sm:gap-8 sm:text-[15px] [&::-webkit-scrollbar]:hidden">
         {PDP_SUBNAV_LINKS.map((link) => (
           <a
             key={link.id}
@@ -89,13 +100,6 @@ export function VehiclePdpSubnavBar({ modelName }: VehiclePdpSubnavBarProps) {
           </a>
         ))}
       </div>
-
-      <Button asChild size="sm" className="h-9 shrink-0 rounded-md px-3 sm:px-4">
-        <a href={`#${PDP_LEAD_FOOTER_ID}`} onClick={onLeadClick}>
-          <span className="sm:hidden">Tư vấn</span>
-          <span className="hidden sm:inline">Đăng ký tư vấn</span>
-        </a>
-      </Button>
     </nav>
   );
 }

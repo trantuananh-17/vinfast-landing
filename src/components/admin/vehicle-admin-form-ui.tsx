@@ -438,8 +438,8 @@ export function VehicleEditFormFooter({
   return (
     <div
       className={cn(
-        "-mx-3 mt-3 flex shrink-0 items-center gap-2 border-t bg-white px-3 py-2.5",
-        statusText ? "justify-between" : "justify-end",
+        "-mx-3 mt-3 flex shrink-0 flex-col gap-2 border-t bg-white px-3 py-2.5 sm:flex-row sm:items-center",
+        statusText ? "sm:justify-between" : "sm:justify-end",
         adminDividerClass,
       )}
     >

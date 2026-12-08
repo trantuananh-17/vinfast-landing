@@ -26,13 +26,15 @@ export function EntityHeader({
   newButtonLabel = "Thêm mới",
 }: EntityHeaderProps) {
   return (
-    <div className="flex flex-row items-center justify-between gap-x-4 pb-1">
+    <div className="flex flex-col gap-3 pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <h1 className="text-lg font-semibold md:text-xl">{title}</h1>
         {titleAddon}
       </div>
       {trailing ? (
-        <div className="flex shrink-0 items-center">{trailing}</div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+          {trailing}
+        </div>
       ) : null}
       {onNew && !newButtonHref ? (
         <Button size="sm" onClick={onNew}>
@@ -78,7 +80,7 @@ export function EntityContainer({
     return (
       <div
         className={cn(
-          "w-full p-3",
+          "w-full min-w-0 p-2 sm:p-3",
           fillViewport && "flex min-h-full flex-1 flex-col",
         )}
       >
@@ -106,7 +108,7 @@ export function EntityContainer({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden p-2 md:p-3">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden p-2 md:p-3">
       <div className="flex h-full w-full min-h-0 flex-col overflow-hidden rounded-lg border border-[#e8edf3] bg-white">
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4 md:gap-5 md:p-5">
           {header ? <div className="shrink-0">{header}</div> : null}

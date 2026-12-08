@@ -27,7 +27,7 @@ export function DealerIntroSection({
           <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
             {settings.aboutEyebrow}
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-[#101e37]">
+          <h2 className="mt-2 text-2xl font-bold text-[#101e37] sm:text-3xl">
             {settings.aboutTitle}
           </h2>
           <div className="mt-4 w-full space-y-4 text-[#536278] leading-relaxed">

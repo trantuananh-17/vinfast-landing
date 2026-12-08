@@ -142,7 +142,7 @@ export function LandingBannerSettings({
             key={index}
             className="rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4"
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-[#1a2332]">
                 Slide {index + 1}
               </span>
