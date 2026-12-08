@@ -10,6 +10,7 @@ export type VehicleFormSnapshot = {
   priceRentBattery: string;
   colorVariants: VehicleColorVariant[];
   defaultColorId: string | null;
+  heroImageSrc: string;
   vinfastSourceUrl: string;
   specNote: string;
   isPublished: boolean;
@@ -24,6 +25,7 @@ export function createVehicleFormSnapshot(input: {
   priceRentBattery?: string | null;
   colorVariants: VehicleColorVariant[];
   defaultColorId?: string | null;
+  heroImageSrc?: string | null;
   vinfastSourceUrl?: string | null;
   specNote?: string | null;
   isPublished: boolean;
@@ -35,6 +37,8 @@ export function createVehicleFormSnapshot(input: {
     label: v.label.trim(),
     imageSrc: v.imageSrc.trim(),
     sort: v.sort,
+    colorCode: v.colorCode,
+    colorKey: v.colorKey,
   }));
   return {
     name: input.name.trim(),
@@ -46,6 +50,7 @@ export function createVehicleFormSnapshot(input: {
       colorVariants,
       input.defaultColorId,
     ),
+    heroImageSrc: (input.heroImageSrc ?? "").trim(),
     vinfastSourceUrl: (input.vinfastSourceUrl ?? "").trim(),
     specNote: (input.specNote ?? "").trim(),
     isPublished: input.isPublished,

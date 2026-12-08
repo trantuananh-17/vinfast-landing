@@ -1,0 +1,431 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { cn } from "cn";
+import { Button } from "@/components/ui/button";
+import {
+  heroSlideShowsCopy,
+  type HeroPreviewWidth,
+  heroPreviewTier,
+  type HeroSlide,
+} from "@/lib/landing-site-settings";
+
+/** 16:9 — cùng FULL_HERO_BANNER_SPEC (class tĩnh cho Tailwind) */
+const FULL_HERO_FRAME_CLASS = "relative w-full aspect-video";
+
+const AUTO_MS = 10_000;
+const SWIPE_MIN_PX = 40;
+
+function useHeroSwipe(
+  enabled: boolean,
+  onSwipeLeft: () => void,
+  onSwipeRight: () => void,
+) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+
+    let startX = 0;
+    let startY = 0;
+    let active = false;
+    let pointerId: number | null = null;
+
+    function finish(dx: number, dy: number) {
+      active = false;
+      pointerId = null;
+      if (Math.abs(dx) < SWIPE_MIN_PX) return;
+      if (Math.abs(dx) <= Math.abs(dy)) return;
+      if (dx < 0) onSwipeLeft();
+      else onSwipeRight();
+    }
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      active = true;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!active || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        e.preventDefault();
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!active) return;
+      const dx = e.changedTouches[0]?.clientX ?? startX;
+      const dy = e.changedTouches[0]?.clientY ?? startY;
+      finish(dx - startX, dy - startY);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if ((e.target as HTMLElement).closest("a, button")) return;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      active = true;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !active || pointerId !== e.pointerId) {
+        return;
+      }
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      finish(e.clientX - startX, e.clientY - startY);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [enabled, onSwipeLeft, onSwipeRight]);
+
+  return ref;
+}
+
+type HeroCarouselProps = {
+  slides: HeroSlide[];
+  /** Admin preview: bố cục theo khung rộng, không theo viewport */
+  previewWidth?: HeroPreviewWidth;
+};
+
+function HeroSlideCopy({
+  slide,
+  tier,
+}: {
+  slide: HeroSlide;
+  tier: "narrow" | "medium" | "wide" | "live";
+}) {
+  if (!heroSlideShowsCopy(slide)) return null;
+  const titleLines = slide.title.split("\n").filter((l, i, arr) => {
+    if (l.trim()) return true;
+    return i < arr.length - 1;
+  });
+  const titleClass =
+    tier === "narrow"
+      ? "mt-3 text-3xl"
+      : tier === "medium"
+        ? "mt-4 text-4xl"
+        : "mt-4 text-4xl sm:text-5xl lg:text-6xl";
+
+  return (
+    <div className="pointer-events-none [&_a]:pointer-events-auto">
+      {slide.eyebrow.trim() ? (
+        <p className="text-xs font-extrabold tracking-[0.2em] text-[#62a5ff] uppercase">
+          {slide.eyebrow}
+        </p>
+      ) : null}
+      {slide.title.trim() ? (
+        <h1 className={cn("leading-tight font-bold text-white", titleClass)}>
+          {titleLines.map((line, i) => (
+            <span key={i}>
+              {line}
+              {i < titleLines.length - 1 ? <br /> : null}
+            </span>
+          ))}
+        </h1>
+      ) : null}
+      {slide.ctaLabel.trim() ? (
+        <Button asChild size="lg" className="pointer-events-auto mt-6 w-fit sm:mt-8">
+          <Link href={slide.ctaHref.trim() || "#xe"}>{slide.ctaLabel}</Link>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function HeroSlideImages({
+  items,
+  safeIndex,
+  sizes,
+  fit,
+}: {
+  items: HeroSlide[];
+  safeIndex: number;
+  sizes: string;
+  fit: "cover" | "contain";
+}) {
+  const objectClass =
+    fit === "contain"
+      ? "object-contain object-center"
+      : "object-cover object-center";
+  return (
+    <>
+      {items.map((s, i) => (
+        <div
+          key={`${s.imageSrc}-${i}`}
+          className={cn(
+            "absolute inset-0 transition-opacity duration-700",
+            i === safeIndex ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+          aria-hidden={i !== safeIndex}
+        >
+          <Image
+            src={s.imageSrc}
+            alt=""
+            fill
+            className={objectClass}
+            priority={i === 0}
+            sizes={sizes}
+            draggable={false}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
+
+function HeroDots({
+  count,
+  safeIndex,
+  go,
+  className,
+}: {
+  count: number;
+  safeIndex: number;
+  go: (next: number) => void;
+  className?: string;
+}) {
+  if (count <= 1) return null;
+  return (
+    <div
+      className={cn(
+        "absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2",
+        className,
+      )}
+      role="tablist"
+      aria-label="Chọn ảnh banner"
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          role="tab"
+          aria-selected={i === safeIndex}
+          aria-label={`Ảnh ${i + 1}`}
+          className={cn(
+            "size-2.5 rounded-full border border-white/50 transition",
+            i === safeIndex
+              ? "scale-110 bg-white"
+              : "bg-white/25 hover:bg-white/50",
+          )}
+          onClick={() => go(i)}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
+  const items = slides.filter((s) => s.imageSrc?.trim());
+  const [index, setIndex] = useState(0);
+  const autoTimerRef = useRef<number | null>(null);
+
+  const count = items.length;
+  const safeIndex = count > 0 ? index % count : 0;
+  const slide = items[safeIndex];
+  const isFull = slide?.layout === "full";
+  const showsCopy = slide ? heroSlideShowsCopy(slide) : false;
+
+  const tier = previewWidth
+    ? heroPreviewTier(previewWidth)
+    : ("live" as const);
+  const splitGridClass =
+    tier === "narrow" || tier === "medium"
+      ? "grid-cols-1"
+      : tier === "wide"
+        ? "grid-cols-[1fr_1.1fr]"
+        : "grid-cols-1 lg:grid-cols-[1fr_1.1fr]";
+  const imageSizes = isFull
+    ? previewWidth
+      ? `${previewWidth}px`
+      : "100vw"
+    : previewWidth
+      ? `${previewWidth}px`
+      : "(max-width: 1024px) 100vw, 55vw";
+
+  const clearAutoTimer = useCallback(() => {
+    if (autoTimerRef.current) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleAuto = useCallback(() => {
+    clearAutoTimer();
+    if (count <= 1) return;
+    autoTimerRef.current = window.setTimeout(() => {
+      setIndex((i) => (i + 1) % count);
+      scheduleAuto();
+    }, AUTO_MS);
+  }, [clearAutoTimer, count]);
+
+  const go = useCallback(
+    (next: number) => {
+      if (count <= 0) return;
+      setIndex(((next % count) + count) % count);
+      scheduleAuto();
+    },
+    [count, scheduleAuto],
+  );
+
+  const swipeNext = useCallback(() => {
+    setIndex((i) => (i + 1) % count);
+    scheduleAuto();
+  }, [count, scheduleAuto]);
+
+  const swipePrev = useCallback(() => {
+    setIndex((i) => (i - 1 + count) % count);
+    scheduleAuto();
+  }, [count, scheduleAuto]);
+
+  const swipeRef = useHeroSwipe(count > 1, swipeNext, swipePrev);
+
+  useEffect(() => {
+    scheduleAuto();
+    return clearAutoTimer;
+  }, [scheduleAuto, clearAutoTimer]);
+
+  const swipeClass =
+    count > 1 ? "[touch-action:pan-y_pinch-zoom] cursor-grab active:cursor-grabbing" : "";
+
+  if (!slide) return null;
+
+  const minH = tier === "narrow" ? "min-h-[320px]" : "min-h-[420px]";
+
+  if (isFull) {
+    return (
+      <section
+        ref={swipeRef}
+        className={cn(
+          "relative w-full overflow-hidden bg-[#101e37] text-white select-none",
+          swipeClass,
+        )}
+      >
+        <div className={FULL_HERO_FRAME_CLASS}>
+          <HeroSlideImages
+            items={items}
+            safeIndex={safeIndex}
+            sizes={imageSizes}
+            fit="cover"
+          />
+          {showsCopy ? (
+            <div
+              className={cn(
+                "absolute inset-0 z-10 flex flex-col justify-center px-5 py-8 sm:px-8",
+                tier === "wide" && "px-[7vw]",
+              )}
+            >
+              <HeroSlideCopy slide={slide} tier={tier} />
+            </div>
+          ) : null}
+          <HeroDots count={count} safeIndex={safeIndex} go={go} />
+        </div>
+      </section>
+    );
+  }
+
+  if (!showsCopy) {
+    return (
+      <section
+        ref={swipeRef}
+        className={cn(
+          "relative overflow-hidden select-none",
+          minH,
+          "sm:min-h-[480px]",
+          swipeClass,
+        )}
+      >
+        <div className="absolute inset-0">
+          <HeroSlideImages
+            items={items}
+            safeIndex={safeIndex}
+            sizes={imageSizes}
+            fit="cover"
+          />
+        </div>
+        <HeroDots count={count} safeIndex={safeIndex} go={go} />
+      </section>
+    );
+  }
+
+  return (
+    <section
+      ref={swipeRef}
+      className={cn(
+        "relative grid overflow-hidden bg-[#101e37] text-white select-none",
+        minH,
+        "sm:min-h-[480px]",
+        splitGridClass,
+        swipeClass,
+      )}
+    >
+      <div
+        className={cn(
+          "relative z-10 flex flex-col justify-center px-5 py-12 sm:px-8 sm:py-16",
+          tier === "wide" && "lg:px-[7vw]",
+        )}
+      >
+        <HeroSlideCopy slide={slide} tier={tier} />
+      </div>
+      <div
+        className={cn(
+          "relative min-h-[220px] sm:min-h-[280px]",
+          tier === "live" && "lg:min-h-[390px]",
+          tier === "wide" && "min-h-[280px]",
+        )}
+      >
+        <HeroSlideImages
+          items={items}
+          safeIndex={safeIndex}
+          sizes={imageSizes}
+          fit="cover"
+        />
+      </div>
+      <HeroDots
+        count={count}
+        safeIndex={safeIndex}
+        go={go}
+        className={
+          tier === "live"
+            ? "lg:left-auto lg:translate-x-0 lg:right-[7vw]"
+            : tier === "wide"
+              ? "left-auto right-[7%] translate-x-0"
+              : undefined
+        }
+      />
+    </section>
+  );
+}

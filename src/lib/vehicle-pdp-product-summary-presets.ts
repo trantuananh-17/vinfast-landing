@@ -38,9 +38,17 @@ export type PdpColorSwatchMock = {
   swatchImageSrc?: string;
 };
 
-export type PdpProductSummaryPreset = {
+/** Phần summary lưu DB (tiêu đề section + chỉ số + huy hiệu pin). */
+export type VehiclePdpSummaryDbSlice = {
+  sectionTitle: string;
   batteryBadge: PdpBatteryBadgeKind;
-  keyFeatures: [PdpKeyFeatureMock, PdpKeyFeatureMock, PdpKeyFeatureMock];
+  keyFeatures: PdpKeyFeatureMock[];
+};
+
+export type PdpProductSummaryPreset = {
+  sectionTitle?: string;
+  batteryBadge: PdpBatteryBadgeKind;
+  keyFeatures: PdpKeyFeatureMock[];
   /**
    * Khớp `colorVariants[].id` từ API; thiếu id → chỉ hiện label, swatch xám.
    */

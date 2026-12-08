@@ -10,10 +10,10 @@ import { VehiclePdpSpecs } from "@/components/marketing/vehicle-pdp/vehicle-pdp-
 import { VehiclePdpWarranty } from "@/components/marketing/vehicle-pdp/vehicle-pdp-warranty";
 import { resolvePdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
 import { resolvePdpHighlightsPreset } from "@/lib/vehicle-pdp-highlights-presets";
-import { resolvePdpSpecsPreset } from "@/lib/vehicle-pdp-specs-presets";
 import { getPublicVehicleBySlug } from "@/lib/landing-api";
 import { resolvePdpHeroPreset } from "@/lib/vehicle-pdp-hero-presets";
 import { resolvePdpProductSummaryPreset } from "@/lib/vehicle-pdp-product-summary-presets";
+import { mergePdpProductSummary } from "@/server/lib/vehicle-pdp-summary-db";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -44,9 +44,15 @@ export default async function VehiclePdpPage({ params }: PageProps) {
 
   const preset = resolvePdpHeroPreset(slug);
   const summaryPreset = resolvePdpProductSummaryPreset(slug);
-  const featuresPreset = resolvePdpFeaturesPreset(slug);
-  const highlightsPreset = resolvePdpHighlightsPreset(slug);
-  const specsPreset = resolvePdpSpecsPreset(slug);
+  const summary = mergePdpProductSummary(
+    summaryPreset,
+    vehicle.pdpSummary ?? null,
+  );
+  const featuresPreset =
+    vehicle.pdpFeatures ?? resolvePdpFeaturesPreset(slug);
+  const highlightsPreset =
+    vehicle.pdpHighlights ?? resolvePdpHighlightsPreset(slug);
+  const specsPreset = vehicle.pdpSpecs ?? null;
   const vehicleImageSrc =
     preset?.vehicleImageSrc ??
     vehicle.heroImage ??
@@ -69,13 +75,13 @@ export default async function VehiclePdpPage({ params }: PageProps) {
       {preset?.tagline ? (
         <VehiclePdpHeroTagline>{preset.tagline}</VehiclePdpHeroTagline>
       ) : null}
-      {summaryPreset ? (
+      {summary ? (
         <VehiclePdpProductSummary
           productTitle={vehicle.name}
           priceMillions={vehicle.priceWithBattery}
           colorVariants={vehicle.colorVariants}
           defaultColorId={vehicle.defaultColorId}
-          summary={summaryPreset}
+          summary={summary}
         />
       ) : null}
       <VehiclePdpWarranty />

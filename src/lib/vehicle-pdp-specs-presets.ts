@@ -24,7 +24,7 @@ export type PdpSpecsPreset = {
   notes: string[];
 };
 
-const AMIO_S_SPECS: PdpSpecsPreset = {
+export const AMIO_S_PDP_SPECS: PdpSpecsPreset = {
   sectionTitle: "Thông số sản phẩm",
   subtitle: "Thông số kỹ thuật chi tiết VinFast Amio S",
   groups: [
@@ -169,7 +169,7 @@ const AMIO_S_SPECS: PdpSpecsPreset = {
 };
 
 const BY_SLUG: Record<string, PdpSpecsPreset> = {
-  "amio-s": AMIO_S_SPECS,
+  "amio-s": AMIO_S_PDP_SPECS,
 };
 
 export function resolvePdpSpecsPreset(slug: string): PdpSpecsPreset | null {

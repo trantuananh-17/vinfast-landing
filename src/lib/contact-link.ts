@@ -12,6 +12,9 @@ export type BlogLinkHref = (typeof BLOG_LINK_TARGETS)[number]["href"];
 
 export const DEFAULT_BLOG_LINK_HREF: BlogLinkHref = "/#lienhe";
 
+/** Link cuối bài tin — cố định, không chỉnh trên admin. */
+export const DEFAULT_BLOG_CTA_LABEL = "Tư vấn Feliz hoặc Evo";
+
 export function blogLinkHtml(label: string, href: string) {
   const text = label.trim() || "Xem thêm";
   return `<a href="${href}">${escapeText(text)}</a>`;

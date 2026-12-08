@@ -1,5 +1,9 @@
 import Image from "next/image";
 import type { PdpHighlightSlideMock } from "@/lib/vehicle-pdp-highlights-presets";
+import {
+  pdpImageDesktopSrc,
+  pdpImageMobileSrc,
+} from "@/lib/pdp-responsive-image";
 
 type VehiclePdpHighlightCardProps = {
   slide: PdpHighlightSlideMock;
@@ -10,16 +14,21 @@ export function VehiclePdpHighlightCard({
   slide,
   priority = false,
 }: VehiclePdpHighlightCardProps) {
+  const mobileSrc = pdpImageMobileSrc(
+    slide.imageMobileSrc,
+    slide.imageDesktopSrc,
+  );
+  const desktopSrc = pdpImageDesktopSrc(
+    slide.imageDesktopSrc,
+    slide.imageMobileSrc,
+  );
   return (
     <article className="flex h-full min-w-0 flex-col">
       <div className="overflow-hidden rounded-2xl bg-[#f3f3f3]">
         <picture className="block aspect-[4/5] w-full sm:aspect-[3/4]">
-          <source
-            media="(min-width: 1024px)"
-            srcSet={slide.imageDesktopSrc}
-          />
+          <source media="(min-width: 1024px)" srcSet={desktopSrc} />
           <Image
-            src={slide.imageMobileSrc}
+            src={mobileSrc}
             alt=""
             width={480}
             height={600}

@@ -116,8 +116,8 @@ export default function AdminVehiclesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
-                <SelectItem value="published">Đang hiển thị</SelectItem>
-                <SelectItem value="hidden">Đang ẩn</SelectItem>
+                <SelectItem value="published">Có</SelectItem>
+                <SelectItem value="hidden">Không</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -171,7 +171,7 @@ export default function AdminVehiclesPage() {
             <TableRow key={v.id}>
               <TableCell className="font-medium">{v.name}</TableCell>
               <TableCell>{v.category}</TableCell>
-              <TableCell>{v.isPublished ? "Có" : "Ẩn"}</TableCell>
+              <TableCell>{v.isPublished ? "Có" : "Không"}</TableCell>
               <TableCell>
                 <Button variant="link" className="h-auto p-0" asChild>
                   <Link href={`/admin/vehicles/${v.id}`}>Sửa</Link>

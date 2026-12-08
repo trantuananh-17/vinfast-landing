@@ -9,9 +9,13 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx -r dotenv/config scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed-admin": "tsx scripts/seed-admin.ts",
+    "db:seed-vehicle-specs": "tsx scripts/seed-vehicle-pdp-specs.ts",
+    "db:seed-palette": "tsx -r dotenv/config scripts/seed-vehicle-color-palette.ts",
+    "db:backfill-vehicle-colors": "tsx -r dotenv/config scripts/backfill-vehicle-gallery-colors.ts",
+    "db:seed-hero-demo": "tsx -r dotenv/config scripts/seed-landing-hero-demo.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 
 type EntityHeaderProps = {
   title: string;
+  titleAddon?: ReactNode;
+  trailing?: ReactNode;
   newButtonLabel?: string;
 } & (
   | { onNew: () => void; newButtonHref?: never }
@@ -17,15 +19,21 @@ type EntityHeaderProps = {
 
 export function EntityHeader({
   title,
+  titleAddon,
+  trailing,
   onNew,
   newButtonHref,
   newButtonLabel = "Thêm mới",
 }: EntityHeaderProps) {
   return (
     <div className="flex flex-row items-center justify-between gap-x-4 pb-1">
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <h1 className="text-lg font-semibold md:text-xl">{title}</h1>
+        {titleAddon}
       </div>
+      {trailing ? (
+        <div className="flex shrink-0 items-center">{trailing}</div>
+      ) : null}
       {onNew && !newButtonHref ? (
         <Button size="sm" onClick={onNew}>
           <PlusIcon className="size-4" />
@@ -52,6 +60,8 @@ type EntityContainerProps = {
   children: ReactNode;
   /** Bảng có viền nhẹ bên trong panel; form chỉ scroll nội dung */
   variant?: "table" | "plain";
+  /** Form sửa xe: panel cao bằng vùng scroll admin — footer đáy, không scroll thừa khi ít nội dung */
+  fillViewport?: boolean;
 };
 
 /** Panel nội dung đồng bộ giữa mọi trang admin (cùng max-width, nền trắng). */
@@ -62,13 +72,29 @@ export function EntityContainer({
   pagination,
   children,
   variant = "table",
+  fillViewport = false,
 }: EntityContainerProps) {
   if (variant === "plain") {
     return (
-      <div className="w-full p-2 md:p-3">
-        <div className="w-full min-h-[calc(100svh-3rem-1.5rem)] rounded-lg border border-[#e8edf3] bg-white">
-          <div className="flex w-full flex-col gap-4 p-4 md:gap-5 md:p-5">
-            {header ? <div>{header}</div> : null}
+      <div
+        className={cn(
+          "w-full p-3",
+          fillViewport && "flex min-h-full flex-1 flex-col",
+        )}
+      >
+        <div
+          className={cn(
+            "w-full overflow-hidden rounded-lg border border-[#e8edf3] bg-white",
+            fillViewport && "flex min-h-0 flex-1 flex-col",
+          )}
+        >
+          <div
+            className={cn(
+              "flex w-full flex-col gap-3 p-3",
+              fillViewport && "min-h-0 flex-1 flex-col pb-0",
+            )}
+          >
+            {header ? <div className="shrink-0">{header}</div> : null}
             {search ? <div>{search}</div> : null}
             {actions ? <div>{actions}</div> : null}
             {children}

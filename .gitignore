@@ -22,6 +22,10 @@
 .DS_Store
 *.pem
 
+# agent / scratch (local HTML exports, tool output)
+agent-tools*.html
+.agent-tools/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

@@ -97,6 +97,16 @@ export function resolvePdpFeaturesPreset(slug: string): PdpFeaturesPreset | null
   return PRESETS[slug] ?? null;
 }
 
+export function emptyPdpFeaturesPreset(): PdpFeaturesPreset {
+  return {
+    sectionLabel: "",
+    headline: "",
+    stageImageDesktopSrc: "",
+    stageImageMobileSrc: "",
+    infoItems: [],
+  };
+}
+
 export function getPdpFeatureCallouts(preset: PdpFeaturesPreset) {
   return preset.infoItems
     .filter((item) => !item.isHighlighted)

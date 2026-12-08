@@ -1,2 +1,7 @@
 export * from "./auth";
 export * from "./app";
+export * from "./vehicle-pdp-specs";
+export * from "./vehicle-pdp-summary";
+export * from "./vehicle-pdp-features";
+export * from "./vehicle-pdp-highlights";
+export * from "./vehicle-color-palette";

@@ -3,8 +3,14 @@ import {
   getAppBaseUrl,
   internalFetchHeaders,
 } from "@/server/lib/app-url";
+import type { PdpSpecsPreset } from "@/lib/vehicle-pdp-specs-presets";
+import type { VehiclePdpSummaryDbSlice } from "@/lib/vehicle-pdp-product-summary-presets";
+import type { PdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
+import type { PdpHighlightsPreset } from "@/lib/vehicle-pdp-highlights-presets";
+import type { LandingSiteSettings } from "@/lib/landing-site-settings";
 import {
   LANDING_PROMO_TAG,
+  LANDING_SITE_SETTINGS_TAG,
   LANDING_VEHICLES_TAG,
 } from "@/server/lib/revalidate-landing";
 
@@ -59,11 +65,18 @@ export type VehiclePublic = {
     label: string;
     imageSrc: string;
     sort: number;
+    colorCode: string;
+    colorKey?: string;
   }[];
   defaultColorId: string | null;
   vinfastSourceUrl: string | null;
   specNote: string | null;
   catalogOnlyPriceLabel: boolean;
+  /** Chỉ có trên GET /vehicles/:slug */
+  pdpSpecs?: PdpSpecsPreset | null;
+  pdpSummary?: VehiclePdpSummaryDbSlice | null;
+  pdpFeatures?: PdpFeaturesPreset | null;
+  pdpHighlights?: PdpHighlightsPreset | null;
 };
 
 export type BlogSummary = {
@@ -128,4 +141,10 @@ export async function getPublicPromo() {
     ctaHref: string;
     themeId: string;
   } | null>("/promo", { cacheTags: [LANDING_PROMO_TAG] });
+}
+
+export async function getPublicSiteSettings() {
+  return fetchLanding<LandingSiteSettings>("/site-settings", {
+    cacheTags: [LANDING_SITE_SETTINGS_TAG],
+  });
 }

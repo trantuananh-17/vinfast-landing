@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -26,6 +26,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { pickHeroImage } from "@/lib/vehicle-colors";
 
 const categories = ["all", "Phổ thông", "Trung cấp", "Cao cấp"] as const;
+const CATALOG_PAGE_SIZE = 12;
 
 export function VehicleCatalog({
   initialVehicles,
@@ -38,6 +39,7 @@ export function VehicleCatalog({
   const [budget, setBudget] = useState("999");
   const [detail, setDetail] = useState<VehiclePublic | null>(null);
   const [detailColorId, setDetailColorId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
 
   function openDetail(v: VehiclePublic) {
     setDetail(v);
@@ -65,6 +67,13 @@ export function VehicleCatalog({
       return true;
     });
   }, [initialVehicles, cat, debouncedQuery, budget]);
+
+  useEffect(() => {
+    setVisibleCount(CATALOG_PAGE_SIZE);
+  }, [cat, debouncedQuery, budget]);
+
+  const visibleVehicles = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
 
   return (
     <section
@@ -115,9 +124,10 @@ export function VehicleCatalog({
       </p>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((v) => {
+        {visibleVehicles.map((v) => {
           const cardImage =
-            pickHeroImage(v.colorVariants, v.defaultColorId) ?? v.heroImage;
+            v.heroImage ??
+            pickHeroImage(v.colorVariants, v.defaultColorId);
           return (
             <article
               key={v.id}
@@ -172,6 +182,24 @@ export function VehicleCatalog({
           );
         })}
       </div>
+
+      {hasMore ? (
+        <div className="mt-8 flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="min-w-[200px] border-[#e8edf3]"
+            onClick={() =>
+              setVisibleCount((n) =>
+                Math.min(n + CATALOG_PAGE_SIZE, filtered.length),
+              )
+            }
+          >
+            Xem thêm xe
+          </Button>
+        </div>
+      ) : null}
 
       {filtered.length === 0 && (
         <p className="mt-8 text-muted-foreground">Không tìm thấy mẫu xe phù hợp.</p>

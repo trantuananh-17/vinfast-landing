@@ -3,6 +3,10 @@ export type VehicleColorVariant = {
   label: string;
   imageSrc: string;
   sort: number;
+  /** Mã màu chấm swatch PDP — từ bảng palette khi lưu catalog. */
+  colorCode: string;
+  /** Key palette (`do-tuoi`, `xam-xi-mang`, …) — admin chọn, server materialize. */
+  colorKey?: string;
 };
 
 /** Mặc định hợp lệ trong gallery; nếu id cũ (đổi tên màu) thì lấy màu đầu. */

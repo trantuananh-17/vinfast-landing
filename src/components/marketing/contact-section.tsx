@@ -3,8 +3,21 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/marketing/contact-form";
 import type { VehiclePublic } from "@/lib/landing-api";
+import type { LandingSiteSettings } from "@/lib/landing-site-settings";
+import { googleMapsEmbedSrc } from "@/lib/google-maps-embed";
 
-export function ContactSection({ vehicles }: { vehicles: VehiclePublic[] }) {
+export function ContactSection({
+  vehicles,
+  settings,
+}: {
+  vehicles: VehiclePublic[];
+  settings: Pick<
+    LandingSiteSettings,
+    "aboutTitle" | "addressLine" | "mapsUrl" | "mapsCtaLabel"
+  >;
+}) {
+  const mapEmbedSrc = googleMapsEmbedSrc(settings.mapsUrl);
+
   return (
     <section
       id="lienhe"
@@ -19,17 +32,29 @@ export function ContactSection({ vehicles }: { vehicles: VehiclePublic[] }) {
         <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
           Ghé thăm showroom
         </p>
-        <h2 className="mt-2 text-3xl font-bold">VinFast Vân Canh</h2>
+        <h2 className="mt-2 text-3xl font-bold">{settings.aboutTitle}</h2>
         <p className="mt-4">
-          <strong>Địa chỉ:</strong> 58–60 đường 422B, xã Sơn Đồng, Hà Nội.
+          <strong>Địa chỉ:</strong> {settings.addressLine}
         </p>
-        <Button asChild className="mt-6">
+        {mapEmbedSrc ? (
+          <div className="mt-6 overflow-hidden rounded-xl border border-[#e8edf3] bg-[#f2f5fa] shadow-sm">
+            <iframe
+              title="Bản đồ showroom"
+              src={mapEmbedSrc}
+              className="aspect-[4/3] w-full border-0 sm:aspect-[16/10]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+        ) : null}
+        <Button asChild className={mapEmbedSrc ? "mt-4" : "mt-6"}>
           <Link
-            href="https://www.google.com/maps/search/?api=1&query=58-60+duong+422B+Son+Dong+Ha+Noi"
+            href={settings.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Xem đường đi
+            {settings.mapsCtaLabel || "Xem đường đi"}
           </Link>
         </Button>
       </FadeIn>

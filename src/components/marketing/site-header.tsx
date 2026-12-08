@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { SiteBrand } from "@/components/marketing/site-brand";
 
 const sections = [
   { id: "xe", label: "Xe máy điện" },
@@ -164,14 +165,7 @@ export function SiteHeader() {
         <VehiclePdpSubnavBar modelName={pdpModelName} />
       ) : (
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6">
-        <Link href="/" className="leading-tight">
-          <span className="text-xl font-black tracking-wide sm:text-2xl">
-            VINFAST
-          </span>
-          <small className="mt-1 block text-[11px] font-semibold tracking-[0.25em] text-[#4773a6]">
-            VÂN CANH · 3S
-          </small>
-        </Link>
+        <SiteBrand priority />
 
         <div className="hidden items-center gap-6 text-sm font-semibold md:flex">
           {sections.map((l) => (
@@ -214,18 +208,10 @@ export function SiteHeader() {
             >
               <SheetHeader className="space-y-0 border-b border-[#e8edf3] p-0">
                 <div className="flex items-center px-5 py-4 pr-12">
-                  <Link
-                    href="/"
-                    className="leading-tight"
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className="text-base font-black tracking-wide">
-                      VINFAST
-                    </span>
-                    <small className="mt-0.5 block text-[9px] font-semibold tracking-[0.2em] text-[#4773a6]">
-                      VÂN CANH · 3S
-                    </small>
-                  </Link>
+                  <SiteBrand
+                    className="origin-left scale-90"
+                    onNavigate={() => setOpen(false)}
+                  />
                   <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
                 </div>
               </SheetHeader>

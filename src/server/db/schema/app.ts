@@ -9,6 +9,10 @@ import {
 } from "drizzle-orm/pg-core";
 
 import type { VehicleColorVariant } from "@/lib/vehicle-colors";
+import type {
+  HeroSlide,
+  SocialLinks,
+} from "@/lib/landing-site-settings";
 
 export type { VehicleColorVariant };
 
@@ -74,6 +78,24 @@ export const rateLimits = pgTable("rate_limits", {
   action: text("action").notNull(),
   windowStart: timestamp("window_start").notNull(),
   count: integer("count").notNull().default(0),
+});
+
+export const landingSettings = pgTable("landing_settings", {
+  id: text("id").primaryKey().default("default"),
+  heroSlides: jsonb("hero_slides").$type<HeroSlide[]>().notNull().default([]),
+  aboutEyebrow: text("about_eyebrow").notNull().default("GIỚI THIỆU ĐẠI LÝ"),
+  aboutTitle: text("about_title").notNull().default("Về VinFast Vân Canh"),
+  aboutBody: text("about_body").notNull().default(""),
+  aboutImageSrc: text("about_image_src"),
+  addressLine: text("address_line").notNull().default(""),
+  mapsUrl: text("maps_url").notNull().default(""),
+  mapsCtaLabel: text("maps_cta_label")
+    .notNull()
+    .default("Xem đường đến showroom"),
+  phone: text("phone"),
+  email: text("email"),
+  socialLinks: jsonb("social_links").$type<SocialLinks>().notNull().default({}),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const landingPromo = pgTable("landing_promo", {

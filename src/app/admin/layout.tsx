@@ -10,7 +10,7 @@ export default async function AdminLayout({
 }) {
   const { role } = await requireAuth();
   return (
-    <SidebarProvider defaultOpen>
+    <SidebarProvider defaultOpen className="h-svh min-h-0 overflow-hidden">
       <AppSidebar role={role} />
       <SidebarInset
         data-admin-shell
@@ -18,7 +18,7 @@ export default async function AdminLayout({
       >
         <AdminTopBar />
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-          {children}
+          <div className="flex min-h-full flex-1 flex-col">{children}</div>
         </div>
       </SidebarInset>
     </SidebarProvider>

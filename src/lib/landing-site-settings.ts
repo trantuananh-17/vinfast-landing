@@ -1,0 +1,136 @@
+/** Banner full màn: bắt buộc đúng tỉ lệ này khi thiết kế / xuất ảnh */
+export const FULL_HERO_BANNER_SPEC = {
+  width: 1920,
+  height: 1080,
+  aspectRatio: 16 / 9,
+  ratioLabel: "16:9",
+  sizeLabel: "1920×1080 px",
+} as const;
+
+export type HeroSlideLayout = "split" | "full";
+
+export type HeroSlide = {
+  imageSrc: string;
+  eyebrow: string;
+  title: string;
+  ctaLabel: string;
+  ctaHref: string;
+  layout: HeroSlideLayout;
+  showText: boolean;
+};
+
+export function heroSlideShowsCopy(slide: HeroSlide): boolean {
+  if (!slide.showText) return false;
+  return Boolean(
+    slide.eyebrow.trim() ||
+      slide.title.trim() ||
+      slide.ctaLabel.trim(),
+  );
+}
+
+export function normalizeHeroSlide(slide: Partial<HeroSlide>): HeroSlide {
+  const hasLegacyText =
+    Boolean(slide.eyebrow?.trim()) ||
+    Boolean(slide.title?.trim()) ||
+    Boolean(slide.ctaLabel?.trim());
+  const showText =
+    slide.showText !== undefined ? slide.showText : hasLegacyText;
+  return {
+    imageSrc: slide.imageSrc ?? "",
+    eyebrow: slide.eyebrow ?? "",
+    title: slide.title ?? "",
+    ctaLabel: slide.ctaLabel ?? "",
+    ctaHref: slide.ctaHref ?? "",
+    layout: slide.layout === "full" ? "full" : "split",
+    showText,
+  };
+}
+
+export function emptyHeroSlide(): HeroSlide {
+  return {
+    imageSrc: "",
+    eyebrow: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+    layout: "split",
+    showText: false,
+  };
+}
+
+export type SocialLinks = {
+  facebook?: string;
+  youtube?: string;
+  tiktok?: string;
+  discord?: string;
+  instagram?: string;
+  zalo?: string;
+};
+
+export type LandingSiteSettings = {
+  heroSlides: HeroSlide[];
+  aboutEyebrow: string;
+  aboutTitle: string;
+  aboutBody: string;
+  aboutImageSrc: string | null;
+  addressLine: string;
+  mapsUrl: string;
+  mapsCtaLabel: string;
+  phone: string | null;
+  email: string | null;
+  socialLinks: SocialLinks;
+};
+
+export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+  {
+    imageSrc: "/assets/hero/vinfast-1-5m-trieu-xe.jpg",
+    eyebrow: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+    layout: "full",
+    showText: false,
+  },
+  {
+    imageSrc: "/assets/hero/khai-truong-van-canh.jpg",
+    eyebrow: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+    layout: "full",
+    showText: false,
+  },
+];
+
+export const DEFAULT_LANDING_SITE_SETTINGS: LandingSiteSettings = {
+  heroSlides: DEFAULT_HERO_SLIDES,
+  aboutEyebrow: "GIỚI THIỆU ĐẠI LÝ",
+  aboutTitle: "Về VinFast Vân Canh",
+  aboutBody:
+    "Đại lý VinFast Vân Canh chuyên phân phối xe máy điện VinFast tại khu vực Sơn Đồng, Hoài Đức.",
+  aboutImageSrc: null,
+  addressLine: "58–60 đường 422B, xã Sơn Đồng, Hà Nội",
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=58-60+duong+422B+Son+Dong+Ha+Noi",
+  mapsCtaLabel: "Xem đường đến showroom",
+  phone: null,
+  email: null,
+  socialLinks: {},
+};
+
+export function splitAboutParagraphs(body: string): string[] {
+  return body
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+export type HeroPreviewWidth = 390 | 768 | 1280;
+
+export function heroPreviewTier(
+  width: HeroPreviewWidth,
+): "narrow" | "medium" | "wide" {
+  if (width <= 390) return "narrow";
+  if (width <= 768) return "medium";
+  return "wide";
+}

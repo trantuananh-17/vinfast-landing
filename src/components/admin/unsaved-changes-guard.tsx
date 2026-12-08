@@ -23,12 +23,20 @@ type Props = {
   isDirty: boolean;
   /** Sau khi bấm Đồng ý (bỏ sửa) luôn về đây — vd. danh sách blog */
   exitHref: string;
+  /** Điều hướng trong prefix này không hỏi xác nhận (vd. đổi tab PDP cùng xe). */
+  allowedPathPrefix?: string;
   children: (requestLeave: (action?: () => void) => void) => ReactNode;
 };
+
+function isPathUnderPrefix(pathname: string, prefix: string): boolean {
+  const normalized = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix;
+  return pathname === normalized || pathname.startsWith(`${normalized}/`);
+}
 
 export function UnsavedChangesGuard({
   isDirty,
   exitHref,
+  allowedPathPrefix,
   children,
 }: Props) {
   const router = useRouter();
@@ -112,6 +120,12 @@ export function UnsavedChangesGuard({
         window.location.search +
         window.location.hash;
       if (path === here) return;
+      if (
+        allowedPathPrefix &&
+        isPathUnderPrefix(url.pathname, allowedPathPrefix)
+      ) {
+        return;
+      }
 
       event.preventDefault();
       event.stopPropagation();
@@ -125,7 +139,7 @@ export function UnsavedChangesGuard({
       window.removeEventListener("popstate", onPopState);
       document.removeEventListener("click", onDocumentClick, true);
     };
-  }, [isDirty]);
+  }, [isDirty, allowedPathPrefix]);
 
   return (
     <>

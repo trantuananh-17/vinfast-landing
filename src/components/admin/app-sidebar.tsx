@@ -7,9 +7,12 @@ import {
   ExternalLink,
   FileText,
   Gift,
+  ImageIcon,
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Palette,
+  Settings,
 } from "lucide-react";
 import { cn } from "cn";
 import {
@@ -45,11 +48,44 @@ const menuGroups: { label?: string; items: MenuItem[] }[] = [
     items: [{ title: "Tổng quan", url: "/admin", icon: LayoutDashboard }],
   },
   {
-    label: "Nội dung đại lý",
+    label: "Sản phẩm & đại lý",
     items: [
-      { title: "Xe trưng bày", url: "/admin/vehicles", icon: Car, adminOnly: true },
+      { title: "Xe & thông số PDP", url: "/admin/vehicles", icon: Car, adminOnly: true },
       { title: "Blog", url: "/admin/blog-posts", icon: FileText },
-      { title: "Ưu đãi landing", url: "/admin/promo", icon: Gift, adminOnly: true },
+    ],
+  },
+  {
+    label: "Landing",
+    items: [
+      {
+        title: "Banner",
+        url: "/admin/landing/banner",
+        icon: ImageIcon,
+        adminOnly: true,
+      },
+      {
+        title: "Ưu đãi",
+        url: "/admin/landing/promo",
+        icon: Gift,
+        adminOnly: true,
+      },
+    ],
+  },
+  {
+    label: "Cài đặt",
+    items: [
+      {
+        title: "Thông tin đại lý",
+        url: "/admin/settings/information",
+        icon: Settings,
+        adminOnly: true,
+      },
+      {
+        title: "Bảng màu xe",
+        url: "/admin/settings/vehicle-colors",
+        icon: Palette,
+        adminOnly: true,
+      },
     ],
   },
   {
@@ -68,15 +104,15 @@ export function AppSidebar({ role }: { role: string }) {
 
   return (
     <Sidebar collapsible="icon" className="border-[#e8edf3] border-r bg-white">
-      <SidebarHeader className="border-b border-[#e8edf3]">
+      <SidebarHeader className="h-12 shrink-0 justify-center gap-0 border-b border-[#e8edf3] p-0 px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               tooltip="VinFast Admin"
               className={cn(
-                navBtnClass,
-                "group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
+                "h-9 gap-x-3 px-2 hover:bg-gradient-to-r hover:from-[#eaf2fc] hover:to-transparent hover:text-[#075bc7]",
+                "group-data-[collapsible=icon]:!size-9 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
               )}
             >
               <Link href="/admin" className="flex w-full min-w-0 items-center gap-3">

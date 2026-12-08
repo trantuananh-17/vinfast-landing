@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { SiteBrand } from "@/components/marketing/site-brand";
 import { Button } from "@/components/ui/button";
 import {
   PDP_LEAD_FOOTER_ID,
@@ -64,11 +64,7 @@ export function VehiclePdpSubnavBar({ modelName }: VehiclePdpSubnavBarProps) {
       className="ebike-pdp-v2-subnav mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6"
       aria-label="Điều hướng trang sản phẩm"
     >
-      <Link href="/" className="shrink-0 leading-tight">
-        <span className="text-lg font-black tracking-wide text-[#0b0b0b] sm:text-xl">
-          VINFAST
-        </span>
-      </Link>
+      <SiteBrand className="shrink-0 [&_img]:h-7 [&_img]:w-auto sm:[&_img]:h-8" />
 
       <span className="hidden h-6 w-px shrink-0 bg-[#e0e0e0] sm:block" aria-hidden />
 

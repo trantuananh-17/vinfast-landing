@@ -13,7 +13,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "cn";
+import {
+  AdminLabeledField,
+  adminInputClass,
+} from "@/components/admin/admin-labeled-field";
 import { adminApi } from "@/lib/admin-api";
+import {
+  clearAdminFieldError,
+  scrollToFirstAdminFieldError,
+  type AdminFieldErrors,
+} from "@/lib/admin-form-field-errors";
 import {
   DEFAULT_PROMO_THEME_ID,
   type PromoThemeId,
@@ -69,6 +78,7 @@ export function PromoForm() {
   const [values, setValues] = useState<Promo | null>(null);
   const [pending, setPending] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
 
   useEffect(() => {
     if (data && !values) {
@@ -88,12 +98,46 @@ export function PromoForm() {
     }));
   }
 
+  function validateForm(promo: Promo): boolean {
+    const next: AdminFieldErrors = {};
+    if (!promo.dateLabel.trim()) {
+      next.dateLabel = "Nhập nhãn ngày / thời gian.";
+    }
+    if (!promo.title.trim()) {
+      next.title = "Nhập tiêu đề.";
+    }
+    if (!promo.subtitle.trim()) {
+      next.subtitle = "Nhập phụ đề.";
+    }
+    if (!promo.ctaLabel.trim()) {
+      next.ctaLabel = "Nhập chữ nút CTA.";
+    }
+    const href = promo.ctaHref.trim();
+    if (!href) {
+      next.ctaHref = "Nhập liên kết CTA.";
+    } else if (
+      !href.startsWith("#") &&
+      !href.startsWith("/") &&
+      !/^https?:\/\//i.test(href)
+    ) {
+      next.ctaHref = "Link phải bắt đầu bằng /, # hoặc https://";
+    }
+    setFieldErrors(next);
+    if (Object.keys(next).length > 0) {
+      queueMicrotask(() => scrollToFirstAdminFieldError());
+      return false;
+    }
+    return true;
+  }
+
   async function save() {
     if (!form) return;
+    if (!validateForm(form)) return;
     setPending(true);
     try {
       await adminApi.put("promo", { json: form });
       toast.success("Đã cập nhật ưu đãi");
+      setFieldErrors({});
       qc.invalidateQueries({ queryKey: ["admin", "promo"] });
       setValues(form);
     } catch {
@@ -147,50 +191,88 @@ export function PromoForm() {
           <p className="mb-4 text-sm font-medium">Nội dung banner</p>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-4">
-              <div>
-                <Label>Nhãn ngày / thời gian</Label>
+              <AdminLabeledField
+                label="Nhãn ngày / thời gian"
+                required
+                error={fieldErrors.dateLabel}
+              >
                 <Input
-                  className="mt-1"
+                  className={adminInputClass(Boolean(fieldErrors.dateLabel))}
                   value={form.dateLabel}
-                  onChange={(e) => patch({ dateLabel: e.target.value })}
+                  onChange={(e) => {
+                    patch({ dateLabel: e.target.value });
+                    setFieldErrors((err) =>
+                      clearAdminFieldError(err, "dateLabel"),
+                    );
+                  }}
                   placeholder="06–20.12.2026"
                 />
-              </div>
-              <div>
-                <Label>Tiêu đề</Label>
+              </AdminLabeledField>
+              <AdminLabeledField
+                label="Tiêu đề"
+                required
+                error={fieldErrors.title}
+              >
                 <Input
-                  className="mt-1"
+                  className={adminInputClass(Boolean(fieldErrors.title))}
                   value={form.title}
-                  onChange={(e) => patch({ title: e.target.value })}
+                  onChange={(e) => {
+                    patch({ title: e.target.value });
+                    setFieldErrors((err) => clearAdminFieldError(err, "title"));
+                  }}
                 />
-              </div>
-              <div>
-                <Label>Phụ đề</Label>
+              </AdminLabeledField>
+              <AdminLabeledField
+                label="Phụ đề"
+                required
+                error={fieldErrors.subtitle}
+              >
                 <Input
-                  className="mt-1"
+                  className={adminInputClass(Boolean(fieldErrors.subtitle))}
                   value={form.subtitle}
-                  onChange={(e) => patch({ subtitle: e.target.value })}
+                  onChange={(e) => {
+                    patch({ subtitle: e.target.value });
+                    setFieldErrors((err) =>
+                      clearAdminFieldError(err, "subtitle"),
+                    );
+                  }}
                 />
-              </div>
+              </AdminLabeledField>
             </div>
             <div className="space-y-4">
-              <div>
-                <Label>Chữ nút (CTA)</Label>
+              <AdminLabeledField
+                label="Chữ nút (CTA)"
+                required
+                error={fieldErrors.ctaLabel}
+              >
                 <Input
-                  className="mt-1"
+                  className={adminInputClass(Boolean(fieldErrors.ctaLabel))}
                   value={form.ctaLabel}
-                  onChange={(e) => patch({ ctaLabel: e.target.value })}
+                  onChange={(e) => {
+                    patch({ ctaLabel: e.target.value });
+                    setFieldErrors((err) =>
+                      clearAdminFieldError(err, "ctaLabel"),
+                    );
+                  }}
                 />
-              </div>
-              <div>
-                <Label>Liên kết CTA</Label>
+              </AdminLabeledField>
+              <AdminLabeledField
+                label="Liên kết CTA"
+                required
+                error={fieldErrors.ctaHref}
+              >
                 <Input
-                  className="mt-1"
+                  className={adminInputClass(Boolean(fieldErrors.ctaHref))}
                   value={form.ctaHref}
-                  onChange={(e) => patch({ ctaHref: e.target.value })}
+                  onChange={(e) => {
+                    patch({ ctaHref: e.target.value });
+                    setFieldErrors((err) =>
+                      clearAdminFieldError(err, "ctaHref"),
+                    );
+                  }}
                   placeholder="#lienhe"
                 />
-              </div>
+              </AdminLabeledField>
             </div>
           </div>
         </section>

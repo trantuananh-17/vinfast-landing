@@ -1,15 +1,34 @@
 "use client";
 
-import Image from "next/image";
-import { X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { cn } from "cn";
 import { toast } from "sonner";
+import { VehiclePdpAdminNav } from "@/components/admin/vehicle-pdp-admin-nav";
 import {
-  EntityContainer,
-  EntityHeader,
-} from "@/components/admin/entity-components";
+  AdminFormEmptyState,
+  AdminItemDeleteButton,
+  VehicleEditFormFooter,
+  vehicleEditFooterButtonClass,
+  vehicleEditMainColumnClass,
+  adminFieldInputClass,
+  adminListCardClass,
+  FieldGroup,
+  FormSection,
+  VehicleEditPageHeader,
+  VehiclePublishStatusBadge,
+  VehiclePublishToggleRemote,
+  adminInputClass,
+} from "@/components/admin/vehicle-admin-form-ui";
+import {
+  clearAdminFieldError,
+  scrollToFirstAdminFieldError,
+  type AdminFieldErrors,
+} from "@/lib/admin-form-field-errors";
+import { EntityContainer } from "@/components/admin/entity-components";
 import { ScopeImageUpload } from "@/components/admin/scope-image-upload";
+import { useHydratedTabDraft } from "@/components/admin/vehicle-edit-draft";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
 import {
   AlertDialog,
@@ -23,7 +42,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -36,15 +54,16 @@ import {
   type VehicleColorVariant,
   resolveDefaultColorId,
 } from "@/lib/vehicle-colors";
+import {
+  getPaletteEntry,
+  inferVehicleColorKey,
+  type VehicleColorPaletteEntry,
+} from "@/lib/vehicle-color-palette";
 import { adminApi } from "@/lib/admin-api";
 import {
   createVehicleFormSnapshot,
   vehicleSnapshotsEqual,
 } from "@/lib/vehicle-form-snapshot";
-
-const adminSectionClass =
-  "rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4 md:p-5";
-const adminDividerClass = "border-[#e8edf3]";
 
 export type VehicleFormValues = {
   id?: string;
@@ -55,6 +74,8 @@ export type VehicleFormValues = {
   priceRentBattery?: string | null;
   colorVariants: VehicleColorVariant[];
   defaultColorId?: string | null;
+  /** Ảnh banner: thẻ catalog + hero PDP (cột `hero_image_src`). */
+  heroImageSrc?: string | null;
   vinfastSourceUrl?: string | null;
   specNote?: string | null;
   isPublished: boolean;
@@ -72,16 +93,63 @@ function slugifyClient(text: string) {
     .replace(/^-|-$/g, "");
 }
 
+function catalogColorLabel(
+  vehicleName: string,
+  colorKey: string,
+  palette: VehicleColorPaletteEntry[],
+) {
+  if (!colorKey) return "—";
+  const entry = getPaletteEntry(palette, colorKey);
+  if (!entry) return vehicleName;
+  return `VinFast ${vehicleName.trim()} màu ${entry.name}`;
+}
+
+function ensureVariantKeys(
+  variant: VehicleColorVariant,
+  palette: VehicleColorPaletteEntry[],
+): VehicleColorVariant {
+  const colorKey =
+    variant.colorKey ??
+    inferVehicleColorKey(palette, {
+      colorKey: variant.colorKey,
+      colorCode: variant.colorCode,
+      label: variant.label,
+      id: variant.id,
+    }) ??
+    palette[0]?.key ??
+    "";
+  const entry = getPaletteEntry(palette, colorKey);
+  return {
+    ...variant,
+    colorKey: colorKey || undefined,
+    colorCode: entry?.colorCode ?? variant.colorCode ?? "#9AA0A6",
+  };
+}
+
+function nextUnusedColorKey(
+  variants: VehicleColorVariant[],
+  palette: VehicleColorPaletteEntry[],
+): string {
+  const used = new Set(
+    variants
+      .map((v) => ensureVariantKeys(v, palette).colorKey)
+      .filter(Boolean),
+  );
+  const free = palette.find((p) => p.isActive !== false && !used.has(p.key));
+  return free?.key ?? palette[0]?.key ?? "";
+}
+
 const emptyVehicle: VehicleFormValues = {
   name: "",
   category: "Phổ thông",
   priceWithBattery: "0",
   priceRentBattery: null,
-  colorVariants: [],
+  colorVariants: [] as VehicleColorVariant[],
   defaultColorId: null,
+  heroImageSrc: "",
   vinfastSourceUrl: "",
   specNote: "",
-  isPublished: true,
+  isPublished: false,
   sortOrder: 0,
   catalogOnlyPriceLabel: false,
 };
@@ -90,29 +158,111 @@ function variantNeedsDeleteConfirm(variant: VehicleColorVariant) {
   return Boolean(variant.imageSrc?.trim() || variant.label?.trim());
 }
 
-export function VehicleForm({ initial }: { initial?: VehicleFormValues }) {
-  const router = useRouter();
-  const [values, setValues] = useState<VehicleFormValues>(
-    initial ?? emptyVehicle,
+function normalizeFormValues(
+  input: VehicleFormValues,
+  palette: VehicleColorPaletteEntry[],
+): VehicleFormValues {
+  const colorVariants = input.colorVariants.map((v) =>
+    ensureVariantKeys(v, palette),
   );
-  const [baseline, setBaseline] = useState(() =>
-    createVehicleFormSnapshot(initial ?? emptyVehicle),
+  return {
+    ...input,
+    colorVariants,
+    defaultColorId: resolveDefaultColorId(
+      colorVariants,
+      input.defaultColorId,
+    ),
+  };
+}
+
+export function VehicleForm({
+  initial,
+  palette,
+}: {
+  initial?: VehicleFormValues;
+  palette: VehicleColorPaletteEntry[];
+}) {
+  const router = useRouter();
+  const seeded = normalizeFormValues(initial ?? emptyVehicle, palette);
+  const [catalogDraft, setCatalogDraft] = useHydratedTabDraft("catalog", () => ({
+    values: seeded,
+    baseline: createVehicleFormSnapshot(seeded),
+  }));
+  const values = catalogDraft.values;
+  const baseline = catalogDraft.baseline;
+  const setValues = useCallback(
+    (action: React.SetStateAction<VehicleFormValues>) => {
+      setCatalogDraft((current) => ({
+        ...current,
+        values:
+          typeof action === "function" ? action(current.values) : action,
+      }));
+    },
+    [setCatalogDraft],
+  );
+  const setBaseline = useCallback(
+    (
+      action: React.SetStateAction<
+        ReturnType<typeof createVehicleFormSnapshot>
+      >,
+    ) => {
+      setCatalogDraft((current) => ({
+        ...current,
+        baseline:
+          typeof action === "function" ? action(current.baseline) : action,
+      }));
+    },
+    [setCatalogDraft],
   );
   const [pending, setPending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
   const [deleteVariantIndex, setDeleteVariantIndex] = useState<number | null>(
     null,
   );
+
+  function validateForm(): boolean {
+    const next: AdminFieldErrors = {};
+    if (!values.name.trim()) {
+      next.name = "Nhập tên xe.";
+    }
+    const colorVariants = values.colorVariants.map((v, sort) =>
+      ensureVariantKeys({ ...v, sort }, palette),
+    );
+    if (colorVariants.length === 0) {
+      next.colorVariants = "Thêm ít nhất một màu.";
+    }
+    const keys = colorVariants.map((v) => v.colorKey).filter(Boolean);
+    if (keys.length > 0 && new Set(keys).size !== keys.length) {
+      next.colorVariants = "Mỗi màu chỉ được chọn một lần.";
+    }
+    colorVariants.forEach((v, index) => {
+      if (!v.colorKey) {
+        next[`color-${index}-key`] = "Chọn màu.";
+      }
+      if (!v.imageSrc?.trim()) {
+        next[`color-${index}-image`] = "Tải ảnh cho màu này.";
+      }
+    });
+    if (!values.heroImageSrc?.trim()) {
+      next.heroImageSrc = "Tải ảnh banner.";
+    }
+    setFieldErrors(next);
+    if (Object.keys(next).length > 0) {
+      queueMicrotask(() => scrollToFirstAdminFieldError());
+      return false;
+    }
+    return true;
+  }
 
   const activeDefaultColorId = resolveDefaultColorId(
     values.colorVariants,
     values.defaultColorId,
   );
 
-  const defaultPreviewImage = useMemo(() => {
+  const activeDefaultVariant = useMemo(() => {
     if (!activeDefaultColorId) return null;
     return (
-      values.colorVariants.find((c) => c.id === activeDefaultColorId)
-        ?.imageSrc ?? null
+      values.colorVariants.find((c) => c.id === activeDefaultColorId) ?? null
     );
   }, [activeDefaultColorId, values.colorVariants]);
 
@@ -149,14 +299,34 @@ export function VehicleForm({ initial }: { initial?: VehicleFormValues }) {
   }
 
   function addColorRow() {
-    const ordinal = values.colorVariants.length + 1;
-    const label = ordinal === 1 ? "Màumới" : `Màumới${ordinal}`;
-    const id = slugifyClient(label);
+    const activePalette = palette.filter((p) => p.isActive !== false);
+    if (values.colorVariants.length >= activePalette.length) {
+      setFieldErrors((err) => ({
+        ...err,
+        colorVariants: "Đã dùng hết màu trong bảng setting.",
+      }));
+      queueMicrotask(() => scrollToFirstAdminFieldError());
+      return;
+    }
+    const colorKey = nextUnusedColorKey(values.colorVariants, activePalette);
+    const entry = getPaletteEntry(activePalette, colorKey);
+    if (!entry) {
+      setFieldErrors((err) => ({
+        ...err,
+        colorVariants:
+          "Chưa có màu trong bảng. Thêm tại Cài đặt → Bảng màu xe.",
+      }));
+      queueMicrotask(() => scrollToFirstAdminFieldError());
+      return;
+    }
+    const id = `draft-${colorKey}-${values.colorVariants.length}`;
     const next: VehicleColorVariant = {
       id,
-      label,
+      label: catalogColorLabel(values.name || "Xe", colorKey, activePalette),
       imageSrc: "",
       sort: values.colorVariants.length,
+      colorCode: entry.colorCode,
+      colorKey,
     };
     setValues((v) => ({
       ...v,
@@ -173,29 +343,51 @@ export function VehicleForm({ initial }: { initial?: VehicleFormValues }) {
       let defaultColorId = v.defaultColorId;
       const colorVariants = v.colorVariants.map((row, i) => {
         if (i !== index) return row;
-        const previousId = row.id;
         const merged = { ...row, ...patch };
-        if (patch.label && !patch.id) {
-          merged.id = slugifyClient(patch.label);
+        if (patch.colorKey) {
+          const entry = getPaletteEntry(palette, patch.colorKey);
+          if (entry) {
+            merged.colorKey = patch.colorKey;
+            merged.colorCode = entry.colorCode;
+            merged.label = catalogColorLabel(
+              v.name || "Xe",
+              patch.colorKey,
+              palette,
+            );
+          }
         }
-        if (defaultColorId === previousId && merged.id !== previousId) {
-          defaultColorId = merged.id;
-        }
-        return merged;
+        return ensureVariantKeys(merged, palette);
       });
       return { ...v, colorVariants, defaultColorId };
     });
   }
 
   async function save() {
+    if (!validateForm()) return;
     setPending(true);
     try {
+      const colorVariants = values.colorVariants.map((v, sort) =>
+        ensureVariantKeys(
+          {
+            ...v,
+            sort,
+          },
+          palette,
+        ),
+      );
+      const heroImageSrc = values.heroImageSrc?.trim() ?? "";
       const payload = {
         ...values,
+        colorVariants: colorVariants.map((v) => ({
+          colorKey: v.colorKey!,
+          imageSrc: v.imageSrc.trim(),
+          sort: v.sort,
+        })),
         defaultColorId: resolveDefaultColorId(
-          values.colorVariants,
+          colorVariants,
           values.defaultColorId,
         ),
+        heroImageSrc,
       };
       if (values.id) {
         await adminApi.patch(`vehicles/${values.id}`, { json: payload });
@@ -203,7 +395,14 @@ export function VehicleForm({ initial }: { initial?: VehicleFormValues }) {
         await adminApi.post("vehicles", { json: payload });
       }
       toast.success("Đã lưu");
-      setBaseline(createVehicleFormSnapshot(payload));
+      setFieldErrors({});
+      setBaseline(
+        createVehicleFormSnapshot({
+          ...values,
+          colorVariants,
+          defaultColorId: payload.defaultColorId,
+        }),
+      );
       router.push("/admin/vehicles");
       router.refresh();
     } catch {
@@ -213,199 +412,375 @@ export function VehicleForm({ initial }: { initial?: VehicleFormValues }) {
     }
   }
 
-  const entityId = values.slug ?? values.id ?? slugifyClient(values.name || "xe");
+  const previewSlug =
+    values.slug?.trim() || slugifyClient(values.name || "xe") || "xe";
+
+  const entityId = values.slug ?? values.id ?? previewSlug;
+  const catalogPreviewHref = `/xe/${previewSlug}`;
 
   const deleteVariantLabel =
     deleteVariantIndex != null
       ? values.colorVariants[deleteVariantIndex]?.label
       : null;
 
+  const publishControl = values.id ? (
+    <VehiclePublishToggleRemote
+      vehicleId={values.id}
+      isPublished={values.isPublished}
+      onPublishedChange={(next) => {
+        setValues((v) => ({ ...v, isPublished: next }));
+        setBaseline((prev) => ({ ...prev, isPublished: next }));
+      }}
+    />
+  ) : null;
+
+  const headerTitle = values.id
+    ? `Sửa thông tin xe — ${values.name.trim() || "Xe"}`
+    : "Thêm xe";
+
   return (
-    <UnsavedChangesGuard isDirty={isDirty} exitHref="/admin/vehicles">
+    <UnsavedChangesGuard
+      isDirty={isDirty}
+      exitHref="/admin/vehicles"
+      allowedPathPrefix={`/admin/vehicles/${values.id}`}
+    >
       {(requestLeave) => (
     <EntityContainer
       variant="plain"
+      fillViewport
       header={
-        <EntityHeader title={values.id ? "Sửa xe" : "Thêm xe"} />
+        <VehicleEditPageHeader
+          title={headerTitle}
+          titleAddon={
+            values.id ? (
+              <VehiclePublishStatusBadge isPublished={values.isPublished} />
+            ) : undefined
+          }
+          publishControl={publishControl}
+          previewHref={values.id ? catalogPreviewHref : undefined}
+        />
       }
     >
-      <div className="w-full space-y-6">
-      <section className={`grid gap-4 sm:grid-cols-2 ${adminSectionClass}`}>
-        <div className="sm:col-span-2">
-          <Label>Tên xe</Label>
-          <Input
-            className="mt-1"
-            value={values.name}
-            onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-          />
-        </div>
-        <div>
-          <Label>Phân khúc</Label>
-          <Select
-            value={values.category}
-            onValueChange={(category) => setValues((v) => ({ ...v, category }))}
-          >
-            <SelectTrigger className="mt-1 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Phổ thông">Phổ thông</SelectItem>
-              <SelectItem value="Trung cấp">Trung cấp</SelectItem>
-              <SelectItem value="Cao cấp">Cao cấp</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-          <div>
-            <Label>Giá kèm pin (triệu)</Label>
-            <Input
-              className="mt-1"
-              value={values.priceWithBattery}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, priceWithBattery: e.target.value }))
-              }
-            />
-          </div>
-          <div>
-            <Label>Giá thuê pin (triệu)</Label>
-            <Input
-              className="mt-1"
-              value={values.priceRentBattery ?? ""}
-              onChange={(e) =>
-                setValues((v) => ({
-                  ...v,
-                  priceRentBattery: e.target.value || null,
-                }))
-              }
-            />
-          </div>
-        </div>
-      </section>
+      <div className={vehicleEditMainColumnClass}>
+      {values.id ? (
+        <VehiclePdpAdminNav vehicleId={values.id} vehicleName={values.name} />
+      ) : null}
 
-      <section className={adminSectionClass}>
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 border-b border-[#e8edf3] bg-[#fcfcfd] px-4 py-3 md:-mx-5 md:-mt-5 md:px-5">
-          <h2 className="font-semibold">Ảnh theo màu</h2>
-          <Button type="button" variant="outline" size="sm" onClick={addColorRow}>
-            Thêm màu
-          </Button>
-        </div>
+      {palette.length === 0 ? (
+        <p className="mb-3 shrink-0 rounded-lg border border-amber-200/80 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+          Chưa load được bảng màu. Chạy{" "}
+          <code className="font-mono text-[13px]">pnpm db:migrate</code> hoặc thêm màu tại{" "}
+          <Link href="/admin/settings/vehicle-colors" className="font-medium underline underline-offset-2">
+            Bảng màu xe
+          </Link>
+          .
+        </p>
+      ) : null}
 
-        {values.colorVariants.length > 0 && (
-          <div className="mt-4 max-w-md">
-            <Label>Màu mặc định</Label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Ảnh màu này dùng trên thẻ xe trang chủ; trong popup chi tiết khách
-              vẫn chọn màu khác nếu có.
-            </p>
-            <Select
-              value={activeDefaultColorId ?? undefined}
-              onValueChange={(defaultColorId) =>
-                setValues((v) => ({ ...v, defaultColorId }))
-              }
+      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="space-y-3">
+        <FormSection
+          title="Thông tin catalog"
+          description="Tên và phân khúc hiển thị trên danh sách xe; giá dùng cho thẻ sản phẩm và khối tóm tắt PDP."
+        >
+          <div className="grid gap-5 sm:grid-cols-2">
+            <FieldGroup
+              label="Tên xe"
+              className="sm:col-span-2"
+              required
+              error={fieldErrors.name}
             >
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Chọn màu" />
-              </SelectTrigger>
-              <SelectContent>
-                {values.colorVariants.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {defaultPreviewImage ? (
-              <div className="relative mt-3 h-44 overflow-hidden rounded-md border border-[#e8edf3] bg-muted">
-                <Image
-                  src={defaultPreviewImage}
-                  alt=""
-                  fill
-                  className="object-contain"
-                  unoptimized
-                />
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">
-                Chọn màu và upload ảnh ở các dòng bên dưới.
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="mt-6 space-y-6">
-          {values.colorVariants.map((variant, index) => (
-            <div
-              key={`${variant.id}-${index}`}
-              className={`relative border-t pt-4 ${adminDividerClass}`}
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="absolute top-4 right-0 size-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => requestRemoveVariant(index)}
-                aria-label="Xóa màu"
+              <Input
+                value={values.name}
+                onChange={(e) => {
+                  setValues((v) => ({ ...v, name: e.target.value }));
+                  setFieldErrors((err) => clearAdminFieldError(err, "name"));
+                }}
+                placeholder="VD: VF 6"
+                className={adminInputClass(Boolean(fieldErrors.name))}
+              />
+            </FieldGroup>
+            <FieldGroup label="Phân khúc">
+              <Select
+                value={values.category}
+                onValueChange={(category) => setValues((v) => ({ ...v, category }))}
               >
-                <X className="size-4 text-destructive" />
-              </Button>
-              <div className="grid gap-4 pr-10 sm:grid-cols-2 sm:items-stretch">
-                <div className="min-w-0 space-y-2">
-                  <Label>Tên màu</Label>
-                  <Input
-                    value={variant.label}
-                    onChange={(e) =>
-                      updateVariant(index, { label: e.target.value })
-                    }
-                  />
-                </div>
-                <ScopeImageUpload
-                  scope="vehicles"
-                  entityId={entityId}
-                  label="Ảnh"
-                  value={variant.imageSrc || null}
-                  onChange={(url) => updateVariant(index, { imageSrc: url })}
-                />
-              </div>
+                <SelectTrigger className="h-10 w-full bg-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Phổ thông">Phổ thông</SelectItem>
+                  <SelectItem value="Trung cấp">Trung cấp</SelectItem>
+                  <SelectItem value="Cao cấp">Cao cấp</SelectItem>
+                </SelectContent>
+              </Select>
+            </FieldGroup>
+            <div className="hidden sm:block" aria-hidden />
+            <FieldGroup
+              label="Giá kèm pin (triệu)"
+              hint="Giá niêm yết khi khách mua kèm pin."
+            >
+              <Input
+                value={values.priceWithBattery}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, priceWithBattery: e.target.value }))
+                }
+                inputMode="decimal"
+                className={adminFieldInputClass}
+              />
+            </FieldGroup>
+            <FieldGroup
+              label="Giá thuê pin (triệu)"
+              hint="Để trống nếu không áp dụng gói thuê pin."
+            >
+              <Input
+                value={values.priceRentBattery ?? ""}
+                onChange={(e) =>
+                  setValues((v) => ({
+                    ...v,
+                    priceRentBattery: e.target.value || null,
+                  }))
+                }
+                inputMode="decimal"
+                className={adminFieldInputClass}
+              />
+            </FieldGroup>
+          </div>
+        </FormSection>
+
+        <FormSection title="Banner & màu mặc định">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
+            <div>
+              <ScopeImageUpload
+                scope="vehicles"
+                entityId={entityId}
+                label="Ảnh banner"
+                required
+                error={fieldErrors.heroImageSrc}
+                value={values.heroImageSrc?.trim() || null}
+                onChange={(url) => {
+                  setValues((v) => ({ ...v, heroImageSrc: url }));
+                  setFieldErrors((err) =>
+                    clearAdminFieldError(err, "heroImageSrc"),
+                  );
+                }}
+              />
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="space-y-2">
+              <FieldGroup label="Màu mặc định">
+                <Select
+                  value={activeDefaultColorId ?? undefined}
+                  onValueChange={(defaultColorId) =>
+                    setValues((v) => ({ ...v, defaultColorId }))
+                  }
+                >
+                  <SelectTrigger
+                    className="h-10 bg-white"
+                    disabled={values.colorVariants.length === 0}
+                  >
+                    <SelectValue
+                      placeholder={
+                        values.colorVariants.length === 0
+                          ? "Thêm màu bên dưới trước"
+                          : "Chọn màu"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {values.colorVariants.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FieldGroup>
+              {activeDefaultVariant ? (
+                <p className="flex items-center gap-2 text-xs text-[#536278]">
+                  <span
+                    className="inline-block size-4 rounded-full border border-black/10"
+                    style={{
+                      backgroundColor: activeDefaultVariant.colorCode,
+                    }}
+                    aria-hidden
+                  />
+                  {catalogColorLabel(
+                    values.name || "Xe",
+                    activeDefaultVariant.colorKey ?? "",
+                    palette,
+                  )}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </FormSection>
 
-      <section className={`space-y-4 ${adminSectionClass}`}>
-        <div>
-          <Label>Link VinFast</Label>
-          <Input
-            className="mt-1"
-            value={values.vinfastSourceUrl ?? ""}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, vinfastSourceUrl: e.target.value }))
-            }
-          />
-        </div>
-        <div>
-          <Label>Ghi chú thông số</Label>
-          <Textarea
-            className="mt-1"
-            value={values.specNote ?? ""}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, specNote: e.target.value }))
-            }
-          />
-        </div>
-      </section>
+        <FormSection
+          title="Ảnh theo màu"
+          error={fieldErrors.colorVariants}
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={addColorRow}>
+              Thêm màu
+            </Button>
+          }
+        >
+          {values.colorVariants.length === 0 ? (
+            <AdminFormEmptyState>
+              Chưa có màu nào. Bấm{" "}
+              <strong className="font-medium text-[#1a2332]">Thêm màu</strong> để
+              bắt đầu.
+            </AdminFormEmptyState>
+          ) : (
+            <div className="space-y-3">
+                {values.colorVariants.map((variant, index) => (
+                  <div
+                    key={`${variant.id}-${index}`}
+                    className={adminListCardClass}
+                  >
+                    <AdminItemDeleteButton
+                      label="Xóa màu"
+                      onClick={() => requestRemoveVariant(index)}
+                    />
+                    <div className="mb-3">
+                      <span className="text-xs font-medium uppercase tracking-wide text-[#6b7a90]">
+                        Màu {index + 1}
+                      </span>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2 sm:items-stretch">
+                      <FieldGroup
+                        label="Màu"
+                        required
+                        error={fieldErrors[`color-${index}-key`]}
+                        hint={
+                          <>
+                            Hiển thị:{" "}
+                            <span className="text-[#536278]">
+                              {catalogColorLabel(
+                                values.name || "Xe",
+                                variant.colorKey ?? "",
+                                palette,
+                              )}
+                            </span>
+                          </>
+                        }
+                      >
+                        <Select
+                          value={variant.colorKey ?? undefined}
+                          onValueChange={(colorKey) => {
+                            updateVariant(index, { colorKey });
+                            setFieldErrors((err) => {
+                              let next = clearAdminFieldError(
+                                err,
+                                `color-${index}-key`,
+                              );
+                              if (next.colorVariants?.includes("một lần")) {
+                                next = clearAdminFieldError(next, "colorVariants");
+                              }
+                              return next;
+                            });
+                          }}
+                        >
+                          <SelectTrigger
+                            className={cn(
+                              "h-10 bg-[#fcfcfd]",
+                              fieldErrors[`color-${index}-key`] &&
+                                "border-destructive",
+                            )}
+                          >
+                            <SelectValue placeholder="Chọn màu" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {palette
+                              .filter((p) => p.isActive !== false)
+                              .map((p) => {
+                                const taken = values.colorVariants.some(
+                                  (row, i) => i !== index && row.colorKey === p.key,
+                                );
+                                return (
+                                  <SelectItem
+                                    key={p.key}
+                                    value={p.key}
+                                    disabled={taken}
+                                  >
+                                    <span className="inline-flex items-center gap-2">
+                                      <span
+                                        className="inline-block size-4 rounded-full border border-black/10"
+                                        style={{ backgroundColor: p.colorCode }}
+                                      />
+                                      {p.name}
+                                    </span>
+                                  </SelectItem>
+                                );
+                              })}
+                          </SelectContent>
+                        </Select>
+                      </FieldGroup>
+                      <ScopeImageUpload
+                        scope="vehicles"
+                        entityId={entityId}
+                        label="Ảnh"
+                        required
+                        error={fieldErrors[`color-${index}-image`]}
+                        value={variant.imageSrc || null}
+                        onChange={(url) => {
+                          updateVariant(index, { imageSrc: url });
+                          setFieldErrors((err) =>
+                            clearAdminFieldError(err, `color-${index}-image`),
+                          );
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </FormSection>
 
-      <div className={`flex flex-wrap gap-2 border-t pt-4 ${adminDividerClass}`}>
-        <Button type="button" onClick={save} disabled={pending}>
-          {pending ? "Đang lưu…" : "Lưu"}
-        </Button>
+        <FormSection title="Tham chiếu & ghi chú">
+          <div className="grid gap-5">
+            <FieldGroup label="Link VinFast">
+              <Input
+                value={values.vinfastSourceUrl ?? ""}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, vinfastSourceUrl: e.target.value }))
+                }
+                placeholder="https://"
+                className={adminFieldInputClass}
+              />
+            </FieldGroup>
+            <FieldGroup label="Ghi chú thông số">
+              <Textarea
+                value={values.specNote ?? ""}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, specNote: e.target.value }))
+                }
+                rows={4}
+                className="min-h-[100px] resize-y bg-white"
+              />
+            </FieldGroup>
+          </div>
+        </FormSection>
+      </div>
+        </div>
+
+      <VehicleEditFormFooter
+        statusText={
+          isDirty
+            ? "Có thay đổi chưa lưu"
+            : "Đã đồng bộ với bản lưu gần nhất"
+        }
+        onCancel={() => requestLeave()}
+      >
         <Button
           type="button"
-          variant="outline"
-          onClick={() => requestLeave()}
+          size="sm"
+          className={vehicleEditFooterButtonClass}
+          onClick={save}
+          disabled={pending}
         >
-          Huỷ
+          {pending ? "Đang lưu…" : "Lưu"}
         </Button>
-      </div>
+      </VehicleEditFormFooter>
       </div>
 
       <AlertDialog

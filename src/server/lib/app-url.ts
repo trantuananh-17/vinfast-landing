@@ -38,7 +38,10 @@ export function internalFetchHeaders(
 }
 
 export function trustedAppOrigins(): string[] {
-  const origins = new Set<string>(["http://localhost:3000"]);
+  const origins = new Set<string>([
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]);
   for (const raw of [
     process.env.APP_URL,
     process.env.BETTER_AUTH_URL,
@@ -46,7 +49,11 @@ export function trustedAppOrigins(): string[] {
   ]) {
     if (!raw) continue;
     try {
-      origins.add(new URL(raw).origin);
+      const url = new URL(raw);
+      origins.add(url.origin);
+      if (url.hostname === "localhost") {
+        origins.add(`${url.protocol}//127.0.0.1:${url.port || (url.protocol === "https:" ? "443" : "80")}`);
+      }
     } catch {
       /* ignore invalid */
     }

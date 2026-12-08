@@ -1,18 +1,90 @@
+import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { SiteBrand } from "@/components/marketing/site-brand";
+import {
+  FooterSocialIcons,
+  hasFooterSocialLinks,
+} from "@/components/marketing/footer-social-icons";
+import type { LandingSiteSettings } from "@/lib/landing-site-settings";
+import { DEFAULT_LANDING_SITE_SETTINGS } from "@/lib/landing-site-settings";
+export function SiteFooter({
+  settings = DEFAULT_LANDING_SITE_SETTINGS,
+}: {
+  settings?: Pick<
+    LandingSiteSettings,
+    "aboutTitle" | "addressLine" | "phone" | "email" | "socialLinks"
+  >;
+}) {
+  const socialLinks = settings.socialLinks ?? {};
+  const showSocial = hasFooterSocialLinks(socialLinks);
 
-export function SiteFooter() {
   return (
-    <footer className="bg-[#10213d] px-4 py-10 text-[#dbe5f1] sm:px-6">
+    <footer className="bg-[#eceff3] px-4 py-10 text-foreground sm:px-6 sm:py-12">
       <div className="mx-auto max-w-7xl">
-        <strong className="text-lg">VINFAST VÂN CANH</strong>
-        <p className="mt-2">
-          Đại lý xe máy điện 3S · 58–60 đường 422B, Sơn Đồng, Hà Nội
-        </p>
-        <p className="mt-2 text-sm text-[#dbe5f1]/80">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+          <div className="min-w-0">
+            <SiteBrand />
+            {settings.aboutTitle?.trim() ? (
+              <p className="mt-4 text-base font-semibold text-foreground">
+                {settings.aboutTitle}
+              </p>
+            ) : null}
+            {settings.addressLine?.trim() ? (
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                {settings.addressLine}
+              </p>
+            ) : null}
+          </div>
+
+          <aside className="flex w-full flex-col items-start text-left lg:w-auto lg:max-w-sm lg:shrink-0">
+            <h3 className="text-base font-semibold text-foreground">
+              Dịch vụ khách hàng
+            </h3>
+            <div className="mt-3 flex flex-col gap-2">
+              {settings.phone?.trim() ? (
+                <a
+                  href={`tel:${settings.phone.replace(/\s/g, "")}`}
+                  className="inline-flex items-center gap-2.5 text-sm font-medium text-primary transition hover:text-primary/80 hover:underline"
+                >
+                  <Phone
+                    className="size-[1.125rem] shrink-0 text-muted-foreground"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  {settings.phone}
+                </a>
+              ) : null}
+              {settings.email?.trim() ? (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="inline-flex items-center gap-2.5 text-sm font-medium text-primary transition hover:text-primary/80 hover:underline"
+                >
+                  <Mail
+                    className="size-[1.125rem] shrink-0 text-muted-foreground"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  {settings.email}
+                </a>
+              ) : null}
+            </div>
+
+            {showSocial ? (
+              <div className="mt-6">
+                <h3 className="text-base font-semibold text-foreground">
+                  Kết nối cửa hàng
+                </h3>
+                <FooterSocialIcons links={socialLinks} className="mt-3" />
+              </div>
+            ) : null}
+          </aside>
+        </div>
+
+        <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
           Thông tin sản phẩm tham khảo từ{" "}
           <Link
             href="https://vinfastauto.com/vn_vi/cho-xe-may-dien"
-            className="underline"
+            className="text-primary underline underline-offset-2 hover:text-primary/80"
             target="_blank"
             rel="noopener noreferrer"
           >

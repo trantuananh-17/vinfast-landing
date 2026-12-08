@@ -184,16 +184,30 @@ function SpecRowsList({
 }) {
   return (
     <dl className="space-y-6 sm:space-y-7">
-      {rows.map((row) => (
-        <div key={row.id} className="space-y-1.5">
-          <dt className="text-[14px] text-[#9a9a9a] sm:text-[15px]">
-            {row.label}
-          </dt>
-          <dd className="text-[16px] font-normal leading-snug text-white sm:text-[17px]">
-            {row.value}
-          </dd>
-        </div>
-      ))}
+      {rows.map((row) => {
+        const label = row.label.trim();
+        const value = row.value.trim();
+        if (label && value) {
+          return (
+            <div key={row.id} className="space-y-1.5">
+              <dt className="text-[14px] text-[#9a9a9a] sm:text-[15px]">
+                {label}
+              </dt>
+              <dd className="text-[16px] font-normal leading-snug text-white sm:text-[17px]">
+                {value}
+              </dd>
+            </div>
+          );
+        }
+        const singleLine = value || label;
+        return (
+          <div key={row.id}>
+            <dd className="text-[16px] font-normal leading-snug text-white sm:text-[17px]">
+              {singleLine}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

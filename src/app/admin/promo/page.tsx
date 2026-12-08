@@ -1,7 +1,5 @@
-import { PromoForm } from "@/components/admin/promo-form";
-import { requireAdmin } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-export default async function PromoAdminPage() {
-  await requireAdmin();
-  return <PromoForm />;
+export default function LegacyPromoRedirect() {
+  redirect("/admin/landing/promo");
 }

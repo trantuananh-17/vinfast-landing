@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,13 +22,29 @@ export function ScopeImageUpload({
   value,
   onChange,
   label = "Ảnh",
+  previewSize = "default",
+  required,
+  error,
 }: {
   scope: Scope;
   entityId?: string;
   value: string | null;
   onChange: (url: string) => void;
   label?: string;
+  required?: boolean;
+  error?: string;
+  /** default thumbnail; large PDP; banner = full width 16:9 */
+  previewSize?: "default" | "large" | "banner";
 }) {
+  const isBanner = previewSize === "banner";
+  const previewBoxClass = isBanner
+    ? "aspect-video w-full max-w-md"
+    : previewSize === "large"
+      ? "h-[5.75rem] w-[8.25rem]"
+      : "h-[4.5rem] w-[6.25rem]";
+  const previewImageClass = isBanner
+    ? "object-cover object-center"
+    : "object-contain p-0.5";
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -51,13 +68,33 @@ export function ScopeImageUpload({
   }
 
   return (
-    <div className="flex min-h-full flex-col justify-between gap-2">
-      <p className="text-sm font-medium">{label}</p>
-      <div className="flex flex-wrap items-center gap-2">
+    <div
+      className="flex min-h-full flex-col justify-between gap-2"
+      data-field-error={error ? "true" : undefined}
+    >
+      <p className="text-sm font-medium text-[#1a2332]">
+        {label}
+        {required ? (
+          <span className="text-destructive" aria-hidden>
+            {" "}
+            *
+          </span>
+        ) : null}
+      </p>
+      <div
+        className={cn(
+          "gap-2",
+          isBanner ? "flex flex-col items-stretch" : "flex flex-wrap items-center",
+        )}
+      >
         {value ? (
           <button
             type="button"
-            className="relative h-[4.5rem] w-[6.25rem] shrink-0 overflow-hidden rounded-md border border-[#e8edf3] bg-muted transition hover:ring-2 hover:ring-primary/30"
+            className={cn(
+              "relative overflow-hidden rounded-lg border border-[#e8edf3] bg-[#101e37] transition hover:ring-2 hover:ring-primary/30",
+              previewBoxClass,
+              !isBanner && "shrink-0 rounded-md bg-muted",
+            )}
             onClick={() => setPreviewOpen(true)}
             aria-label="Phóng to ảnh"
           >
@@ -65,19 +102,25 @@ export function ScopeImageUpload({
               src={value}
               alt=""
               fill
-              className="object-contain p-0.5"
+              className={previewImageClass}
               unoptimized
             />
           </button>
         ) : (
           <button
             type="button"
-            className="flex h-[4.5rem] w-[6.25rem] shrink-0 items-center justify-center rounded-md border border-dashed border-[#e8edf3] bg-muted/50 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className={cn(
+              "flex items-center justify-center rounded-lg border border-dashed border-[#e8edf3] bg-muted/50 text-muted-foreground transition hover:bg-muted hover:text-foreground",
+              previewBoxClass,
+              !isBanner && "shrink-0 rounded-md",
+            )}
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
             aria-label="Tải ảnh lên"
           >
-            <ImageIcon className="size-8 stroke-[1.25]" />
+            <ImageIcon
+              className={cn("stroke-[1.25]", isBanner ? "size-12" : "size-8")}
+            />
           </button>
         )}
         <input
@@ -96,11 +139,13 @@ export function ScopeImageUpload({
           variant="outline"
           size="sm"
           disabled={uploading}
+          className={cn(isBanner && "w-fit")}
           onClick={() => inputRef.current?.click()}
         >
           {uploading ? "Đang tải..." : value ? "Đổi ảnh" : "Tải ảnh lên"}
         </Button>
       </div>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {value ? (
         <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>

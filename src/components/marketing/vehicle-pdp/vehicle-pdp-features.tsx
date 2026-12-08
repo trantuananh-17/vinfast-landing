@@ -18,6 +18,10 @@ import {
   VehiclePdpSectionTitle,
 } from "@/components/marketing/vehicle-pdp/vehicle-pdp-section-title";
 import {
+  pdpImageDesktopSrc,
+  pdpImageMobileSrc,
+} from "@/lib/pdp-responsive-image";
+import {
   pdpFadeInPlaceItem,
   pdpFadeUpItem,
   pdpFeatureBikeReveal,
@@ -265,14 +269,19 @@ function FeatureStagePicture({
   preset: PdpFeaturesPreset;
   className?: string;
 }) {
+  const mobileSrc = pdpImageMobileSrc(
+    preset.stageImageMobileSrc,
+    preset.stageImageDesktopSrc,
+  );
+  const desktopSrc = pdpImageDesktopSrc(
+    preset.stageImageDesktopSrc,
+    preset.stageImageMobileSrc,
+  );
   return (
     <picture className={`${className ?? ""} pointer-events-none`}>
-      <source
-        media="(min-width: 1024px)"
-        srcSet={preset.stageImageDesktopSrc}
-      />
+      <source media="(min-width: 1024px)" srcSet={desktopSrc} />
       <Image
-        src={preset.stageImageMobileSrc}
+        src={mobileSrc}
         alt={preset.sectionLabel}
         width={1920}
         height={1080}

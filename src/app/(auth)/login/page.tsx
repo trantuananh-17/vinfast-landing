@@ -18,11 +18,20 @@ function LoginForm() {
     setPending(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
-    const res = await authClient.signIn.email({
-      email: String(fd.get("email")),
-      password: String(fd.get("password")),
-    });
-    setPending(false);
+    let res;
+    try {
+      res = await authClient.signIn.email({
+        email: String(fd.get("email")),
+        password: String(fd.get("password")),
+      });
+    } catch {
+      setError(
+        "Không kết nối được máy chủ đăng nhập. Mở site cùng URL với dev server (vd. http://localhost:3000) và kiểm tra pnpm dev đang chạy.",
+      );
+      return;
+    } finally {
+      setPending(false);
+    }
     if (res.error) {
       setError(res.error.message ?? "Đăng nhập thất bại");
       return;

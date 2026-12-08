@@ -78,6 +78,10 @@ export function resolvePdpHighlightsPreset(
   return BY_SLUG[slug] ?? null;
 }
 
+export function emptyPdpHighlightsPreset(): PdpHighlightsPreset {
+  return { sectionTitle: "", slides: [] };
+}
+
 export function sortPdpHighlightSlides(
   preset: PdpHighlightsPreset,
 ): PdpHighlightSlideMock[] {

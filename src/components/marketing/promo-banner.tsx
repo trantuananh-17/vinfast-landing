@@ -9,7 +9,7 @@ export function PromoBanner({ promo }: { promo: PromoBannerData | null }) {
   return (
     <section
       id="uudai"
-      className="scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))]"
+      className="scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] my-8 sm:my-10"
     >
       <FadeIn eager>
         <PromoBannerCore promo={promo} variant="landing" />

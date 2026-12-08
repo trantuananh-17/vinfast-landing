@@ -22,7 +22,7 @@ export function AdminTopBar() {
   const now = useNow();
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#e8edf3] bg-white px-4 md:px-6">
+    <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#e8edf3] bg-white px-3 md:px-4">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
         <Separator orientation="vertical" className="hidden h-5 sm:block" />

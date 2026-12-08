@@ -17,8 +17,10 @@ import {
 import { resolvePdpSummaryColorImage } from "@/lib/vehicle-pdp-summary-images";
 
 import {
+  PDP_SECTION_BODY_MT_CLASS,
   PDP_SECTION_PADDING_CLASS,
   PDP_SECTION_SCROLL_MT_CLASS,
+  VehiclePdpSectionTitle,
 } from "@/components/marketing/vehicle-pdp/vehicle-pdp-section-title";
 import {
   pdpFadeUpItem,
@@ -72,14 +74,29 @@ export function VehiclePdpProductSummary({
       };
   const itemProps = reduceMotion ? {} : { variants: pdpFadeUpItem };
 
+  const showSectionHeader = Boolean(summary.sectionTitle?.trim());
+
   return (
     <section
       id="pdp-product-summary"
       className={`bg-white ${PDP_SECTION_SCROLL_MT_CLASS} ${PDP_SECTION_PADDING_CLASS}`}
       data-ebike-pdp-section="product-summary"
     >
+      {showSectionHeader ? (
+        <motion.div className="mx-auto max-w-7xl" {...motionProps}>
+          {summary.sectionTitle?.trim() ? (
+            <motion.div {...itemProps}>
+              <VehiclePdpSectionTitle>
+                {summary.sectionTitle.trim()}
+              </VehiclePdpSectionTitle>
+            </motion.div>
+          ) : null}
+        </motion.div>
+      ) : null}
       <motion.div
-        className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-14"
+        className={`mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-14 ${
+          showSectionHeader ? PDP_SECTION_BODY_MT_CLASS : ""
+        }`}
         {...motionProps}
       >
         <motion.div {...itemProps}>
@@ -89,7 +106,6 @@ export function VehiclePdpProductSummary({
             activeVariant={activeVariant}
             sortedVariants={sortedVariants}
             activeColorId={activeColorId}
-            swatches={summary.colorSwatchesByVariantId}
             images={summary.images}
             onSelectColor={setActiveColorId}
           />
@@ -118,9 +134,9 @@ export function VehiclePdpProductSummary({
             {...itemProps}
             className="mt-6 divide-y divide-[#eeeeee] border-y border-[#eeeeee]"
           >
-            {summary.keyFeatures.map((row) => (
+            {summary.keyFeatures.map((row, index) => (
               <div
-                key={row.title}
+                key={`${index}-${row.title}`}
                 className="flex items-start justify-between gap-4 py-[18px]"
               >
                 <dt className="min-w-0 max-w-[58%] text-base leading-snug text-[#666666]">
@@ -189,7 +205,6 @@ function ProductSummaryVisual({
   activeVariant,
   sortedVariants,
   activeColorId,
-  swatches,
   images,
   onSelectColor,
 }: {
@@ -198,7 +213,6 @@ function ProductSummaryVisual({
   activeVariant?: VehicleColorVariant;
   sortedVariants: VehicleColorVariant[];
   activeColorId: string;
-  swatches: PdpProductSummaryPreset["colorSwatchesByVariantId"];
   images: PdpProductSummaryPreset["images"];
   onSelectColor: (id: string) => void;
 }) {
@@ -236,7 +250,6 @@ function ProductSummaryVisual({
         <ColorPicker
           variants={sortedVariants}
           activeColorId={activeColorId}
-          swatches={swatches}
           onSelect={onSelectColor}
         />
       ) : null}
@@ -247,12 +260,10 @@ function ProductSummaryVisual({
 function ColorPicker({
   variants,
   activeColorId,
-  swatches,
   onSelect,
 }: {
   variants: VehicleColorVariant[];
   activeColorId: string;
-  swatches: PdpProductSummaryPreset["colorSwatchesByVariantId"];
   onSelect: (id: string) => void;
 }) {
   return (
@@ -262,7 +273,6 @@ function ColorPicker({
       aria-label="Chọn màu xe"
     >
       {variants.map((variant) => {
-        const swatch = swatches[variant.id];
         const isActive = variant.id === activeColorId;
         const displayLabel = shortColorLabel(variant.label);
         return (
@@ -281,20 +291,8 @@ function ColorPicker({
           >
             <span
               className="block size-8 shrink-0 rounded-full border border-black/10 shadow-inner sm:size-9"
-              style={
-                swatch?.swatchImageSrc
-                  ? undefined
-                  : { backgroundColor: swatch?.colorCode ?? "#ccc" }
-              }
-            >
-              {swatch?.swatchImageSrc ? (
-                <img
-                  src={swatch.swatchImageSrc}
-                  alt=""
-                  className="size-full rounded-full object-cover"
-                />
-              ) : null}
-            </span>
+              style={{ backgroundColor: variant.colorCode ?? "#ccc" }}
+            />
             {isActive ? (
               <span className="pr-1 text-sm whitespace-nowrap text-[#0b0b0b]">
                 {displayLabel}

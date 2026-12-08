@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/session";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
 import { normalizeColorVariants } from "@/server/lib/vehicle-colors";
+import { listVehicleColorPalette } from "@/server/lib/vehicle-color-palette-db";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
@@ -17,7 +18,12 @@ export default async function EditVehiclePage({
     where: eq(vehicles.id, id),
   });
   if (!row) notFound();
-  const colorVariants = normalizeColorVariants(row.gallery, row.heroImageSrc);
+  const palette = await listVehicleColorPalette({ activeOnly: true });
+  const colorVariants = normalizeColorVariants(
+    row.gallery,
+    row.heroImageSrc,
+    palette,
+  );
   const initial: VehicleFormValues = {
     id: row.id,
     name: row.name,
@@ -27,11 +33,12 @@ export default async function EditVehiclePage({
     priceRentBattery: row.priceRentBattery,
     colorVariants,
     defaultColorId: row.defaultColorId ?? colorVariants[0]?.id ?? null,
+    heroImageSrc: row.heroImageSrc ?? "",
     vinfastSourceUrl: row.vinfastSourceUrl,
     specNote: row.specNote,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
     catalogOnlyPriceLabel: row.catalogOnlyPriceLabel,
   };
-  return <VehicleForm initial={initial} />;
+  return <VehicleForm initial={initial} palette={palette} />;
 }
