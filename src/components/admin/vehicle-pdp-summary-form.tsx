@@ -197,8 +197,9 @@ export function VehiclePdpSummaryForm({
       }
     >
       <FormSection>
-        <FieldGroup label="Tiêu đề chính">
+        <FieldGroup label="Tiêu đề chính" controlId="pdp-summary-section-title">
           <Input
+            id="pdp-summary-section-title"
             value={sectionTitle}
             onChange={(e) =>
               setDraft((d) => ({ ...d, sectionTitle: e.target.value }))
@@ -256,8 +257,10 @@ export function VehiclePdpSummaryForm({
                   labelClassName="text-sm"
                   required
                   error={fieldErrors[`metric-${index}-title`]}
+                  controlId={`pdp-metric-${index}-title`}
                 >
                   <Input
+                    id={`pdp-metric-${index}-title`}
                     value={metric.title}
                     onChange={(e) => {
                       updateFeature(index, { title: e.target.value });
@@ -276,8 +279,10 @@ export function VehiclePdpSummaryForm({
                   labelClassName="text-sm"
                   required
                   error={fieldErrors[`metric-${index}-value`]}
+                  controlId={`pdp-metric-${index}-value`}
                 >
                   <Input
+                    id={`pdp-metric-${index}-value`}
                     value={metric.value}
                     onChange={(e) => {
                       updateFeature(index, { value: e.target.value });
@@ -294,8 +299,10 @@ export function VehiclePdpSummaryForm({
                   label="Đơn vị"
                   className="min-w-0"
                   labelClassName="text-sm"
+                  controlId={`pdp-metric-${index}-unit`}
                 >
                   <Input
+                    id={`pdp-metric-${index}-unit`}
                     value={metric.unit}
                     onChange={(e) =>
                       updateFeature(index, { unit: e.target.value })

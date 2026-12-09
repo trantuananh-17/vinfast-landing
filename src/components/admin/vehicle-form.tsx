@@ -500,12 +500,15 @@ export function VehicleForm({
                 className={adminInputClass(Boolean(fieldErrors.name))}
               />
             </FieldGroup>
-            <FieldGroup label="Phân khúc">
+            <FieldGroup label="Phân khúc" controlId="vehicle-category">
               <Select
                 value={values.category}
                 onValueChange={(category) => setValues((v) => ({ ...v, category }))}
               >
-                <SelectTrigger className="h-10 w-full bg-white">
+                <SelectTrigger
+                  id="vehicle-category"
+                  className="h-10 w-full bg-white"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -567,7 +570,7 @@ export function VehicleForm({
               />
             </div>
             <div className="space-y-2">
-              <FieldGroup label="Màu mặc định">
+              <FieldGroup label="Màu mặc định" controlId="vehicle-default-color">
                 <Select
                   value={activeDefaultColorId ?? undefined}
                   onValueChange={(defaultColorId) =>
@@ -575,6 +578,7 @@ export function VehicleForm({
                   }
                 >
                   <SelectTrigger
+                    id="vehicle-default-color"
                     className="h-10 bg-white"
                     disabled={values.colorVariants.length === 0}
                   >
@@ -681,6 +685,8 @@ export function VehicleForm({
                           }}
                         >
                           <SelectTrigger
+                            id={`vehicle-color-key-${index}`}
+                            aria-label={`Màu ảnh ${index + 1}`}
                             className={cn(
                               "h-10 bg-[#fcfcfd]",
                               fieldErrors[`color-${index}-key`] &&

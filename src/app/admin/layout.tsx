@@ -1,7 +1,21 @@
+import dynamic from "next/dynamic";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminTopBar } from "@/components/admin/admin-top-bar";
-import { AppSidebar } from "@/components/admin/app-sidebar";
 import { requireAuth } from "@/lib/session";
+
+const AppSidebar = dynamic(
+  () =>
+    import("@/components/admin/app-sidebar").then((mod) => mod.AppSidebar),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="w-0 shrink-0 overflow-hidden md:w-64 md:border-r md:border-[#e8edf3] md:bg-white"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 export default async function AdminLayout({
   children,

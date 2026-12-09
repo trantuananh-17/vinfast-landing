@@ -19,8 +19,8 @@
         "approach": "Xác định node SSR ≠ client (thường SelectTrigger/SelectValue hoặc markup Button asChild + Link). Đảm bảo giá trị/placeholder Select và danh sách xe ổn định giữa server và client; tránh render phụ thuộc window/measurement trước mount. Defer client-only có chủ đích nếu cần.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "f77c002 + batch-2 catalog mount"
     },
     {
       "id": "ISSUE-002",
@@ -36,8 +36,8 @@
         "approach": "Cập nhật samplePaths/PDP mẫu sang slug thực có trong DB sau seed (ví dụ `/xe/amio-s`). Ghi chú lấy slug động từ `/admin/vehicles` thay vì hard-code klara-s.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "pages-registry amio-s"
     },
     {
       "id": "ISSUE-003",
@@ -53,8 +53,8 @@
         "approach": "Khởi tạo logoReveal false đồng nhất SSR/client; trong useEffect đọc useReducedMotion() và cập nhật. Hoặc tách animation sang client-only sau mount.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "f77c002 hero mount"
     },
     {
       "id": "ISSUE-004",
@@ -70,8 +70,8 @@
         "approach": "Thay mock bằng copy tiếng Việt production hoặc unpublish bài test. Re-seed hoặc sửa qua admin blog.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "patch-khai-truong-blog + seed-data"
     },
     {
       "id": "ISSUE-005",
@@ -94,8 +94,8 @@
         "approach": "Not-found tuỳ biến: tiêu đề/mô tả tiếng Việt, nút về trang chủ và danh sách tin/xe. Dùng chung component nếu copy giống nhau.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "marketing/not-found.tsx"
     },
     {
       "id": "ISSUE-006",
@@ -111,8 +111,8 @@
         "approach": "Thêm aria-label=\"VinFast Vân Canh\" (hoặc tương đương) trên Link; giữ hoặc tinh chỉnh alt ảnh.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "f77c002 aria-label"
     },
     {
       "id": "ISSUE-007",
@@ -149,8 +149,8 @@
         "approach": "Tìm markup/state khác SSR vs client trên menu item (active state, collapsible, tooltip). Đồng bộ hoặc defer phần phụ thuộc pathname/mounted tới useEffect.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "admin layout dynamic sidebar + use-mobile"
     },
     {
       "id": "ISSUE-008",
@@ -170,8 +170,8 @@
         "approach": "aria-label=\"Sửa {tên xe}\" / \"Sửa {tiêu đề bài}\" hoặc visible text phụ. Pattern thống nhất cho mọi bảng admin.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "f77c002 aria-label Sửa"
     },
     {
       "id": "ISSUE-009",
@@ -203,8 +203,8 @@
         "approach": "Dùng <Label htmlFor>, aria-labelledby, hoặc aria-label trên Switch/SelectTrigger/Input. Kiểm tra lại bằng snapshot sau sửa.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "batch-2 controlId + aria-label"
     },
     {
       "id": "ISSUE-010",
@@ -224,8 +224,8 @@
         "approach": "Seed URL thật hoặc để trống; validate URL khi save (từ chối placeholder ngắn). Ẩn icon footer khi URL không hợp lệ.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "external-url hostname check"
     },
     {
       "id": "ISSUE-011",
@@ -246,8 +246,8 @@
         "approach": "Phân biệt loading vs empty: skeleton hoặc isLoading trước khi hiện empty state. Chỉ hiện \"Không có …\" khi fetch xong và length === 0.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "f77c002 list.data guard"
     },
     {
       "id": "ISSUE-012",
@@ -273,8 +273,8 @@
         "approach": "Dịch nhãn nav và heading theo glossary admin (Danh mục, Điểm nổi bật, Slide…).",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "batch-2 PDP nav VN"
     },
     {
       "id": "ISSUE-013",
@@ -290,8 +290,8 @@
         "approach": "Thêm card tới landing banner, promo, settings — hoặc copy giải thích \"Dùng menu bên trái cho Cài đặt\" nếu cố ý giản lược.",
         "effort": "S"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "admin dashboard cards role"
     },
     {
       "id": "ISSUE-014",
@@ -308,8 +308,8 @@
         "approach": "Implement popover danh sách (hoặc empty state) hoặc ẩn/disable nút kèm tooltip \"Sắp ra mắt\" để tránh dead control.",
         "effort": "M"
       },
-      "status": "proposed",
-      "acceptance": null
+      "status": "fixed",
+      "acceptance": "admin-top-bar DropdownMenu empty state"
     }
   ],
   "needsDecision": [

@@ -19,6 +19,7 @@
     "db:studio": "drizzle-kit studio",
     "ui-audit:auth": "playwright test scripts/ui-audit/save-admin-auth.spec.ts --project=chromium",
     "ui-audit:impeccable": "node scripts/ui-audit/impeccable-scan.mjs",
+    "db:patch-blog-khai-truong": "tsx -r dotenv/config scripts/patch-khai-truong-blog.ts",
     "ui-audit:scan": "echo Run Agent 1 via Cursor Task + ui-scanner-agent skill (Playwright MCP)"
   },
   "dependencies": {

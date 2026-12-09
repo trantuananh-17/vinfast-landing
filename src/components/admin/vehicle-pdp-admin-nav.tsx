@@ -7,7 +7,7 @@ import { cn } from "cn";
 const tabs = [
   {
     slug: "",
-    label: "Catalog",
+    label: "Danh mục",
     href: (id: string) => `/admin/vehicles/${id}`,
   },
   {
@@ -22,7 +22,7 @@ const tabs = [
   },
   {
     slug: "pdp-highlights",
-    label: "Carousel highlights",
+    label: "Điểm nổi bật",
     href: (id: string) => `/admin/vehicles/${id}/pdp-highlights`,
   },
   {

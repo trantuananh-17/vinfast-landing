@@ -35,9 +35,9 @@ Chúng tôi rất mong được đón tiếp Quý khách tại VinFast Vân Canh
 
 **Liên hệ đặt lịch:** sử dụng form [Yêu cầu tư vấn](/lienhe) trên website hoặc ghé trực tiếp showroom.
 
-## Trải nghiệm thực tế: một buổi sáng tại đại lý (nội dung mock dài)
+## Chuẩn bị trước khi đến showroom
 
-Đoạn dưới đây là **văn bản mẫu** để bạn kéo scroll, xem heading H2/H3, danh sách, bảng, trích dẫn và **ảnh xen kẽ** trong phần nội dung bài viết — đúng như khi khách bấm vào tin tức và đọc chi tiết.
+Khi ghé VinFast Vân Canh, Quý khách nên mang theo **thói quen di chuyển hằng ngày** (quãng đường, số người chở, chỗ sạc tại nhà hay cơ quan) để buổi tư vấn ngắn gọn và đúng nhu cầu.
 
 ### Khách hàng thường hỏi gì?
 
@@ -51,17 +51,17 @@ Khi đến VinFast Vân Canh, bạn nên chuẩn bị **quãng đường đi là
 
 ![Feliz II tại khu trưng bày](/assets/model-6-0.webp)
 
-### Đoạn văn dài để test đọc trên mobile
+### So sánh mẫu xe tại showroom
 
-Lorem mục đích demo: xe máy điện ngày càng phổ biến trong đô thị vì chi phí năng lượng ổn định và vận hành êm. Tuy nhiên, mỗi hộ gia đình có **profile sử dụng khác nhau** — có người chỉ đi nội đô, có người phải vượt quãng đường dài hơn giữa các quận. Showroom 3S không chỉ bán xe mà còn là nơi **giải thích rõ ràng** về pin, sạc, bảo dưỡng và chính sách hãng tại thời điểm Quý khách quan tâm.
+Xe máy điện phù hợp khi **chi phí vận hành** và **quãng đường thực tế** khớp với nhu cầu. Mỗi hộ gia đình có lịch trình khác nhau — có người chỉ đi nội đô, có người vượt quãng dài hơn giữa các quận. Showroom 3S giúp giải thích rõ về pin, sạc, bảo dưỡng và chính sách hãng tại thời điểm Quý khách quan tâm.
 
-Tiếp theo, nhiều khách muốn so sánh **hai mẫu trong cùng phân khúc** trước khi quyết định. Đại lý khuyến khích **ngồi thử tư thế lái**, kiểm tra cốp và độ cao yên — những yếu tố ít thấy trên ảnh website nhưng ảnh hưởng trực tiếp đến cảm giác mỗi ngày.
+Nhiều khách muốn đặt cạnh **hai mẫu trong cùng phân khúc** trước khi quyết định. Đội ngũ tư vấn khuyến khích ngồi thử, kiểm tra không gian để đồ và độ cao yên — những điểm khó thấy qua ảnh nhưng ảnh hưởng hằng ngày.
 
 ![Amio S — phân khúc phổ thông](/assets/model-1-0.webp)
 
-> **Ghi chú mock:** Nếu bạn thấy đủ heading, bảng, ảnh và đoạn văn dài trong trang này thì layout \`article-body\` + Markdown đang hoạt động đúng. Admin vẫn chỉnh nội dung thật qua trang quản trị blog.
+> Thông tin giá và chương trình có thể thay đổi; xác nhận với nhân viên tư vấn khi đến showroom.
 
-### Checklist trước khi về (demo bullet)
+### Checklist trước khi về
 
 - Đã ghi nhận **giá tham khảo** và điều kiện áp dụng  
 - Đã hỏi rõ **thuê pin** hay **mua kèm pin**  
@@ -70,7 +70,7 @@ Tiếp theo, nhiều khách muốn so sánh **hai mẫu trong cùng phân khúc*
 
 ![Evo Grand II Limited](/assets/evo.webp)
 
-Cảm ơn Quý khách đã dành thời gian đọc bài mock dài này. VinFast Vân Canh hân hạnh đón tiếp tại lễ khai trương và trong suốt thời gian hoạt động sau đó.`;
+Cảm ơn Quý khách đã dành thời gian tìm hiểu. VinFast Vân Canh hân hạnh đón tiếp tại lễ khai trương và trong suốt thời gian hoạt động sau đó.`;
 
 export const longBangGia = `## Bối cảnh cập nhật giá tháng 12/2026
 

@@ -46,7 +46,7 @@ export const blogSeedData = [
     slug: "qua-khai-truong-06-20-12",
     title: "Tuần lễ khai trương: Mua xe điện, nhận quà hấp dẫn",
     excerpt:
-      "Quà tặng, điều kiện áp dụng và FAQ về đặt cọc, thuê pin — nội dung mock dài để kiểm tra đọc trên mobile và desktop.",
+      "Quà tặng, điều kiện áp dụng và FAQ về đặt cọc, thuê pin tại tuần lễ khai trương VinFast Vân Canh.",
     tags: ["Ưu đãi", "Khai trương"],
     coverImageSrc: "/assets/evo.webp",
     bodyMd: longUuDai,

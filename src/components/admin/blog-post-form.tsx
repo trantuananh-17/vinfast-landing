@@ -271,7 +271,7 @@ export function BlogPostForm({
             />
           </AdminLabeledField>
           <div>
-            <Label>Loại bài</Label>
+            <Label htmlFor="blog-post-category">Loại bài</Label>
             <Select
               value={meta.category}
               onValueChange={(category) =>
@@ -281,7 +281,7 @@ export function BlogPostForm({
                 }))
               }
             >
-              <SelectTrigger className="mt-1 w-full">
+              <SelectTrigger id="blog-post-category" className="mt-1 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -294,12 +294,12 @@ export function BlogPostForm({
             </Select>
           </div>
           <div>
-            <Label>Trạng thái</Label>
+            <Label htmlFor="blog-post-status">Trạng thái</Label>
             <Select
               value={meta.status}
               onValueChange={(status) => setMeta((m) => ({ ...m, status }))}
             >
-              <SelectTrigger className="mt-1 w-full">
+              <SelectTrigger id="blog-post-status" className="mt-1 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

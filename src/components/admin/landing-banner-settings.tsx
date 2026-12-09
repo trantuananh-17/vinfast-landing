@@ -45,6 +45,7 @@ function TextToggle({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         onClick={() => onCheckedChange(!checked)}
         className={cn(
           "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors",

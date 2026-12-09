@@ -197,8 +197,10 @@ export function VehicleColorPaletteSettings({
             label="Mã key (slug)"
             required
             error={draftErrors.colorKey}
+            controlId="palette-color-key"
           >
             <Input
+              id="palette-color-key"
               className={cn(
                 adminInputClass(Boolean(draftErrors.colorKey)),
                 "font-mono text-xs",
@@ -216,8 +218,10 @@ export function VehicleColorPaletteSettings({
             label="Tên hiển thị"
             required
             error={draftErrors.name}
+            controlId="palette-color-name"
           >
             <Input
+              id="palette-color-name"
               className={adminInputClass(Boolean(draftErrors.name))}
               value={draft.name}
               onChange={(e) => {

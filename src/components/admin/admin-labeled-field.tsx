@@ -14,6 +14,7 @@ export function AdminLabeledField({
   children,
   className,
   labelClassName,
+  controlId,
 }: {
   label: string;
   required?: boolean;
@@ -22,13 +23,17 @@ export function AdminLabeledField({
   children: ReactNode;
   className?: string;
   labelClassName?: string;
+  controlId?: string;
 }) {
   return (
     <div
       className={cn("space-y-1", className)}
       data-field-error={error ? "true" : undefined}
     >
-      <Label className={cn("text-sm font-medium text-[#1a2332]", labelClassName)}>
+      <Label
+        htmlFor={controlId}
+        className={cn("text-sm font-medium text-[#1a2332]", labelClassName)}
+      >
         {label}
         {required ? (
           <span className="text-destructive" aria-hidden>

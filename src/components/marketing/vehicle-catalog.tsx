@@ -41,6 +41,7 @@ export function VehicleCatalog({
   const [detail, setDetail] = useState<VehiclePublic | null>(null);
   const [detailColorId, setDetailColorId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
+  const [catalogReady, setCatalogReady] = useState(false);
 
   function openDetail(v: VehiclePublic) {
     setDetail(v);
@@ -68,6 +69,10 @@ export function VehicleCatalog({
       return true;
     });
   }, [initialVehicles, cat, debouncedQuery, budget]);
+
+  useEffect(() => {
+    setCatalogReady(true);
+  }, []);
 
   useEffect(() => {
     setVisibleCount(CATALOG_PAGE_SIZE);
@@ -122,7 +127,17 @@ export function VehicleCatalog({
       </p>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {visibleVehicles.map((v) => {
+        {!catalogReady
+          ? Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={`catalog-skel-${i}`}
+                className="h-[340px] animate-pulse rounded-lg border border-border bg-muted/40"
+                aria-hidden
+              />
+            ))
+          : null}
+        {catalogReady
+          ? visibleVehicles.map((v) => {
           const cardImage =
             v.heroImage ??
             pickHeroImage(v.colorVariants, v.defaultColorId);
@@ -181,7 +196,8 @@ export function VehicleCatalog({
               </div>
             </article>
           );
-        })}
+        })
+          : null}
       </div>
 
       {hasMore ? (

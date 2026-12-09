@@ -127,6 +127,7 @@ export function FieldGroup({
   children,
   className,
   labelClassName,
+  controlId,
 }: {
   label: string;
   hint?: ReactNode;
@@ -135,6 +136,8 @@ export function FieldGroup({
   children: ReactNode;
   className?: string;
   labelClassName?: string;
+  /** Gắn htmlFor với id của input/select bên trong */
+  controlId?: string;
 }) {
   return (
     <div
@@ -142,6 +145,7 @@ export function FieldGroup({
       data-field-error={error ? "true" : undefined}
     >
       <Label
+        htmlFor={controlId}
         className={cn("text-base font-medium text-[#1a2332]", labelClassName)}
       >
         {label}

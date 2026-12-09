@@ -257,7 +257,7 @@ export function VehiclePdpHighlightsForm({
       </FormSection>
 
       <FormSection
-        title="Slides"
+        title="Các slide"
         error={fieldErrors._slides}
         action={
           <Button type="button" size="sm" variant="outline" onClick={addSlide}>

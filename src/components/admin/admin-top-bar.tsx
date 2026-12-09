@@ -5,6 +5,11 @@ import { vi } from "date-fns/locale";
 import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -41,16 +46,26 @@ export function AdminTopBar() {
             <span className="inline-block min-w-[9rem]">—</span>
           )}
         </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-9 text-muted-foreground hover:bg-[#eaf2fc] hover:text-primary"
-          aria-label="Thông báo"
-          title="Thông báo (sắp có)"
-        >
-          <Bell className="size-4" />
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-9 text-muted-foreground hover:bg-[#eaf2fc] hover:text-primary"
+              aria-label="Thông báo"
+            >
+              <Bell className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-72 text-sm">
+            <p className="px-2 py-1 font-medium text-foreground">Thông báo</p>
+            <p className="px-2 pb-2 text-muted-foreground">
+              Chưa có thông báo mới. Yêu cầu liên hệ và cập nhật hệ thống sẽ
+              hiển thị tại đây trong bản sau.
+            </p>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
