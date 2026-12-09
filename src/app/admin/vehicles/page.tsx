@@ -149,7 +149,7 @@ export default function AdminVehiclesPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {list.isLoading || list.data === undefined ? (
+          {list.isPending ? (
             <AdminTableSkeleton
               columns={[
                 { skeletonClassName: "h-4 w-40 max-w-full" },
@@ -159,14 +159,14 @@ export default function AdminVehiclesPage() {
               ]}
             />
           ) : null}
-          {!list.isLoading && list.data && list.data.items.length === 0 ? (
+          {!list.isPending && list.data && list.data.items.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="text-muted-foreground">
                 Không có xe phù hợp bộ lọc.
               </TableCell>
             </TableRow>
           ) : null}
-          {!list.isLoading && list.data
+          {!list.isPending && list.data
             ? list.data.items.map((v) => (
             <TableRow key={v.id}>
               <TableCell className="font-medium">{v.name}</TableCell>

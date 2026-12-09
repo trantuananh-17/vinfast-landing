@@ -80,7 +80,7 @@ export default function AdminBlogPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {list.isLoading || list.data === undefined ? (
+          {list.isPending ? (
             <AdminTableSkeleton
               columns={[
                 { skeletonClassName: "h-4 w-48 max-w-full" },
@@ -93,7 +93,7 @@ export default function AdminBlogPage() {
               ]}
             />
           ) : null}
-          {!list.isLoading && list.data
+          {!list.isPending && list.data
             ? list.data.items.map((p) => (
             <TableRow key={p.id}>
               <TableCell className="max-w-[240px] font-medium">
