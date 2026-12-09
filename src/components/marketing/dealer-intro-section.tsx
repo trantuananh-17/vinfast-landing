@@ -24,10 +24,7 @@ export function DealerIntroSection({
     <section className="border-t border-[#e8edf3] bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
         <FadeIn>
-          <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
-            {settings.aboutEyebrow}
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-[#101e37] sm:text-3xl">
+          <h2 className="text-2xl font-bold text-[#101e37] sm:text-3xl">
             {settings.aboutTitle}
           </h2>
           <div className="mt-4 w-full space-y-4 text-[#536278] leading-relaxed">

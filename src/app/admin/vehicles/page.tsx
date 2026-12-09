@@ -149,7 +149,7 @@ export default function AdminVehiclesPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {list.isLoading ? (
+          {list.isLoading || list.data === undefined ? (
             <AdminTableSkeleton
               columns={[
                 { skeletonClassName: "h-4 w-40 max-w-full" },
@@ -159,22 +159,27 @@ export default function AdminVehiclesPage() {
               ]}
             />
           ) : null}
-          {!list.isLoading && list.data?.items.length === 0 ? (
+          {!list.isLoading && list.data && list.data.items.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="text-muted-foreground">
                 Không có xe phù hợp bộ lọc.
               </TableCell>
             </TableRow>
           ) : null}
-          {!list.isLoading
-            ? list.data?.items.map((v) => (
+          {!list.isLoading && list.data
+            ? list.data.items.map((v) => (
             <TableRow key={v.id}>
               <TableCell className="font-medium">{v.name}</TableCell>
               <TableCell>{v.category}</TableCell>
               <TableCell>{v.isPublished ? "Có" : "Không"}</TableCell>
               <TableCell>
                 <Button variant="link" className="h-auto p-0" asChild>
-                  <Link href={`/admin/vehicles/${v.id}`}>Sửa</Link>
+                  <Link
+                    href={`/admin/vehicles/${v.id}`}
+                    aria-label={`Sửa xe ${v.name}`}
+                  >
+                    Sửa
+                  </Link>
                 </Button>
               </TableCell>
             </TableRow>

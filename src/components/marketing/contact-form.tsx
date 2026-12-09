@@ -54,8 +54,10 @@ export function ContactForm({
   const [pending, setPending] = useState(false);
   const [vehicleId, setVehicleId] = useState<string>("none");
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setHydrated(true);
     setDeviceId(getContactDeviceId());
   }, []);
 
@@ -155,20 +157,29 @@ export function ContactForm({
 
       {!lockedVehicle ? (
         <div className="space-y-2">
-          <Label>Mẫu xe quan tâm</Label>
-          <Select value={vehicleId} onValueChange={setVehicleId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Chưa chọn mẫu xe" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Chưa chọn mẫu xe</SelectItem>
-              {vehicles.map((v) => (
-                <SelectItem key={v.id} value={v.id}>
-                  {v.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label htmlFor="contact-vehicle-model">Mẫu xe quan tâm</Label>
+          {hydrated ? (
+            <Select value={vehicleId} onValueChange={setVehicleId}>
+              <SelectTrigger id="contact-vehicle-model">
+                <SelectValue placeholder="Chưa chọn mẫu xe" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Chưa chọn mẫu xe</SelectItem>
+                {vehicles.map((v) => (
+                  <SelectItem key={v.id} value={v.id}>
+                    {v.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <p
+              id="contact-vehicle-model"
+              className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm text-muted-foreground"
+            >
+              Chưa chọn mẫu xe
+            </p>
+          )}
         </div>
       ) : null}
 

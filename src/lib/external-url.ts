@@ -12,9 +12,10 @@ export function normalizeExternalUrl(raw: string): string {
 
   if (/^https?:\/\//i.test(trimmed)) {
     try {
-      return new URL(trimmed).href;
+      const href = new URL(trimmed).href;
+      return isPublicWebHostname(new URL(href).hostname) ? href : "";
     } catch {
-      return trimmed;
+      return "";
     }
   }
 
@@ -22,7 +23,18 @@ export function normalizeExternalUrl(raw: string): string {
     return trimmed;
   }
 
-  return `https://${trimmed.replace(/^\/+/, "")}`;
+  const bare = trimmed.replace(/^\/+/, "");
+  if (!isPublicWebHostname(bare.split("/")[0] ?? "")) {
+    return "";
+  }
+  return `https://${bare}`;
+}
+
+/** Bỏ placeholder kiểu `abc` (không có TLD) — tránh footer link hỏng. */
+function isPublicWebHostname(host: string): boolean {
+  const h = host.toLowerCase().replace(/\.$/, "");
+  if (!h || h === "localhost" || h.endsWith(".localhost")) return true;
+  return h.includes(".") || h.includes(":");
 }
 
 export function normalizeSocialLinks(links: SocialLinks | undefined): SocialLinks {

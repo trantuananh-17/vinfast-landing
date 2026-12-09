@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -81,10 +82,7 @@ export function VehicleCatalog({
       className="mx-auto max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] px-4 py-14 sm:px-6 sm:py-16"
     >
       <FadeIn eager>
-        <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
-          Danh mục sản phẩm
-        </p>
-        <h2 className="mt-2 text-3xl font-bold">Chọn xe theo cách của bạn</h2>
+        <h2 className="text-3xl font-bold">Chọn xe theo cách của bạn</h2>
       </FadeIn>
 
       <div className="mt-8 flex flex-wrap gap-2">
@@ -173,9 +171,12 @@ export function VehicleCatalog({
                   >
                     Chi tiết
                   </Button>
-                  <Button asChild className="flex-1">
-                    <Link href={`#lienhe`}>Tư vấn</Link>
-                  </Button>
+                  <Link
+                    href="#lienhe"
+                    className={cn(buttonVariants(), "flex-1")}
+                  >
+                    Tư vấn
+                  </Link>
                 </div>
               </div>
             </article>

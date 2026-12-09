@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** static-cms-prod …/hinh-anh-xe-may-dien-hero-*.webp */
 const HERO_SKYLINE_MOBILE = { width: 1170, height: 1176 } as const;
@@ -35,7 +35,13 @@ export function VehiclePdpHeroBanner({
 }: VehiclePdpHeroBannerProps) {
   const displayName = productName.trim().toUpperCase();
   const reduceMotion = useReducedMotion();
-  const [logoReveal, setLogoReveal] = useState(Boolean(reduceMotion));
+  const [logoReveal, setLogoReveal] = useState(false);
+  const [motionReady, setMotionReady] = useState(false);
+
+  useEffect(() => {
+    setMotionReady(true);
+    if (reduceMotion) setLogoReveal(true);
+  }, [reduceMotion]);
 
   return (
     <section
@@ -71,12 +77,12 @@ export function VehiclePdpHeroBanner({
             className="relative mb-2 w-full max-w-[min(92vw,720px)] px-2 sm:mb-4"
             initial={false}
             animate={
-              logoReveal || reduceMotion
+              !motionReady || logoReveal || reduceMotion
                 ? { opacity: 1, y: 0 }
                 : { opacity: 0, y: 56 }
             }
             transition={
-              reduceMotion
+              !motionReady || reduceMotion
                 ? { duration: 0 }
                 : { type: "spring", stiffness: 420, damping: 28, mass: 0.85 }
             }
@@ -115,10 +121,14 @@ export function VehiclePdpHeroBanner({
 
           <motion.div
             className="flex w-full max-w-6xl justify-center"
-            initial={reduceMotion ? false : { opacity: 0, x: "-42vw" }}
+            initial={
+              !motionReady || reduceMotion
+                ? false
+                : { opacity: 0, x: "-42vw" }
+            }
             animate={{ opacity: 1, x: 0 }}
             transition={
-              reduceMotion
+              !motionReady || reduceMotion
                 ? { duration: 0 }
                 : {
                     delay: PDP_HERO_VEHICLE_DELAY_S,
@@ -127,7 +137,7 @@ export function VehiclePdpHeroBanner({
                   }
             }
             onAnimationComplete={() => {
-              if (!reduceMotion) setLogoReveal(true);
+              if (motionReady && !reduceMotion) setLogoReveal(true);
             }}
           >
             <VehicleHeroPicture

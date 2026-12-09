@@ -9,10 +9,7 @@ export function NewsPreview({ posts }: { posts: BlogSummary[] }) {
       className="mx-auto max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] px-4 py-14 sm:px-6 sm:py-16"
     >
       <FadeIn>
-        <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
-          Tin tức & sự kiện
-        </p>
-        <h2 className="mt-2 text-3xl font-bold">Nhịp sống xanh cùng VinFast</h2>
+        <h2 className="text-3xl font-bold">Nhịp sống xanh cùng VinFast</h2>
       </FadeIn>
       <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {posts.map((post, i) => (

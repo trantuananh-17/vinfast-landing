@@ -20,6 +20,7 @@ export function SiteBrand({
   return (
     <Link
       href="/"
+      aria-label="VinFast Vân Canh — về trang chủ"
       className={cn("inline-block shrink-0", className)}
       onClick={() => onNavigate?.()}
     >

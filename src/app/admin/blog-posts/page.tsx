@@ -80,7 +80,7 @@ export default function AdminBlogPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {list.isLoading ? (
+          {list.isLoading || list.data === undefined ? (
             <AdminTableSkeleton
               columns={[
                 { skeletonClassName: "h-4 w-48 max-w-full" },
@@ -93,8 +93,8 @@ export default function AdminBlogPage() {
               ]}
             />
           ) : null}
-          {!list.isLoading
-            ? list.data?.items.map((p) => (
+          {!list.isLoading && list.data
+            ? list.data.items.map((p) => (
             <TableRow key={p.id}>
               <TableCell className="max-w-[240px] font-medium">
                 <span className="line-clamp-2">{p.title}</span>
@@ -120,7 +120,12 @@ export default function AdminBlogPage() {
               </TableCell>
               <TableCell>
                 <Button variant="link" className="h-auto p-0" asChild>
-                  <Link href={`/admin/blog-posts/${p.id}`}>Sửa</Link>
+                  <Link
+                    href={`/admin/blog-posts/${p.id}`}
+                    aria-label={`Sửa bài ${p.title}`}
+                  >
+                    Sửa
+                  </Link>
                 </Button>
               </TableCell>
             </TableRow>

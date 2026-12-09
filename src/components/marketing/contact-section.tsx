@@ -29,10 +29,7 @@ export function ContactSection({
         aria-hidden
       />
       <FadeIn>
-        <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
-          Ghé thăm showroom
-        </p>
-        <h2 className="mt-2 text-3xl font-bold">{settings.aboutTitle}</h2>
+        <h2 className="text-3xl font-bold">{settings.aboutTitle}</h2>
         <p className="mt-4">
           <strong>Địa chỉ:</strong> {settings.addressLine}
         </p>
