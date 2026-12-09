@@ -1,0 +1,22 @@
+{
+  "id": "TICKET-007",
+  "pageId": "admin-vehicles-list",
+  "path": "/admin/vehicles",
+  "severity": "major",
+  "category": "functional",
+  "title": "Lỗi hydration React ở SidebarMenuItem (Next.js dev overlay)",
+  "steps": [
+    "Đăng nhập admin, mở /admin/vehicles",
+    "Đợi bảng xe load (20 dòng)",
+    "Quan sát badge issues / snapshot accessibility"
+  ],
+  "expected": "Không có hydration mismatch trên shell admin",
+  "actual": "Next.js báo react-hydration-error tại src/components/ui/sidebar.tsx (467:5) @ SidebarMenuItem; overlay/issues badge hiển thị trong dev",
+  "evidence": [
+    "browser_snapshot: text \"react-hydration-error\", \"SidebarMenuItem\"",
+    "docs/ui-audit/screenshots/TICKET-007.png"
+  ],
+  "screenshot": "docs/ui-audit/screenshots/TICKET-007.png",
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

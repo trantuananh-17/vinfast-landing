@@ -1,0 +1,20 @@
+{
+  "id": "TICKET-000",
+  "pageId": "_scan-summary",
+  "path": "multiple",
+  "severity": "nit",
+  "category": "functional",
+  "title": "Các trang quét không phát hiện issue (closed)",
+  "steps": ["Quét marketing-home-anchors, marketing-news-list, auth-login"],
+  "expected": "Không có lỗi blocker/major trên các trang này",
+  "actual": "Đạt trong phạm vi checklist UI Scanner",
+  "evidence": ["cursor-ide-browser snapshot + screenshot"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "closed",
+  "summary": {
+    "marketing-home-anchors": "no issues — anchor #xe/#uudai/#dichvu/#tintuc/#lienhe đổi hash và scroll tới đúng section id",
+    "marketing-news-list": "no issues — /tin-tuc load 200, grid 6 bài, không ảnh vỡ, không overflow ngang",
+    "auth-login": "no issues — form email/mật khẩu, validation HTML5, ?reason=forbidden hiện \"Không có quyền truy cập.\""
+  }
+}

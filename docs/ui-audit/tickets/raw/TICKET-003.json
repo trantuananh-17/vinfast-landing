@@ -1,0 +1,19 @@
+{
+  "id": "TICKET-003",
+  "pageId": "marketing-pdp",
+  "path": "/xe/amio-s",
+  "severity": "major",
+  "category": "functional",
+  "title": "Hydration error trên PDP hero (VehiclePdpHeroBanner)",
+  "steps": [
+    "Mở http://localhost:3000/xe/amio-s",
+    "Scroll tới form đăng ký footer",
+    "Quan sát Next.js issues overlay"
+  ],
+  "expected": "PDP hydrate sạch, không lỗi console",
+  "actual": "react-hydration-error tại src/components/marketing/vehicle-pdp/vehicle-pdp-hero-banner.tsx:142:7 sau tương tác trang",
+  "evidence": ["Next.js dev overlay call stack VehiclePdpHeroBanner"],
+  "screenshot": "docs/ui-audit/screenshots/TICKET-002.png",
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}

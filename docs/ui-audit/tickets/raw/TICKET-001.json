@@ -1,0 +1,22 @@
+{
+  "id": "TICKET-001",
+  "pageId": "marketing-home",
+  "path": "/",
+  "severity": "major",
+  "category": "functional",
+  "title": "React hydration error ở VehicleCatalog (trang chủ)",
+  "steps": [
+    "Mở http://localhost:3000/",
+    "Chờ hydrate client",
+    "Mở Next.js issues overlay (badge \"1 Issue\")"
+  ],
+  "expected": "Không có hydration mismatch giữa server HTML và client",
+  "actual": "Console/Dev overlay báo react-hydration-error tại src/components/marketing/vehicle-catalog.tsx (~dòng 155–177), liên quan Button/Link trong thẻ xe catalog",
+  "evidence": [
+    "Next.js overlay: https://nextjs.org/docs/messages/react-hydration-error",
+    "snapshot: combobox \"Mẫu xe quan tâm\" đổi accessible name sau hydrate"
+  ],
+  "screenshot": "docs/ui-audit/screenshots/TICKET-001.png",
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}

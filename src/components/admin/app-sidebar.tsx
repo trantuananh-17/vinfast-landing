@@ -30,9 +30,11 @@ import {
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
 
+const menuLabelClass = "truncate group-data-[collapsible=icon]:hidden";
+
 const navBtnClass = cn(
   "h-10 gap-x-3 px-3",
-  "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
+  "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:overflow-hidden",
   "hover:bg-gradient-to-r hover:from-[#eaf2fc] hover:to-transparent hover:text-[#075bc7]",
   "data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#d4e8fc] data-[active=true]:to-[#eef5fd] data-[active=true]:font-medium data-[active=true]:text-[#075bc7]",
 );
@@ -104,7 +106,10 @@ export function AppSidebar({ role }: { role: string }) {
   }
 
   return (
-    <Sidebar collapsible="icon" className="border-[#e8edf3] border-r bg-white">
+    <Sidebar
+      collapsible="icon"
+      className="border-[#e8edf3] border-r bg-white group-data-[collapsible=icon]:overflow-hidden"
+    >
       <SidebarHeader className="h-12 shrink-0 justify-center gap-0 border-b border-[#e8edf3] p-0 px-2 group-data-[collapsible=icon]:px-0">
         <SidebarMenu className="group-data-[collapsible=icon]:items-center">
           <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
@@ -135,7 +140,7 @@ export function AppSidebar({ role }: { role: string }) {
         {menuGroups.map((group, idx) => (
           <SidebarGroup key={group.label ?? `g-${idx}`}>
             {group.label ? (
-              <SidebarGroupLabel className="text-[#536278]">
+              <SidebarGroupLabel className="text-[#536278] group-data-[collapsible=icon]:hidden">
                 {group.label}
               </SidebarGroupLabel>
             ) : null}
@@ -157,7 +162,7 @@ export function AppSidebar({ role }: { role: string }) {
                       >
                         <Link href={item.url}>
                           <item.icon className="size-4 shrink-0" />
-                          <span>{item.title}</span>
+                          <span className={menuLabelClass}>{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -173,7 +178,7 @@ export function AppSidebar({ role }: { role: string }) {
             <SidebarMenuButton asChild className={navBtnClass}>
               <Link href="/" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-4 shrink-0" />
-                <span>Xem website</span>
+                <span className={menuLabelClass}>Xem website</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -184,7 +189,7 @@ export function AppSidebar({ role }: { role: string }) {
               onClick={logout}
             >
               <LogOut className="size-4 shrink-0" />
-              <span>Đăng xuất</span>
+              <span className={menuLabelClass}>Đăng xuất</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

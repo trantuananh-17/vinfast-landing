@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-010",
+  "pageId": "admin-settings-info",
+  "path": "/admin/settings/information",
+  "severity": "major",
+  "category": "copy",
+  "title": "URL Facebook lưu giá trị placeholder https://abc",
+  "steps": [
+    "Mở /admin/settings/information với session admin",
+    "Xem ô Facebook trong khối Mạng xã hội"
+  ],
+  "expected": "URL hợp lệ hoặc để trống; footer không link hỏng",
+  "actual": "Trường Facebook có value \"https://abc\" (snapshot ref e10)",
+  "evidence": ["browser_snapshot: textbox value https://abc"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

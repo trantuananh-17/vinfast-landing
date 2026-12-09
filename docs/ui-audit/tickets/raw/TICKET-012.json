@@ -1,0 +1,21 @@
+{
+  "id": "TICKET-012",
+  "pageId": "admin-blog-edit",
+  "path": "/admin/blog-posts/9c8b8be8-9730-492b-be8c-31460071fe04",
+  "severity": "minor",
+  "category": "a11y",
+  "title": "Combobox Loại bài / Trạng thái không có tên trong cây a11y",
+  "steps": [
+    "Mở bài blog seed đầu tiên từ /admin/blog-posts",
+    "Kiểm tra hai combobox dưới nhãn Loại bài và Trạng thái"
+  ],
+  "expected": "Combobox có name khớp nhãn form",
+  "actual": "role:combobox refs e4, e5 không có name (nhãn chỉ là text tĩnh bên cạnh)",
+  "evidence": [
+    "browser_snapshot admin-blog-edit",
+    "Cùng pattern trên /admin/blog-posts/new"
+  ],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

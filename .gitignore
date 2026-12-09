@@ -35,6 +35,13 @@ yarn-error.log*
 .env
 .env*.local
 
+# UI audit session (local only)
+docs/ui-audit/.auth/
+
+# playwright / impeccable runs
+/test-results/
+/playwright-report/
+
 # drizzle
 drizzle/meta
 

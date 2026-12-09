@@ -1,0 +1,24 @@
+{
+  "scannedAt": "2026-12-09T13:27:00+07:00",
+  "scope": "marketing + auth + admin",
+  "tickets": [
+    { "id": "TICKET-000", "pageId": "_scan-summary", "status": "closed" },
+    { "id": "TICKET-001", "pageId": "marketing-home", "status": "open" },
+    { "id": "TICKET-002", "pageId": "marketing-pdp", "status": "open" },
+    { "id": "TICKET-003", "pageId": "marketing-pdp", "status": "open" },
+    { "id": "TICKET-004", "pageId": "marketing-news-detail", "status": "open" },
+    { "id": "TICKET-005", "pageId": "marketing-news-detail", "status": "open" },
+    { "id": "TICKET-006", "pageId": "marketing-home", "status": "open" },
+    { "id": "TICKET-007", "pageId": "admin-vehicles-list", "status": "open" },
+    { "id": "TICKET-008", "pageId": "admin-vehicles-list", "status": "open" },
+    { "id": "TICKET-009", "pageId": "admin-blog-list", "status": "open" },
+    { "id": "TICKET-010", "pageId": "admin-settings-info", "status": "open" },
+    { "id": "TICKET-011", "pageId": "admin-landing-banner", "status": "open" },
+    { "id": "TICKET-012", "pageId": "admin-blog-edit", "status": "open" },
+    { "id": "TICKET-013", "pageId": "admin-vehicles-list", "status": "open" },
+    { "id": "TICKET-014", "pageId": "admin-vehicles-pdp-highlights", "status": "open" },
+    { "id": "TICKET-015", "pageId": "admin-dashboard", "status": "open" },
+    { "id": "TICKET-016", "pageId": "admin-dashboard", "status": "open" },
+    { "id": "TICKET-017", "pageId": "_scan-summary-admin", "status": "closed" }
+  ]
+}

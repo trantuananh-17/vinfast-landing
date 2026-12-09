@@ -1,5 +1,9 @@
 import { eq } from "drizzle-orm";
 import {
+  normalizeExternalUrl,
+  normalizeSocialLinks,
+} from "@/lib/external-url";
+import {
   DEFAULT_HERO_SLIDES,
   DEFAULT_LANDING_SITE_SETTINGS,
   normalizeHeroSlide,
@@ -22,11 +26,11 @@ function rowToSettings(
     aboutBody: row.aboutBody,
     aboutImageSrc: row.aboutImageSrc,
     addressLine: row.addressLine,
-    mapsUrl: row.mapsUrl,
+    mapsUrl: normalizeExternalUrl(row.mapsUrl),
     mapsCtaLabel: row.mapsCtaLabel,
     phone: row.phone,
     email: row.email,
-    socialLinks: row.socialLinks ?? {},
+    socialLinks: normalizeSocialLinks(row.socialLinks ?? {}),
   };
 }
 
@@ -63,6 +67,16 @@ export async function upsertLandingSiteSettings(
   const existing = await db.query.landingSettings.findFirst({
     where: eq(landingSettings.id, "default"),
   });
+  const socialLinks =
+    patch.socialLinks !== undefined
+      ? normalizeSocialLinks(patch.socialLinks)
+      : undefined;
+
+  const mapsUrl =
+    patch.mapsUrl !== undefined
+      ? normalizeExternalUrl(patch.mapsUrl)
+      : undefined;
+
   const merged: LandingSettingsPatch = {
     heroSlides: patch.heroSlides ?? existing?.heroSlides ?? DEFAULT_HERO_SLIDES,
     aboutEyebrow:
@@ -78,7 +92,10 @@ export async function upsertLandingSiteSettings(
     addressLine:
       patch.addressLine ?? existing?.addressLine ?? DEFAULT_LANDING_SITE_SETTINGS.addressLine,
     mapsUrl:
-      patch.mapsUrl ?? existing?.mapsUrl ?? DEFAULT_LANDING_SITE_SETTINGS.mapsUrl,
+      mapsUrl ??
+      (existing?.mapsUrl
+        ? normalizeExternalUrl(existing.mapsUrl)
+        : DEFAULT_LANDING_SITE_SETTINGS.mapsUrl),
     mapsCtaLabel:
       patch.mapsCtaLabel ??
       existing?.mapsCtaLabel ??
@@ -88,7 +105,7 @@ export async function upsertLandingSiteSettings(
     email:
       patch.email !== undefined ? patch.email : (existing?.email ?? null),
     socialLinks:
-      patch.socialLinks ?? existing?.socialLinks ?? {},
+      socialLinks ?? normalizeSocialLinks(existing?.socialLinks ?? {}),
   };
 
   if (existing) {

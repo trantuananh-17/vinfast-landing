@@ -1,0 +1,33 @@
+{
+  "id": "TICKET-017",
+  "pageId": "_scan-summary-admin",
+  "path": "admin/*",
+  "severity": "nit",
+  "category": "functional",
+  "title": "Tóm tắt quét admin — các trang không mở ticket riêng",
+  "steps": ["Quét toàn bộ pageId admin trong pages-registry với session admin"],
+  "expected": "Ghi nhận trạng thái từng trang",
+  "actual": "Xem trường summary bên dưới",
+  "evidence": ["cursor-ide-browser MCP, xe mẫu df1d7f7b-e3af-4a7b-a499-7ba6fa051aef (Amio)"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "closed",
+  "summary": {
+    "admin-dashboard": "3 shortcut; ticket TICKET-015, TICKET-016",
+    "admin-contacts": "Empty state hợp lệ \"Không có yêu cầu liên hệ\"; pagination disabled",
+    "admin-blog-list": "6 bài; TICKET-009; nháy \"Không có bài viết\" tương tự TICKET-013",
+    "admin-blog-new": "Form load; trường mới chưa gắn name (xem TICKET-012)",
+    "admin-blog-edit": "Seed bài OK; TICKET-012",
+    "admin-landing-banner": "2 slide, preview/save; TICKET-011",
+    "admin-landing-promo": "Theme + banner mẫu load sau ~3s; không overflow",
+    "admin-settings-info": "Form đầy đủ; TICKET-010 Facebook",
+    "admin-settings-colors": "CRUD palette 9 màu; ô tên màu mới (e3) thiếu name — nit",
+    "admin-vehicles-list": "23 xe, filter/pagination OK mobile 390px; TICKET-007/008/013",
+    "admin-vehicles-new": "VehicleForm sections; combobox phân khúc thiếu name — nit",
+    "admin-vehicles-edit": "Amio, tab PDP nav, ảnh màu; combobox màu thiếu name — nit",
+    "admin-vehicles-pdp-summary": "Form chỉ số; textbox thiếu name — nit",
+    "admin-vehicles-pdp-features": "Tính năng + upload; load OK",
+    "admin-vehicles-pdp-highlights": "TICKET-014 copy EN",
+    "admin-vehicles-pdp-specs": "Nhóm thông số + lưu ý; TICKET-014 subnav EN"
+  }
+}

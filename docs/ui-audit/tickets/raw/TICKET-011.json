@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-011",
+  "pageId": "admin-landing-banner",
+  "path": "/admin/landing/banner",
+  "severity": "minor",
+  "category": "a11y",
+  "title": "Công tắc bật nội dung chữ banner không có tên truy cập",
+  "steps": [
+    "Mở /admin/landing/banner",
+    "Kiểm tra role switch cho từng slide"
+  ],
+  "expected": "Switch có aria-label (vd. \"Bật nội dung chữ slide 1\")",
+  "actual": "role:switch refs e9, e15 không có accessible name trong snapshot",
+  "evidence": ["browser_snapshot /admin/landing/banner"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

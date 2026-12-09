@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-008",
+  "pageId": "admin-vehicles-list",
+  "path": "/admin/vehicles",
+  "severity": "minor",
+  "category": "a11y",
+  "title": "Mọi link hành động trong bảng đều tên \"Sửa\"",
+  "steps": [
+    "Mở /admin/vehicles sau khi danh sách đã load",
+    "Kiểm tra accessibility tree cho cột hành động"
+  ],
+  "expected": "Mỗi link có tên phân biệt (vd. \"Sửa Amio\") hoặc aria-label chứa tên xe",
+  "actual": "20+ link cùng accessible name \"Sửa\" (refs e28–e47 trong snapshot)",
+  "evidence": ["browser_snapshot /admin/vehicles: role:link name \"Sửa\" x20"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

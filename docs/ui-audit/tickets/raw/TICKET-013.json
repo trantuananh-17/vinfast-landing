@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-013",
+  "pageId": "admin-vehicles-list",
+  "path": "/admin/vehicles",
+  "severity": "minor",
+  "category": "functional",
+  "title": "Nháy empty state \"Không có xe\" trước khi API trả dữ liệu",
+  "steps": [
+    "Hard navigate tới /admin/vehicles",
+    "Quan sát snapshot ngay sau load (trước ~2–3s)"
+  ],
+  "expected": "Skeleton hoặc giữ trạng thái loading, không hiện empty sai",
+  "actual": "Snapshot ban đầu có text \"Không có xe\" dù sau đó có 23 xe",
+  "evidence": ["browser_snapshot ngay sau navigate: name \"Không có xe\" ref e26"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

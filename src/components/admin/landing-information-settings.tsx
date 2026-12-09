@@ -222,7 +222,7 @@ export function LandingInformationSettings({
                 <Input
                   className={adminInputClass()}
                   value={form.socialLinks[key] ?? ""}
-                  placeholder="https://…"
+                  placeholder="youtube.com/… hoặc https://…"
                   onChange={(e) =>
                     setForm((f) => ({
                       ...f,

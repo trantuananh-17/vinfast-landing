@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { SocialLinks } from "@/lib/landing-site-settings";
+import { normalizeExternalUrl } from "@/lib/external-url";
 import { cn } from "cn";
 
 const SOCIAL_ORDER = [
@@ -102,15 +102,15 @@ export function FooterSocialIcons({
         const Icon = ICONS[key];
         return (
           <li key={key}>
-            <Link
-              href={url}
+            <a
+              href={normalizeExternalUrl(url)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={SOCIAL_ARIA[key]}
               className="text-muted-foreground transition hover:text-primary"
             >
               <Icon className="size-5" />
-            </Link>
+            </a>
           </li>
         );
       })}

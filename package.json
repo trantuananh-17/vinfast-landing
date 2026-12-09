@@ -16,7 +16,10 @@
     "db:seed-palette": "tsx -r dotenv/config scripts/seed-vehicle-color-palette.ts",
     "db:backfill-vehicle-colors": "tsx -r dotenv/config scripts/backfill-vehicle-gallery-colors.ts",
     "db:seed-hero-demo": "tsx -r dotenv/config scripts/seed-landing-hero-demo.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "ui-audit:auth": "playwright test scripts/ui-audit/save-admin-auth.spec.ts --project=chromium",
+    "ui-audit:impeccable": "node scripts/ui-audit/impeccable-scan.mjs",
+    "ui-audit:scan": "echo Run Agent 1 via Cursor Task + ui-scanner-agent skill (Playwright MCP)"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.6",
@@ -80,6 +83,8 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/mcp": "^0.0.86",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.15.4",
@@ -90,6 +95,7 @@
     "drizzle-kit": "^0.31.4",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "impeccable": "^4.13.2",
     "shadcn": "^4.1.0",
     "tailwindcss": "^4",
     "tsx": "^4.20.3",

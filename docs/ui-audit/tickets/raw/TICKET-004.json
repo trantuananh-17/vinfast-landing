@@ -1,0 +1,21 @@
+{
+  "id": "TICKET-004",
+  "pageId": "marketing-news-detail",
+  "path": "/tin-tuc/khai-truong-vinfast-van-canh",
+  "severity": "minor",
+  "category": "copy",
+  "title": "Nội dung demo/Lorem hiển thị công khai trong bài tin",
+  "steps": [
+    "Mở bài seed khai-truong-vinfast-van-canh",
+    "Scroll tới section \"Đoạn văn dài để test đọc trên mobile\""
+  ],
+  "expected": "Copy production tiếng Việt, không placeholder",
+  "actual": "Đoạn văn chứa \"Lorem mục đích demo\" và nhãn \"bài mock dài\" / \"nội dung mock\" trong body công khai",
+  "evidence": [
+    "snapshot role:heading \"Đoạn văn dài để test đọc trên mobile\"",
+    "paragraph \"Lorem mục đích demo: xe máy điện...\""
+  ],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}

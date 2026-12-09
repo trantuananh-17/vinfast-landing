@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-016",
+  "pageId": "admin-dashboard",
+  "path": "/admin",
+  "severity": "minor",
+  "category": "functional",
+  "title": "Nút \"Thông báo\" không mở panel hay thay đổi UI",
+  "steps": [
+    "Ở bất kỳ trang admin (vd. /admin/vehicles), bấm nút Thông báo trên header",
+    "Kiểm tra popover/drawer hoặc nội dung mới trong snapshot"
+  ],
+  "expected": "Danh sách thông báo, empty state, hoặc tooltip giải thích",
+  "actual": "Sau click ref e1 chỉ đổi focus; không có region/dialog thông báo",
+  "evidence": ["browser_click Thông báo ref e1 trên /admin/vehicles — snapshot không đổi"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

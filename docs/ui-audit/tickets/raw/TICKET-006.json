@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-006",
+  "pageId": "marketing-home",
+  "path": "/",
+  "severity": "nit",
+  "category": "a11y",
+  "title": "Link logo header/footer không có accessible name",
+  "steps": [
+    "Mở trang chủ mobile hoặc desktop",
+    "Kiểm tra snapshot accessibility tree cho link logo đầu trang và footer"
+  ],
+  "expected": "Link về trang chủ có aria-label hoặc text (vd. \"VinFast Vân Canh\")",
+  "actual": "role:link ref không có name (chỉ ảnh logo)",
+  "evidence": ["browser_snapshot: children link ref e0 name empty"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}

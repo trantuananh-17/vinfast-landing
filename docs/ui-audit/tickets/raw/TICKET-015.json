@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-015",
+  "pageId": "admin-dashboard",
+  "path": "/admin",
+  "severity": "nit",
+  "category": "functional",
+  "title": "Tổng quan chỉ có 3 shortcut, thiếu mục admin-only trong sidebar",
+  "steps": [
+    "Mở /admin sau đăng nhập",
+    "So sánh card shortcut với sidebar (Banner, Ưu đãi, Thông tin đại lý, Bảng màu)"
+  ],
+  "expected": "Shortcut phủ các khu vực quản trị chính hoặc gợi ý rõ ràng",
+  "actual": "Chỉ có Quản lý danh mục, Bài viết, Yêu cầu khách — không có Banner/Promo/Cài đặt",
+  "evidence": ["browser_snapshot /admin: links e11–e13"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

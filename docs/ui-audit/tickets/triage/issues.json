@@ -1,0 +1,384 @@
+{
+  "generatedAt": "2026-12-09T14:00:00+07:00",
+  "scanScope": "marketing + auth + admin — TICKET-000 … TICKET-017, docs/ui-audit/tickets/raw/_index.json",
+  "issues": [
+    {
+      "id": "ISSUE-001",
+      "pageId": "marketing-home",
+      "paths": ["/"],
+      "severity": "major",
+      "category": "functional",
+      "title": "Hydration mismatch trên trang chủ (VehicleCatalog / catalog card)",
+      "description": "Sau hydrate, Next.js dev overlay báo react-hydration-error, stack trỏ tới vehicle-catalog.tsx (~155–177) quanh cặp Button/Link trên thẻ xe. Snapshot cũng ghi nhận combobox \"Mẫu xe quan tâm\" đổi accessible name sau hydrate (có thể lan từ Select Radix trong contact form cùng trang).",
+      "sourceTickets": ["TICKET-001"],
+      "suggestedFix": {
+        "files": [
+          "src/components/marketing/vehicle-catalog.tsx",
+          "src/components/marketing/contact-form.tsx"
+        ],
+        "approach": "Xác định node SSR ≠ client (thường SelectTrigger/SelectValue hoặc markup Button asChild + Link). Đảm bảo giá trị/placeholder Select và danh sách xe ổn định giữa server và client; tránh render phụ thuộc window/measurement trước mount. Defer client-only có chủ đích nếu cần.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-002",
+      "pageId": "marketing-pdp",
+      "paths": ["/xe/klara-s"],
+      "severity": "major",
+      "category": "functional",
+      "title": "Slug mẫu trong registry không tồn tại — PDP 404",
+      "description": "pages-registry.md và hướng dẫn audit dùng `/xe/klara-s`, nhưng seed tạo slug bằng slugify(tên xe) từ legacy data (ví dụ Amio S → amio-s). URL klara-s trả 404 Next.js mặc định; amio-s load bình thường.",
+      "sourceTickets": ["TICKET-002"],
+      "suggestedFix": {
+        "files": ["docs/ui-audit/pages-registry.md"],
+        "approach": "Cập nhật samplePaths/PDP mẫu sang slug thực có trong DB sau seed (ví dụ `/xe/amio-s`). Ghi chú lấy slug động từ `/admin/vehicles` thay vì hard-code klara-s.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-003",
+      "pageId": "marketing-pdp",
+      "paths": ["/xe/amio-s"],
+      "severity": "major",
+      "category": "functional",
+      "title": "Hydration error trên PDP hero (VehiclePdpHeroBanner)",
+      "description": "Trên PDP amio-s, sau tương tác/scroll, overlay báo react-hydration-error tại vehicle-pdp-hero-banner.tsx (~dòng 142). Khả năng cao do state animation (vd. useReducedMotion) khác giữa SSR và client.",
+      "sourceTickets": ["TICKET-003"],
+      "suggestedFix": {
+        "files": ["src/components/marketing/vehicle-pdp/vehicle-pdp-hero-banner.tsx"],
+        "approach": "Khởi tạo logoReveal false đồng nhất SSR/client; trong useEffect đọc useReducedMotion() và cập nhật. Hoặc tách animation sang client-only sau mount.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-004",
+      "pageId": "marketing-news-detail",
+      "paths": ["/tin-tuc/khai-truong-vinfast-van-canh"],
+      "severity": "minor",
+      "category": "copy",
+      "title": "Nội dung demo/Lorem công khai trong bài tin seed",
+      "description": "Bài khai-truong-vinfast-van-canh chứa heading \"Đoạn văn dài để test đọc trên mobile\", đoạn \"Lorem mục đích demo\", nhãn \"bài mock dài\" / \"nội dung mock\".",
+      "sourceTickets": ["TICKET-004"],
+      "suggestedFix": {
+        "files": ["scripts/blog-mock-content.ts", "scripts/seed-data.ts"],
+        "approach": "Thay mock bằng copy tiếng Việt production hoặc unpublish bài test. Re-seed hoặc sửa qua admin blog.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-005",
+      "pageId": "marketing-news-detail",
+      "paths": [
+        "/tin-tuc/bai-viet-khong-ton-tai-xyz",
+        "/xe/{slug-khong-ton-tai}"
+      ],
+      "severity": "minor",
+      "category": "ux",
+      "title": "404 marketing dùng copy tiếng Anh mặc định Next.js",
+      "description": "Slug tin không tồn tại và PDP 404 hiển thị \"404\" / \"This page could not be found.\" trong khi vẫn có header/footer marketing — thiếu CTA tiếng Việt.",
+      "sourceTickets": ["TICKET-005", "TICKET-002"],
+      "suggestedFix": {
+        "files": [
+          "src/app/(marketing)/not-found.tsx",
+          "src/app/(marketing)/tin-tuc/[slug]/not-found.tsx",
+          "src/app/(marketing)/xe/[slug]/not-found.tsx"
+        ],
+        "approach": "Not-found tuỳ biến: tiêu đề/mô tả tiếng Việt, nút về trang chủ và danh sách tin/xe. Dùng chung component nếu copy giống nhau.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-006",
+      "pageId": "marketing-home",
+      "paths": ["/"],
+      "severity": "nit",
+      "category": "a11y",
+      "title": "Link logo header/footer thiếu accessible name",
+      "description": "Accessibility tree: link logo (SiteBrand) không có computed name dù Image có alt.",
+      "sourceTickets": ["TICKET-006"],
+      "suggestedFix": {
+        "files": ["src/components/marketing/site-brand.tsx"],
+        "approach": "Thêm aria-label=\"VinFast Vân Canh\" (hoặc tương đương) trên Link; giữ hoặc tinh chỉnh alt ảnh.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-007",
+      "pageId": "admin-dashboard",
+      "pageIdsAffected": [
+        "admin-dashboard",
+        "admin-contacts",
+        "admin-blog-list",
+        "admin-blog-new",
+        "admin-blog-edit",
+        "admin-landing-banner",
+        "admin-landing-promo",
+        "admin-settings-info",
+        "admin-settings-colors",
+        "admin-vehicles-list",
+        "admin-vehicles-new",
+        "admin-vehicles-edit",
+        "admin-vehicles-pdp-summary",
+        "admin-vehicles-pdp-features",
+        "admin-vehicles-pdp-highlights",
+        "admin-vehicles-pdp-specs"
+      ],
+      "paths": ["/admin", "/admin/*"],
+      "severity": "major",
+      "category": "functional",
+      "title": "Hydration mismatch shell admin (SidebarMenuItem)",
+      "description": "Trên /admin/vehicles (và cùng layout sidebar trên mọi trang admin), Next.js báo react-hydration-error tại src/components/ui/sidebar.tsx (~467) @ SidebarMenuItem. Badge issues hiển thị trong dev — ảnh hưởng mọi màn có AppSidebar.",
+      "sourceTickets": ["TICKET-007"],
+      "suggestedFix": {
+        "files": [
+          "src/components/ui/sidebar.tsx",
+          "src/components/admin/app-sidebar.tsx"
+        ],
+        "approach": "Tìm markup/state khác SSR vs client trên menu item (active state, collapsible, tooltip). Đồng bộ hoặc defer phần phụ thuộc pathname/mounted tới useEffect.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-008",
+      "pageId": "admin-vehicles-list",
+      "pageIdsAffected": ["admin-vehicles-list", "admin-blog-list"],
+      "paths": ["/admin/vehicles", "/admin/blog-posts"],
+      "severity": "minor",
+      "category": "a11y",
+      "title": "Link hành động \"Sửa\" trong bảng không phân biệt dòng",
+      "description": "Cột hành động: mọi link cùng accessible name \"Sửa\" (20+ trên danh sách xe, 6 trên blog). Screen reader không biết đang sửa xe/bài nào.",
+      "sourceTickets": ["TICKET-008", "TICKET-009"],
+      "suggestedFix": {
+        "files": [
+          "src/app/admin/vehicles/page.tsx",
+          "src/app/admin/blog-posts/page.tsx"
+        ],
+        "approach": "aria-label=\"Sửa {tên xe}\" / \"Sửa {tiêu đề bài}\" hoặc visible text phụ. Pattern thống nhất cho mọi bảng admin.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-009",
+      "pageId": "admin-blog-edit",
+      "pageIdsAffected": [
+        "admin-landing-banner",
+        "admin-blog-new",
+        "admin-blog-edit",
+        "admin-settings-colors",
+        "admin-vehicles-new",
+        "admin-vehicles-edit",
+        "admin-vehicles-pdp-summary"
+      ],
+      "paths": ["/admin/landing/banner", "/admin/blog-posts/new", "/admin/blog-posts/{id}", "/admin/settings/vehicle-colors", "/admin/vehicles/new", "/admin/vehicles/{id}", "/admin/vehicles/{id}/pdp-summary"],
+      "severity": "minor",
+      "category": "a11y",
+      "title": "Control form (switch/combobox/textbox) thiếu accessible name — nhãn không gắn",
+      "description": "Cùng pattern: nhãn hiển thị là text tĩnh, control Radix/native không có name trong cây a11y — banner switch \"bật nội dung chữ\"; blog Loại bài/Trạng thái; ô tên màu mới; combobox phân khúc/màu xe; một số textbox PDP summary.",
+      "sourceTickets": ["TICKET-011", "TICKET-012"],
+      "sourceNotes": ["TICKET-017 summary: admin-settings-colors, admin-vehicles-new, admin-vehicles-edit, admin-vehicles-pdp-summary"],
+      "suggestedFix": {
+        "files": [
+          "src/components/admin/landing-banner-settings.tsx",
+          "src/components/admin/blog-post-form.tsx",
+          "src/components/admin/vehicle-colors-settings.tsx",
+          "src/components/admin/vehicle-form.tsx",
+          "src/components/admin/vehicle-pdp-summary-form.tsx"
+        ],
+        "approach": "Dùng <Label htmlFor>, aria-labelledby, hoặc aria-label trên Switch/SelectTrigger/Input. Kiểm tra lại bằng snapshot sau sửa.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-010",
+      "pageId": "admin-settings-info",
+      "paths": ["/admin/settings/information"],
+      "severity": "major",
+      "category": "copy",
+      "title": "URL Facebook seed placeholder https://abc",
+      "description": "Trường Facebook trong form Thông tin đại lý lưu \"https://abc\" — footer marketing có thể link hỏng nếu không sửa trước go-live.",
+      "sourceTickets": ["TICKET-010"],
+      "suggestedFix": {
+        "files": [
+          "scripts/seed-data.ts",
+          "src/components/admin/landing-information-settings.tsx",
+          "src/components/marketing/footer-social-icons.tsx"
+        ],
+        "approach": "Seed URL thật hoặc để trống; validate URL khi save (từ chối placeholder ngắn). Ẩn icon footer khi URL không hợp lệ.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-011",
+      "pageId": "admin-vehicles-list",
+      "pageIdsAffected": ["admin-vehicles-list", "admin-blog-list"],
+      "paths": ["/admin/vehicles", "/admin/blog-posts"],
+      "severity": "minor",
+      "category": "functional",
+      "title": "Nháy empty state trước khi API trả dữ liệu",
+      "description": "Ngay sau hard navigate, UI hiện \"Không có xe\" / \"Không có bài viết\" trong vài giây rồi mới có danh sách thật (23 xe / 6 bài) — gây hiểu nhầm và nhảy layout.",
+      "sourceTickets": ["TICKET-013"],
+      "sourceNotes": ["TICKET-017: admin-blog-list cùng pattern"],
+      "suggestedFix": {
+        "files": [
+          "src/app/admin/vehicles/page.tsx",
+          "src/app/admin/blog-posts/page.tsx"
+        ],
+        "approach": "Phân biệt loading vs empty: skeleton hoặc isLoading trước khi hiện empty state. Chỉ hiện \"Không có …\" khi fetch xong và length === 0.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-012",
+      "pageId": "admin-vehicles-pdp-highlights",
+      "pageIdsAffected": [
+        "admin-vehicles-edit",
+        "admin-vehicles-pdp-summary",
+        "admin-vehicles-pdp-features",
+        "admin-vehicles-pdp-highlights",
+        "admin-vehicles-pdp-specs"
+      ],
+      "paths": ["/admin/vehicles/{id}", "/admin/vehicles/{id}/pdp-*"],
+      "severity": "nit",
+      "category": "copy",
+      "title": "Copy tiếng Anh lẫn trong nav/form PDP admin",
+      "description": "Subnav PDP admin: \"Catalog\", \"Carousel highlights\"; trang highlights có heading \"Slides\" — lệch so với phần admin tiếng Việt còn lại.",
+      "sourceTickets": ["TICKET-014"],
+      "suggestedFix": {
+        "files": [
+          "src/components/admin/vehicle-pdp-nav.tsx",
+          "src/app/admin/vehicles/[id]/pdp-highlights/page.tsx"
+        ],
+        "approach": "Dịch nhãn nav và heading theo glossary admin (Danh mục, Điểm nổi bật, Slide…).",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-013",
+      "pageId": "admin-dashboard",
+      "paths": ["/admin"],
+      "severity": "nit",
+      "category": "functional",
+      "title": "Dashboard chỉ 3 shortcut — thiếu mục admin-only",
+      "description": "Card shortcut: Quản lý danh mục, Bài viết, Yêu cầu khách — không có Banner, Ưu đãi, Cài đặt đại lý/Bảng màu dù sidebar có đủ.",
+      "sourceTickets": ["TICKET-015"],
+      "suggestedFix": {
+        "files": ["src/app/admin/page.tsx"],
+        "approach": "Thêm card tới landing banner, promo, settings — hoặc copy giải thích \"Dùng menu bên trái cho Cài đặt\" nếu cố ý giản lược.",
+        "effort": "S"
+      },
+      "status": "proposed",
+      "acceptance": null
+    },
+    {
+      "id": "ISSUE-014",
+      "pageId": "admin-dashboard",
+      "pageIdsAffected": ["admin-dashboard", "admin-vehicles-list"],
+      "paths": ["/admin", "/admin/*"],
+      "severity": "minor",
+      "category": "functional",
+      "title": "Nút \"Thông báo\" header không có hành vi",
+      "description": "Click nút Thông báo trên header admin chỉ đổi focus; không popover, drawer hay empty state.",
+      "sourceTickets": ["TICKET-016"],
+      "suggestedFix": {
+        "files": ["src/components/admin/admin-header.tsx"],
+        "approach": "Implement popover danh sách (hoặc empty state) hoặc ẩn/disable nút kèm tooltip \"Sắp ra mắt\" để tránh dead control.",
+        "effort": "M"
+      },
+      "status": "proposed",
+      "acceptance": null
+    }
+  ],
+  "needsDecision": [
+    {
+      "id": "DECISION-001",
+      "relatedIssues": ["ISSUE-004"],
+      "question": "Bài seed dài với nội dung mock/Lorem: giữ cho dev, thay copy thật, hay unpublish bài test?",
+      "options": [
+        "Thay mock trong seed bằng copy marketing thật (khuyến nghị demo khách)",
+        "Giữ mock nhưng published=false cho bài test layout",
+        "Giữ nguyên — chấp nhận placeholder trên staging"
+      ]
+    },
+    {
+      "id": "DECISION-002",
+      "relatedIssues": ["ISSUE-002"],
+      "question": "Slug PDP chuẩn cho audit/registry: chỉ sửa tài liệu theo DB, hay bổ sung xe Klara vào seed?",
+      "options": [
+        "Chỉ cập nhật pages-registry.md / sample slug (amio-s hoặc từ admin)",
+        "Thêm xe Klara S vào catalogue + seed để klara-s hoạt động"
+      ]
+    },
+    {
+      "id": "DECISION-003",
+      "relatedIssues": ["ISSUE-014"],
+      "question": "Nút Thông báo: triển khai tính năng hay loại bỏ/giả lập empty state?",
+      "options": [
+        "Popover empty state + hook sau",
+        "Ẩn nút đến khi có spec",
+        "Implement inbox tối thiểu trong sprint này"
+      ]
+    },
+    {
+      "id": "DECISION-004",
+      "relatedIssues": ["ISSUE-013"],
+      "question": "Dashboard shortcut: mở rộng đủ admin-only hay giữ 3 card editor-focused?",
+      "options": [
+        "Thêm card Banner / Ưu đãi / Cài đặt",
+        "Giữ 3 card + text hướng dẫn sidebar",
+        "Phân quyền: editor thấy 3, admin thấy thêm"
+      ]
+    }
+  ],
+  "pagesWithoutOpenTickets": [
+    "marketing-home-anchors",
+    "marketing-news-list",
+    "auth-login",
+    "admin-contacts",
+    "admin-landing-promo",
+    "admin-vehicles-pdp-features"
+  ],
+  "closedSummaryTickets": ["TICKET-000", "TICKET-017"],
+  "allSourceTickets": [
+    "TICKET-001",
+    "TICKET-002",
+    "TICKET-003",
+    "TICKET-004",
+    "TICKET-005",
+    "TICKET-006",
+    "TICKET-007",
+    "TICKET-008",
+    "TICKET-009",
+    "TICKET-010",
+    "TICKET-011",
+    "TICKET-012",
+    "TICKET-013",
+    "TICKET-014",
+    "TICKET-015",
+    "TICKET-016",
+    "TICKET-017"
+  ]
+}

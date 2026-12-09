@@ -1,0 +1,21 @@
+{
+  "id": "TICKET-014",
+  "pageId": "admin-vehicles-pdp-highlights",
+  "path": "/admin/vehicles/df1d7f7b-e3af-4a7b-a499-7ba6fa051aef/pdp-highlights",
+  "severity": "nit",
+  "category": "copy",
+  "title": "Nhãn tiếng Anh lẫn trong nav/form PDP admin",
+  "steps": [
+    "Mở bất kỳ trang PDP admin của xe Amio (summary/features/highlights/specs)",
+    "Đọc subnav và heading phụ"
+  ],
+  "expected": "Copy tiếng Việt thống nhất với phần còn của admin",
+  "actual": "Subnav có \"Catalog\", \"Carousel highlights\"; trang highlights có heading \"Slides\"",
+  "evidence": [
+    "browser_snapshot pdp-highlights, pdp-specs, admin-vehicles-edit"
+  ],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open",
+  "sampleVehicleId": "df1d7f7b-e3af-4a7b-a499-7ba6fa051aef"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "TICKET-002",
+  "pageId": "marketing-pdp",
+  "path": "/xe/klara-s",
+  "severity": "major",
+  "category": "functional",
+  "title": "Slug mẫu klara-s trả 404 — registry/seed không khớp DB",
+  "steps": [
+    "Mở http://localhost:3000/xe/klara-s theo pages-registry.md",
+    "Quan sát title và nội dung"
+  ],
+  "expected": "PDP xe load với hero, subnav, form lead (slug có trong seed)",
+  "actual": "HTTP 404 — title \"404: This page could not be found.\", heading tiếng Anh mặc định Next.js. Thay thế: /xe/amio-s load bình thường.",
+  "evidence": [
+    "URL http://localhost:3000/xe/klara-s",
+    "snapshot heading \"404\" / \"This page could not be found.\""
+  ],
+  "screenshot": "docs/ui-audit/screenshots/TICKET-002.png",
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}

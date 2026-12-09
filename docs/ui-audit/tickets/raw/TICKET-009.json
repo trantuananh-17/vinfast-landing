@@ -1,0 +1,18 @@
+{
+  "id": "TICKET-009",
+  "pageId": "admin-blog-list",
+  "path": "/admin/blog-posts",
+  "severity": "minor",
+  "category": "a11y",
+  "title": "Link \"Sửa\" trong danh sách blog không phân biệt bài",
+  "steps": [
+    "Mở /admin/blog-posts, đợi 6 bài seed load",
+    "Kiểm tra tên accessible của link sửa từng dòng"
+  ],
+  "expected": "Link sửa gắn với tiêu đề bài (visible hoặc aria-label)",
+  "actual": "Mọi dòng chỉ có name \"Sửa\" giống nhau",
+  "evidence": ["browser_snapshot sau load: text matches Sửa x6"],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:27:00+07:00",
+  "status": "open"
+}

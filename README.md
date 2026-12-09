@@ -50,3 +50,9 @@ Mở [http://localhost:3000](http://localhost:3000).
 | `npx tsx scripts/seed-admin.ts` | Tài khoản admin |
 
 Xem thêm [docs/SECURITY.md](docs/SECURITY.md).
+
+## UI audit (Playwright MCP + multi-agent)
+
+1. Bật MCP: file `.cursor/mcp.json` → reload Cursor.
+2. `pnpm ui-audit:auth` sau khi DB + dev server chạy.
+3. Quy trình 3 agent: xem [AGENTS.md](AGENTS.md), registry [docs/ui-audit/pages-registry.md](docs/ui-audit/pages-registry.md), báo cáo [docs/ui-audit/tickets/triage/report.md](docs/ui-audit/tickets/triage/report.md).

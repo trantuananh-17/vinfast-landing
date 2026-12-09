@@ -1,6 +1,8 @@
+import { normalizeExternalUrl } from "@/lib/external-url";
+
 /** Chuyển link Maps (tìm kiếm / địa điểm / embed) sang URL iframe embed. */
 export function googleMapsEmbedSrc(mapsUrl: string): string | null {
-  const raw = mapsUrl.trim();
+  const raw = normalizeExternalUrl(mapsUrl);
   if (!raw) return null;
 
   try {

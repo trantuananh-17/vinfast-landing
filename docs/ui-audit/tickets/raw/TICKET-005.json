@@ -1,0 +1,17 @@
+{
+  "id": "TICKET-005",
+  "pageId": "marketing-news-detail",
+  "path": "/tin-tuc/bai-viet-khong-ton-tai-xyz",
+  "severity": "minor",
+  "category": "copy",
+  "title": "Trang 404 tin tức dùng copy tiếng Anh mặc định",
+  "steps": [
+    "Mở slug không tồn tại /tin-tuc/bai-viet-khong-ton-tai-xyz"
+  ],
+  "expected": "404 tiếng Việt, CTA quay lại tin tức/trang chủ",
+  "actual": "Heading \"404\" và \"This page could not be found.\" (Next.js default), vẫn có header/footer marketing",
+  "evidence": ["snapshot document name \"404: This page could not be found.\""],
+  "screenshot": null,
+  "foundAt": "2026-12-09T13:28:00+07:00",
+  "status": "open"
+}
