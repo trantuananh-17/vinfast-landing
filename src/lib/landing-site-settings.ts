@@ -83,7 +83,7 @@ export type LandingSiteSettings = {
 
 export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
-    imageSrc: "/assets/hero/vinfast-1-5m-trieu-xe.jpg",
+    imageSrc: "/api/media/landing/hero/361a6dab-25e2-4171-a0b5-83925e6bb71a/vinfast-1-5m-trieu-xe.jpg",
     eyebrow: "",
     title: "",
     ctaLabel: "",
@@ -92,7 +92,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     showText: false,
   },
   {
-    imageSrc: "/assets/hero/khai-truong-van-canh.jpg",
+    imageSrc: "/api/media/landing/hero/e5a72885-593d-4c78-a051-3ff1aa798c7e/khai-truong-van-canh.jpg",
     eyebrow: "",
     title: "",
     ctaLabel: "",

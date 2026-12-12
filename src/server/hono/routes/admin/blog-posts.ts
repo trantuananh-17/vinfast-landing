@@ -11,6 +11,10 @@ import {
   encodeAdminCursor,
   type CursorPageResult,
 } from "@/server/lib/admin-cursor";
+import { scheduleMediaClaim } from "@/server/lib/media-registry";
+import {
+  extractImageUrlsFromMarkdown,
+} from "@/server/lib/media-url-extract";
 import { slugify } from "@/server/lib/slug";
 
 const postBody = z.object({
@@ -130,6 +134,11 @@ export const adminBlogPostsRouter = new Hono<{ Variables: AuthVariables }>()
       entity: "blog_post",
       entityId: row.id,
     });
+    const urls = [
+      ...(row.coverImageSrc?.trim() ? [row.coverImageSrc.trim()] : []),
+      ...extractImageUrlsFromMarkdown(row.bodyMd),
+    ];
+    scheduleMediaClaim(urls, { type: "blog_post", id: row.id });
     return c.json(row, 201);
   })
   .patch("/:id", zValidator("json", postBody.partial()), async (c) => {
@@ -152,6 +161,11 @@ export const adminBlogPostsRouter = new Hono<{ Variables: AuthVariables }>()
       entity: "blog_post",
       entityId: id,
     });
+    const urls = [
+      ...(row.coverImageSrc?.trim() ? [row.coverImageSrc.trim()] : []),
+      ...extractImageUrlsFromMarkdown(row.bodyMd),
+    ];
+    scheduleMediaClaim(urls, { type: "blog_post", id: row.id });
     return c.json(row);
   })
   .delete("/:id", async (c) => {

@@ -1,3 +1,4 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { ContactSection } from "@/components/marketing/contact-section";
 import { DealerIntroSection } from "@/components/marketing/dealer-intro-section";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
@@ -6,46 +7,49 @@ import { PromoBanner } from "@/components/marketing/promo-banner";
 import { ServicesSection } from "@/components/marketing/services-section";
 import { VehicleCatalog } from "@/components/marketing/vehicle-catalog";
 import { emptyLanding } from "@/lib/landing-fallback";
-import {
-  getPublicBlog,
-  getPublicPromo,
-  getPublicSiteSettings,
-  getPublicVehicles,
-} from "@/lib/landing-api";
+import { prefetchLandingHomePage } from "@/lib/landing-prefetch.server";
+import type {
+  BlogListResponse,
+  LandingPromoPublic,
+  VehiclesListResponse,
+} from "@/lib/landing-api-types";
+import type { LandingSiteSettings } from "@/lib/landing-site-settings";
 import { DEFAULT_LANDING_SITE_SETTINGS } from "@/lib/landing-site-settings";
+import { landingQueryKeys } from "@/lib/landing-query-keys";
+import { getServerQueryClient } from "@/lib/query-client";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  let vehicles = emptyLanding.vehicles;
-  let posts = emptyLanding.posts;
-  let promo = emptyLanding.promo;
-  let site = DEFAULT_LANDING_SITE_SETTINGS;
+  const queryClient = getServerQueryClient();
+  await prefetchLandingHomePage(queryClient);
 
-  try {
-    const [v, b, p, s] = await Promise.all([
-      getPublicVehicles(),
-      getPublicBlog(4, 0),
-      getPublicPromo(),
-      getPublicSiteSettings(),
-    ]);
-    vehicles = v.items;
-    posts = b.items;
-    promo = p;
-    site = s;
-  } catch (e) {
-    console.error("[home] landing API", e);
-  }
+  const vehiclesData = queryClient.getQueryData<VehiclesListResponse>(
+    landingQueryKeys.vehicles(),
+  );
+  const blogData = queryClient.getQueryData<BlogListResponse>(
+    landingQueryKeys.blog(4, 0),
+  );
+  const promo = queryClient.getQueryData<LandingPromoPublic>(
+    landingQueryKeys.promo(),
+  );
+  const site =
+    queryClient.getQueryData<LandingSiteSettings>(landingQueryKeys.siteSettings()) ??
+    DEFAULT_LANDING_SITE_SETTINGS;
+
+  const vehicles = vehiclesData?.items ?? emptyLanding.vehicles;
+  const posts = blogData?.items ?? emptyLanding.posts;
+  const promoBanner = promo ?? emptyLanding.promo;
 
   return (
-    <>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <HeroCarousel slides={site.heroSlides} />
       <DealerIntroSection settings={site} />
-      <PromoBanner promo={promo} />
+      <PromoBanner promo={promoBanner} />
       <VehicleCatalog initialVehicles={vehicles} />
       <ServicesSection />
       <NewsPreview posts={posts} />
       <ContactSection vehicles={vehicles} settings={site} />
-    </>
+    </HydrationBoundary>
   );
 }

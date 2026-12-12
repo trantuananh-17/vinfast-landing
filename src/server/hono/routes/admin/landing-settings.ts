@@ -7,6 +7,8 @@ import {
   loadLandingSiteSettings,
   upsertLandingSiteSettings,
 } from "@/server/lib/landing-settings-db";
+import { scheduleMediaClaim } from "@/server/lib/media-registry";
+import { collectLandingMediaUrls } from "@/server/lib/media-url-extract";
 import { revalidateLandingSiteSettings } from "@/server/lib/revalidate-landing";
 
 const heroSlideSchema = z.object({
@@ -49,5 +51,12 @@ export const adminLandingSettingsRouter = new Hono<{ Variables: AuthVariables }>
     const body = c.req.valid("json");
     const next = await upsertLandingSiteSettings(body);
     revalidateLandingSiteSettings();
+    scheduleMediaClaim(
+      collectLandingMediaUrls({
+        heroSlides: next.heroSlides,
+        aboutImageSrc: next.aboutImageSrc,
+      }),
+      { type: "landing_settings", id: "default" },
+    );
     return c.json(next);
   });

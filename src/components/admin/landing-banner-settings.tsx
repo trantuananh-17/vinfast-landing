@@ -1,7 +1,9 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ScopeImageUpload } from "@/components/admin/scope-image-upload";
 import {
@@ -17,12 +19,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
-import {
-  clearAdminFieldError,
-  scrollToFirstAdminFieldError,
-  type AdminFieldErrors,
-} from "@/lib/admin-form-field-errors";
 import { adminApi } from "@/lib/admin-api";
+import {
+  heroSlidesFormSchema,
+  type HeroSlidesFormValues,
+} from "@/lib/form-schemas/hero-slides";
+import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
 import type { HeroSlide, LandingSiteSettings } from "@/lib/landing-site-settings";
 import {
   emptyHeroSlide,
@@ -69,48 +71,44 @@ export function LandingBannerSettings({
 }: {
   initial: LandingSiteSettings;
 }) {
-  const [slides, setSlides] = useState<HeroSlide[]>(
-    initial.heroSlides.length > 0
-      ? initial.heroSlides.map((s) => normalizeHeroSlide(s))
-      : [emptyHeroSlide()],
-  );
-  const [pending, setPending] = useState(false);
+  const form = useForm<HeroSlidesFormValues>({
+    resolver: zodResolver(heroSlidesFormSchema),
+    defaultValues: {
+      slides:
+        initial.heroSlides.length > 0
+          ? initial.heroSlides.map((s) => normalizeHeroSlide(s))
+          : [emptyHeroSlide()],
+    },
+  });
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "slides",
+  });
+  const slides = form.watch("slides");
+  const { errors, isSubmitting } = form.formState;
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
 
-  function validate(): boolean {
-    const next: AdminFieldErrors = {};
-    if (slides.length === 0) {
-      next._slides = "Thêm ít nhất một ảnh banner.";
-    }
-    slides.forEach((slide, index) => {
-      if (!slide.imageSrc.trim()) {
-        next[`slide-${index}-image`] = "Tải ảnh banner.";
-      }
-    });
-    setFieldErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return false;
-    }
-    return true;
-  }
+  const slidesRootError =
+    typeof errors.slides?.message === "string"
+      ? errors.slides.message
+      : undefined;
 
-  async function save() {
-    if (!validate()) return;
-    setPending(true);
+  async function onSubmit(data: HeroSlidesFormValues) {
     try {
       await adminApi.put("landing-settings", {
-        json: { heroSlides: slides },
+        json: { heroSlides: data.slides },
       });
       toast.success("Đã lưu banner.");
-      setFieldErrors({});
+      form.reset(data);
     } catch {
       toast.error("Không lưu được banner.");
-    } finally {
-      setPending(false);
     }
   }
+
+  const saveBanner = form.handleSubmit(
+    onSubmit,
+    rhfAdminSubmitOptions.onInvalid,
+  );
 
   return (
     <EntityContainer
@@ -129,8 +127,8 @@ export function LandingBannerSettings({
                 <Eye className="size-4" />
                 Xem trước
               </Button>
-              <Button type="button" onClick={save} disabled={pending}>
-                {pending ? "Đang lưu…" : "Lưu banner"}
+              <Button type="button" onClick={saveBanner} disabled={isSubmitting}>
+                {isSubmitting ? "Đang lưu…" : "Lưu banner"}
               </Button>
             </div>
           }
@@ -138,9 +136,11 @@ export function LandingBannerSettings({
       }
     >
       <div className="space-y-4">
-        {slides.map((slide, index) => (
+        {fields.map((field, index) => {
+          const slide = slides[index] ?? field;
+          return (
           <div
-            key={index}
+            key={field.id}
             className="rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -152,10 +152,8 @@ export function LandingBannerSettings({
                 size="sm"
                 variant="ghost"
                 className="text-destructive"
-                disabled={slides.length <= 1}
-                onClick={() =>
-                  setSlides((rows) => rows.filter((_, i) => i !== index))
-                }
+                disabled={fields.length <= 1}
+                onClick={() => remove(index)}
               >
                 <Trash2 className="mr-1 size-4" />
                 Xóa
@@ -174,10 +172,10 @@ export function LandingBannerSettings({
                           "border-[#e8edf3] bg-white shadow-none",
                       )}
                       onClick={() =>
-                        setSlides((rows) =>
-                          rows.map((row, i) =>
-                            i === index ? { ...row, layout: "split" } : row,
-                          ),
+                        form.setValue(
+                          `slides.${index}.layout`,
+                          "split",
+                          { shouldDirty: true },
                         )
                       }
                     >
@@ -191,15 +189,14 @@ export function LandingBannerSettings({
                         slide.layout !== "full" &&
                           "border-[#e8edf3] bg-white shadow-none",
                       )}
-                      onClick={() =>
-                        setSlides((rows) =>
-                          rows.map((row, i) =>
-                            i === index
-                              ? { ...row, layout: "full", showText: false }
-                              : row,
-                          ),
-                        )
-                      }
+                      onClick={() => {
+                        const current = form.getValues(`slides.${index}`);
+                        form.setValue(
+                          `slides.${index}`,
+                          { ...current, layout: "full", showText: false },
+                          { shouldDirty: true },
+                        );
+                      }}
                     >
                       Ảnh full màn
                     </Button>
@@ -212,23 +209,17 @@ export function LandingBannerSettings({
                   </p>
                 ) : null}
                 <ScopeImageUpload
-                  scope="blog"
-                  entityId="landing-hero"
+                  mediaType="landing_hero"
                   label="Ảnh banner"
                   required
                   previewSize="banner"
-                  error={fieldErrors[`slide-${index}-image`]}
+                  error={errors.slides?.[index]?.imageSrc?.message}
                   value={slide.imageSrc.trim() || null}
-                  onChange={(url) => {
-                    setSlides((rows) =>
-                      rows.map((row, i) =>
-                        i === index ? { ...row, imageSrc: url } : row,
-                      ),
-                    );
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, `slide-${index}-image`),
-                    );
-                  }}
+                  onChange={(url) =>
+                    form.setValue(`slides.${index}.imageSrc`, url, {
+                      shouldDirty: true,
+                    })
+                  }
                 />
               </div>
 
@@ -238,11 +229,9 @@ export function LandingBannerSettings({
                   <TextToggle
                     checked={slide.showText}
                     onCheckedChange={(showText) =>
-                      setSlides((rows) =>
-                        rows.map((row, i) =>
-                          i === index ? { ...row, showText } : row,
-                        ),
-                      )
+                      form.setValue(`slides.${index}.showText`, showText, {
+                        shouldDirty: true,
+                      })
                     }
                     label="Điền thêm chữ"
                   />
@@ -252,62 +241,26 @@ export function LandingBannerSettings({
                     <AdminLabeledField label="Dòng nhỏ">
                       <Input
                         className={adminInputClass()}
-                        value={slide.eyebrow}
-                        onChange={(e) =>
-                          setSlides((rows) =>
-                            rows.map((row, i) =>
-                              i === index
-                                ? { ...row, eyebrow: e.target.value }
-                                : row,
-                            ),
-                          )
-                        }
+                        {...form.register(`slides.${index}.eyebrow`)}
                       />
                     </AdminLabeledField>
                     <AdminLabeledField label="Tiêu đề">
                       <Textarea
                         className="min-h-[4.5rem] resize-y bg-white"
-                        value={slide.title}
                         placeholder="Xuống dòng để xuống hàng"
-                        onChange={(e) =>
-                          setSlides((rows) =>
-                            rows.map((row, i) =>
-                              i === index
-                                ? { ...row, title: e.target.value }
-                                : row,
-                            ),
-                          )
-                        }
+                        {...form.register(`slides.${index}.title`)}
                       />
                     </AdminLabeledField>
                     <AdminLabeledField label="Chữ nút">
                       <Input
                         className={adminInputClass()}
-                        value={slide.ctaLabel}
-                        onChange={(e) =>
-                          setSlides((rows) =>
-                            rows.map((row, i) =>
-                              i === index
-                                ? { ...row, ctaLabel: e.target.value }
-                                : row,
-                            ),
-                          )
-                        }
+                        {...form.register(`slides.${index}.ctaLabel`)}
                       />
                     </AdminLabeledField>
                     <AdminLabeledField label="Link nút">
                       <Input
                         className={adminInputClass()}
-                        value={slide.ctaHref}
-                        onChange={(e) =>
-                          setSlides((rows) =>
-                            rows.map((row, i) =>
-                              i === index
-                                ? { ...row, ctaHref: e.target.value }
-                                : row,
-                            ),
-                          )
-                        }
+                        {...form.register(`slides.${index}.ctaHref`)}
                       />
                     </AdminLabeledField>
                   </div>
@@ -320,16 +273,17 @@ export function LandingBannerSettings({
               </div>
             </div>
           </div>
-        ))}
+        );
+        })}
       </div>
-      {fieldErrors._slides ? (
-        <p className="mt-2 text-sm text-destructive">{fieldErrors._slides}</p>
+      {slidesRootError ? (
+        <p className="mt-2 text-sm text-destructive">{slidesRootError}</p>
       ) : null}
       <div className="mt-4">
         <Button
           type="button"
           variant="outline"
-          onClick={() => setSlides((rows) => [...rows, emptyHeroSlide()])}
+          onClick={() => append(emptyHeroSlide())}
         >
           <Plus className="mr-1 size-4" />
           Thêm ảnh

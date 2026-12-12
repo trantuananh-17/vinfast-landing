@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/marketing/contact-form";
-import type { VehiclePublic } from "@/lib/landing-api";
+import type { VehiclePublic } from "@/lib/landing-api-types";
 import type { LandingSiteSettings } from "@/lib/landing-site-settings";
 import { googleMapsEmbedSrc } from "@/lib/google-maps-embed";
 

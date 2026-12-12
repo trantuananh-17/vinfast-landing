@@ -1,4 +1,4 @@
-import type { BlogSummary, VehiclePublic } from "@/lib/landing-api";
+import type { BlogSummary, VehiclePublic } from "@/lib/landing-api-types";
 
 export type PromoData = {
   dateLabel: string;

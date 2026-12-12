@@ -1,0 +1,42 @@
+import "server-only";
+
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  getPublicBlog,
+  getPublicPromo,
+  getPublicSiteSettings,
+  getPublicVehicles,
+} from "@/lib/landing-api";
+import { landingQueryKeys } from "@/lib/landing-query-keys";
+
+export async function prefetchLandingHomePage(queryClient: QueryClient) {
+  await Promise.allSettled([
+    queryClient.prefetchQuery({
+      queryKey: landingQueryKeys.vehicles(),
+      queryFn: () => getPublicVehicles(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: landingQueryKeys.blog(4, 0),
+      queryFn: () => getPublicBlog(4, 0),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: landingQueryKeys.promo(),
+      queryFn: () => getPublicPromo(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: landingQueryKeys.siteSettings(),
+      queryFn: () => getPublicSiteSettings(),
+    }),
+  ]);
+}
+
+export async function prefetchLandingBlogIndex(
+  queryClient: QueryClient,
+  limit = 24,
+  offset = 0,
+) {
+  await queryClient.prefetchQuery({
+    queryKey: landingQueryKeys.blog(limit, offset),
+    queryFn: () => getPublicBlog(limit, offset),
+  });
+}

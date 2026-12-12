@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,19 +22,120 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { VehiclePublic } from "@/lib/landing-api";
+import type { VehiclePublic } from "@/lib/landing-api-types";
+import { useLandingVehiclesQuery } from "@/hooks/use-landing-queries";
 import { formatVnd } from "@/lib/format";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { pickHeroImage } from "@/lib/vehicle-colors";
+import { pickHeroImage, shortColorLabel } from "@/lib/vehicle-colors";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const categories = ["all", "Phổ thông", "Trung cấp", "Cao cấp"] as const;
+
+type DetailColorOption = VehiclePublic["colorVariants"][number] & {
+  selectId: string;
+};
+
+function detailColorOptions(
+  variants: VehiclePublic["colorVariants"],
+): DetailColorOption[] {
+  return variants.map((c, i) => ({
+    ...c,
+    selectId: `${c.id}__${c.sort ?? i}`,
+  }));
+}
+
+function DetailColorSwatchList({
+  options,
+  activeSelectId,
+  onSelect,
+}: {
+  options: DetailColorOption[];
+  activeSelectId: string;
+  onSelect: (selectId: string) => void;
+}) {
+  return (
+    <div
+      className="mt-2 flex flex-wrap gap-2 sm:gap-2.5"
+      role="listbox"
+      aria-label="Chọn màu xe"
+    >
+      {options.map((c) => {
+        const isActive = c.selectId === activeSelectId;
+        const displayLabel = shortColorLabel(c.label);
+        return (
+          <button
+            key={c.selectId}
+            type="button"
+            role="option"
+            aria-selected={isActive}
+            aria-label={displayLabel}
+            title={displayLabel}
+            onClick={() => onSelect(c.selectId)}
+            className={cn(
+              "cursor-pointer rounded-full p-0.5 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2",
+              isActive && "ring-2 ring-primary ring-offset-2",
+            )}
+          >
+            <span
+              className="block size-9 rounded-full border border-black/10 shadow-inner sm:size-10"
+              style={{ backgroundColor: c.colorCode ?? "#9AA0A6" }}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function CatalogDetailImage({
+  src,
+  alt,
+}: {
+  src: string;
+  alt: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <div
+      className="relative mx-auto w-full max-w-full overflow-hidden rounded-md bg-gradient-to-br from-[#e8eef6] to-[#f8fafc]"
+      style={{ aspectRatio: "480 / 280", maxHeight: "min(42vh, 360px)" }}
+    >
+      <Skeleton
+        aria-hidden
+        className={cn(
+          "absolute inset-0 rounded-md",
+          loaded && "pointer-events-none opacity-0",
+        )}
+      />
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 768px) 100vw, 720px"
+        className={cn(
+          "object-contain p-3 transition-opacity duration-300",
+          loaded ? "opacity-100" : "opacity-0",
+        )}
+        onLoad={() => setLoaded(true)}
+      />
+    </div>
+  );
+}
+
 const CATALOG_PAGE_SIZE = 12;
 
 export function VehicleCatalog({
-  initialVehicles,
+  initialVehicles = [],
 }: {
-  initialVehicles: VehiclePublic[];
+  initialVehicles?: VehiclePublic[];
 }) {
+  const { data: vehiclesData } = useLandingVehiclesQuery();
+  const sourceVehicles = vehiclesData?.items ?? initialVehicles;
   const [cat, setCat] = useState<(typeof categories)[number]>("all");
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query, 300);
@@ -42,20 +144,26 @@ export function VehicleCatalog({
   const [detailColorId, setDetailColorId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
 
+  const detailColors = useMemo(
+    () => (detail ? detailColorOptions(detail.colorVariants) : []),
+    [detail],
+  );
+
   function openDetail(v: VehiclePublic) {
     setDetail(v);
-    const defaultId = v.defaultColorId ?? v.colorVariants[0]?.id ?? null;
-    setDetailColorId(defaultId);
+    const options = detailColorOptions(v.colorVariants);
+    const defaultVariant =
+      options.find((c) => c.id === v.defaultColorId) ?? options[0];
+    setDetailColorId(defaultVariant?.selectId ?? null);
   }
 
   const detailImage =
-    detail &&
-    (detail.colorVariants.find((c) => c.id === detailColorId)?.imageSrc ??
-      detail.heroImage);
+    detailColors.find((c) => c.selectId === detailColorId)?.imageSrc ??
+    detail?.heroImage;
 
   const filtered = useMemo(() => {
     const b = Number(budget);
-    return initialVehicles.filter((v) => {
+    return sourceVehicles.filter((v) => {
       if (cat !== "all" && v.category !== cat) return false;
       if (
         debouncedQuery &&
@@ -67,7 +175,7 @@ export function VehicleCatalog({
       if (b < 999 && price > b) return false;
       return true;
     });
-  }, [initialVehicles, cat, debouncedQuery, budget]);
+  }, [sourceVehicles, cat, debouncedQuery, budget]);
 
   useEffect(() => {
     setVisibleCount(CATALOG_PAGE_SIZE);
@@ -98,14 +206,17 @@ export function VehicleCatalog({
           </Button>
         ))}
         <Input
-          className="min-w-[180px] flex-1"
+          type="search"
+          className="relative z-[1] min-w-[180px] flex-1"
           placeholder="Tìm tên xe..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Tìm tên xe"
+          autoComplete="off"
+          spellCheck={false}
         />
         <Select value={budget} onValueChange={setBudget}>
-          <SelectTrigger className="w-[180px]" aria-label="Ngân sách">
+          <SelectTrigger className="relative z-0 w-[180px]" aria-label="Ngân sách">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -221,42 +332,32 @@ export function VehicleCatalog({
       </p>
 
       <Dialog open={!!detail} onOpenChange={() => setDetail(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[92vh] gap-4 overflow-y-auto sm:max-w-2xl lg:max-w-3xl">
           {detail && (
             <>
               <DialogHeader>
                 <DialogTitle>VinFast {detail.name}</DialogTitle>
               </DialogHeader>
               <p className="text-sm text-muted-foreground">{detail.category}</p>
-              {detail.colorVariants.length > 1 && (
+              {detailColors.length > 1 && (
                 <div>
                   <Label className="text-xs text-muted-foreground">Màu xe</Label>
-                  <Select
-                    value={detailColorId ?? detail.colorVariants[0]?.id}
-                    onValueChange={setDetailColorId}
-                  >
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Chọn màu" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {detail.colorVariants.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <DetailColorSwatchList
+                    options={detailColors}
+                    activeSelectId={
+                      detailColorId ?? detailColors[0]?.selectId ?? ""
+                    }
+                    onSelect={setDetailColorId}
+                  />
                 </div>
               )}
-              {detailImage && (
-                <Image
-                  src={detailImage}
-                  alt={detail.name}
-                  width={480}
-                  height={220}
-                  className="mx-auto rounded-md bg-muted object-contain"
-                />
-              )}
+              <div className="min-h-[200px] w-full shrink-0 sm:min-h-[240px]">
+                {detailImage ? (
+                  <CatalogDetailImage src={detailImage} alt={detail.name} />
+                ) : (
+                  <Skeleton className="h-full min-h-[200px] w-full rounded-md sm:min-h-[240px]" />
+                )}
+              </div>
               <p>
                 Kèm pin:{" "}
                 <strong>{formatVnd(detail.priceWithBattery)}</strong>
@@ -270,21 +371,25 @@ export function VehicleCatalog({
               {detail.specNote && (
                 <p className="text-sm text-muted-foreground">{detail.specNote}</p>
               )}
-              {detail.vinfastSourceUrl && (
-                <Link
-                  href={detail.vinfastSourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-semibold text-primary underline"
-                >
-                  Xem thông số và trang sản phẩm của VinFast
-                </Link>
-              )}
-              <Button asChild>
-                <Link href="#lienhe" onClick={() => setDetail(null)}>
-                  Tư vấn mẫu xe này
-                </Link>
-              </Button>
+              <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap">
+                {detail.vinfastSourceUrl && (
+                  <Button variant="outline" className="sm:flex-1" asChild>
+                    <Link
+                      href={detail.vinfastSourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Xem thông số
+                      <ExternalLink className="size-4 opacity-70" aria-hidden />
+                    </Link>
+                  </Button>
+                )}
+                <Button className="sm:flex-1" asChild>
+                  <Link href="#lienhe" onClick={() => setDetail(null)}>
+                    Tư vấn mẫu xe này
+                  </Link>
+                </Button>
+              </div>
             </>
           )}
         </DialogContent>

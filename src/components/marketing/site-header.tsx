@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { VehiclePdpSubnavBar } from "@/components/marketing/vehicle-pdp/vehicle-pdp-subnav-bar";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,9 @@ function headerOffsetPx() {
 /** Cuộn ít hơn vài px để tiêu đề section sát dưới navbar (trừ khoảng trắng thừa). */
 const SCROLL_ANCHOR_NUDGE_UP = 14;
 
+/** Khớp `data-[state=closed]:duration-300` của Sheet — cuộn sau khi bỏ scroll-lock. */
+const SHEET_CLOSE_MS = 320;
+
 function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -56,6 +59,7 @@ export function SiteHeader() {
   const [pdpModelName, setPdpModelName] = useState<string | null>(null);
   const [pdpSubnavActive, setPdpSubnavActive] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const isPdp = isPdpPathname(pathname);
 
   useEffect(() => {
@@ -125,7 +129,7 @@ export function SiteHeader() {
     const hash = window.location.hash.replace(/^#/, "");
     if (!hash) return;
     if (pathname === "/") {
-      const id = window.setTimeout(() => scrollToSection(hash), 0);
+      const id = window.setTimeout(() => scrollToSection(hash), 50);
       return () => window.clearTimeout(id);
     }
     if (isPdp) {
@@ -134,25 +138,51 @@ export function SiteHeader() {
     }
   }, [pathname, isPdp]);
 
+  const runHomeSectionScroll = useCallback((id: string, afterSheetClose: boolean) => {
+    const run = () => scrollToSection(id);
+    if (afterSheetClose) {
+      window.setTimeout(run, SHEET_CLOSE_MS);
+    } else {
+      run();
+    }
+  }, []);
+
+  const goToHomeSection = useCallback(
+    (id: string, fromSheet: boolean) => {
+      setOpen(false);
+      if (pathname === "/") {
+        runHomeSectionScroll(id, fromSheet);
+        return;
+      }
+      // Trang khác: client nav + hash — Link trong Sheet thường không điều hướng được.
+      router.push(`/#${id}`);
+    },
+    [pathname, router, runHomeSectionScroll],
+  );
+
   const onSectionClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-      setOpen(false);
-      if (pathname !== "/") return;
       e.preventDefault();
-      scrollToSection(id);
+      goToHomeSection(id, open);
     },
-    [pathname],
+    [goToHomeSection, open],
   );
 
   const showPdpSubnav = isPdp && pdpModelName && pdpSubnavActive;
 
   const onPdpLeadClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
+    (e: React.MouseEvent<HTMLElement>) => {
       e.preventDefault();
+      const sheetWasOpen = open;
       setOpen(false);
-      scrollToPdpSection(PDP_LEAD_FOOTER_ID);
+      const run = () => scrollToPdpSection(PDP_LEAD_FOOTER_ID);
+      if (sheetWasOpen) {
+        window.setTimeout(run, SHEET_CLOSE_MS);
+      } else {
+        run();
+      }
     },
-    [],
+    [open],
   );
 
   return (
@@ -217,29 +247,32 @@ export function SiteHeader() {
               </SheetHeader>
               <nav className="flex flex-col px-4 py-3 text-base font-semibold">
                 {sections.map((l) => (
-                  <Link
+                  <button
                     key={l.id}
-                    href={`/#${l.id}`}
-                    onClick={(e) => onSectionClick(e, l.id)}
-                    className="rounded-md px-3 py-3.5 text-foreground/90 transition-colors hover:bg-[#f0f4f9] hover:text-primary"
+                    type="button"
+                    onClick={() => goToHomeSection(l.id, true)}
+                    className="rounded-md px-3 py-3.5 text-left text-foreground/90 transition-colors hover:bg-[#f0f4f9] hover:text-primary"
                   >
                     {l.label}
-                  </Link>
+                  </button>
                 ))}
-                <Button asChild className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]">
-                  {isPdp ? (
-                    <a href={`#${PDP_LEAD_FOOTER_ID}`} onClick={onPdpLeadClick}>
-                      Đăng ký tư vấn
-                    </a>
-                  ) : (
-                    <Link
-                      href="/#lienhe"
-                      onClick={(e) => onSectionClick(e, "lienhe")}
-                    >
-                      Đăng ký lái thử
-                    </Link>
-                  )}
-                </Button>
+                {isPdp ? (
+                  <Button
+                    type="button"
+                    className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
+                    onClick={onPdpLeadClick}
+                  >
+                    Đăng ký tư vấn
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
+                    onClick={() => goToHomeSection("lienhe", true)}
+                  >
+                    Đăng ký lái thử
+                  </Button>
+                )}
               </nav>
             </SheetContent>
           </Sheet>

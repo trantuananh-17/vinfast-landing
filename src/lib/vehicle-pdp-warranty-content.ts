@@ -13,7 +13,7 @@ export const PDP_WARRANTY_ICON_BATTERY_SRC =
   "/assets/e-scooter/icons/swap-icon-battery.svg";
 
 export const PDP_WARRANTY_BACKGROUND_SRC =
-  "/assets/e-scooter/warranty-background.webp";
+  "/api/media/vehicles/pdp/features/0d481c3f-2f89-4c71-8cdf-76d5d5f1d734/warranty-background.webp";
 
 export type PdpWarrantyCardContent = {
   label: string;

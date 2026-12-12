@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
   AdminLabeledField,
@@ -13,13 +14,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  clearAdminFieldError,
-  scrollToFirstAdminFieldError,
-  type AdminFieldErrors,
-} from "@/lib/admin-form-field-errors";
 import { adminApi } from "@/lib/admin-api";
+import {
+  landingInformationFormSchema,
+  type LandingInformationFormValues,
+} from "@/lib/form-schemas/landing-information";
 import type { LandingSiteSettings, SocialLinks } from "@/lib/landing-site-settings";
+import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
 
 const SOCIAL_FIELDS: { key: keyof SocialLinks; label: string }[] = [
   { key: "facebook", label: "Facebook" },
@@ -30,12 +31,8 @@ const SOCIAL_FIELDS: { key: keyof SocialLinks; label: string }[] = [
   { key: "zalo", label: "Zalo" },
 ];
 
-export function LandingInformationSettings({
-  initial,
-}: {
-  initial: LandingSiteSettings;
-}) {
-  const [form, setForm] = useState({
+function toFormValues(initial: LandingSiteSettings): LandingInformationFormValues {
+  return {
     aboutEyebrow: initial.aboutEyebrow,
     aboutTitle: initial.aboutTitle,
     aboutBody: initial.aboutBody,
@@ -44,43 +41,43 @@ export function LandingInformationSettings({
     mapsCtaLabel: initial.mapsCtaLabel,
     phone: initial.phone ?? "",
     email: initial.email ?? "",
-    socialLinks: { ...initial.socialLinks },
+    socialLinks: {
+      facebook: initial.socialLinks.facebook ?? "",
+      youtube: initial.socialLinks.youtube ?? "",
+      tiktok: initial.socialLinks.tiktok ?? "",
+      discord: initial.socialLinks.discord ?? "",
+      instagram: initial.socialLinks.instagram ?? "",
+      zalo: initial.socialLinks.zalo ?? "",
+    },
+  };
+}
+
+export function LandingInformationSettings({
+  initial,
+}: {
+  initial: LandingSiteSettings;
+}) {
+  const form = useForm<LandingInformationFormValues>({
+    resolver: zodResolver(landingInformationFormSchema),
+    defaultValues: toFormValues(initial),
   });
-  const [pending, setPending] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
 
-  function validate(): boolean {
-    const next: AdminFieldErrors = {};
-    if (!form.aboutTitle.trim()) next.aboutTitle = "Nhập tiêu đề giới thiệu.";
-    if (!form.aboutBody.trim()) next.aboutBody = "Nhập nội dung giới thiệu.";
-    if (!form.addressLine.trim()) next.addressLine = "Nhập địa chỉ.";
-    if (!form.mapsUrl.trim()) next.mapsUrl = "Nhập link Google Maps.";
-    setFieldErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return false;
-    }
-    return true;
-  }
+  const { errors, isSubmitting } = form.formState;
 
-  async function save() {
-    if (!validate()) return;
-    setPending(true);
+  async function onSubmit(data: LandingInformationFormValues) {
     try {
       await adminApi.put("landing-settings", {
         json: {
-          ...form,
-          phone: form.phone.trim() || null,
-          email: form.email.trim() || null,
+          ...data,
+          phone: data.phone.trim() || null,
+          email: data.email.trim() || null,
           aboutImageSrc: null,
         },
       });
       toast.success("Đã lưu thông tin đại lý.");
-      setFieldErrors({});
+      form.reset(data);
     } catch {
       toast.error("Không lưu được.");
-    } finally {
-      setPending(false);
     }
   }
 
@@ -93,51 +90,39 @@ export function LandingInformationSettings({
         Hiển thị trên khối giới thiệu (trang chủ), liên hệ, chân trang và mạng xã
         hội.
       </p>
-      <div className="space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit, rhfAdminSubmitOptions.onInvalid)}
+        className="space-y-6"
+      >
         <section className="rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4 md:p-5">
           <h2 className="mb-4 text-sm font-semibold">Giới thiệu (About)</h2>
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminLabeledField label="Dòng nhỏ" error={fieldErrors.aboutEyebrow}>
+              <AdminLabeledField label="Dòng nhỏ" error={errors.aboutEyebrow?.message}>
                 <Input
                   className={adminInputClass()}
-                  value={form.aboutEyebrow}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, aboutEyebrow: e.target.value }))
-                  }
+                  {...form.register("aboutEyebrow")}
                 />
               </AdminLabeledField>
               <AdminLabeledField
                 label="Tiêu đề"
                 required
-                error={fieldErrors.aboutTitle}
+                error={errors.aboutTitle?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.aboutTitle))}
-                  value={form.aboutTitle}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, aboutTitle: e.target.value }));
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, "aboutTitle"),
-                    );
-                  }}
+                  className={adminInputClass(Boolean(errors.aboutTitle))}
+                  {...form.register("aboutTitle")}
                 />
               </AdminLabeledField>
             </div>
             <AdminLabeledField
               label="Nội dung (mỗi đoạn cách nhau một dòng trống)"
               required
-              error={fieldErrors.aboutBody}
+              error={errors.aboutBody?.message}
             >
               <Textarea
                 className="min-h-[10rem] w-full resize-y bg-white"
-                value={form.aboutBody}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, aboutBody: e.target.value }));
-                  setFieldErrors((err) =>
-                    clearAdminFieldError(err, "aboutBody"),
-                  );
-                }}
+                {...form.register("aboutBody")}
               />
             </AdminLabeledField>
           </div>
@@ -149,34 +134,24 @@ export function LandingInformationSettings({
             <AdminLabeledField
               label="Địa chỉ"
               required
-              error={fieldErrors.addressLine}
+              error={errors.addressLine?.message}
               className="sm:col-span-2"
             >
               <Textarea
                 className="min-h-[3.5rem] resize-y bg-white"
-                value={form.addressLine}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, addressLine: e.target.value }));
-                  setFieldErrors((err) =>
-                    clearAdminFieldError(err, "addressLine"),
-                  );
-                }}
+                {...form.register("addressLine")}
               />
             </AdminLabeledField>
             <AdminLabeledField
               label="Link Google Maps"
               required
-              error={fieldErrors.mapsUrl}
+              error={errors.mapsUrl?.message}
               className="sm:col-span-2"
             >
               <Input
-                className={adminInputClass(Boolean(fieldErrors.mapsUrl))}
-                value={form.mapsUrl}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, mapsUrl: e.target.value }));
-                  setFieldErrors((err) => clearAdminFieldError(err, "mapsUrl"));
-                }}
+                className={adminInputClass(Boolean(errors.mapsUrl))}
                 placeholder="https://www.google.com/maps/search/?api=1&query=..."
+                {...form.register("mapsUrl")}
               />
               <p className="mt-1 text-xs text-[#536278]">
                 Dùng cho nút chỉ đường và nhúng bản đồ ở mục Ghé thăm showroom. Có
@@ -186,29 +161,20 @@ export function LandingInformationSettings({
             <AdminLabeledField label="Chữ nút bản đồ">
               <Input
                 className={adminInputClass()}
-                value={form.mapsCtaLabel}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, mapsCtaLabel: e.target.value }))
-                }
+                {...form.register("mapsCtaLabel")}
               />
             </AdminLabeledField>
             <AdminLabeledField label="Số điện thoại">
               <Input
                 className={adminInputClass()}
-                value={form.phone}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, phone: e.target.value }))
-                }
+                {...form.register("phone")}
               />
             </AdminLabeledField>
             <AdminLabeledField label="Email">
               <Input
                 type="email"
                 className={adminInputClass()}
-                value={form.email}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, email: e.target.value }))
-                }
+                {...form.register("email")}
               />
             </AdminLabeledField>
           </div>
@@ -221,28 +187,20 @@ export function LandingInformationSettings({
               <AdminLabeledField key={key} label={label}>
                 <Input
                   className={adminInputClass()}
-                  value={form.socialLinks[key] ?? ""}
                   placeholder="youtube.com/… hoặc https://…"
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      socialLinks: {
-                        ...f.socialLinks,
-                        [key]: e.target.value,
-                      },
-                    }))
-                  }
+                  {...form.register(`socialLinks.${key}`)}
                 />
               </AdminLabeledField>
             ))}
           </div>
         </section>
-      </div>
-      <div className="mt-6">
-        <Button type="button" onClick={save} disabled={pending}>
-          {pending ? "Đang lưu…" : "Lưu thông tin"}
-        </Button>
-      </div>
+
+        <div className="mt-6">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Đang lưu…" : "Lưu thông tin"}
+          </Button>
+        </div>
+      </form>
     </EntityContainer>
   );
 }

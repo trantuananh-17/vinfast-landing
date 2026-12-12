@@ -3,11 +3,15 @@ import {
   getAppBaseUrl,
   internalFetchHeaders,
 } from "@/server/lib/app-url";
-import type { PdpSpecsPreset } from "@/lib/vehicle-pdp-specs-presets";
-import type { VehiclePdpSummaryDbSlice } from "@/lib/vehicle-pdp-product-summary-presets";
-import type { PdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
-import type { PdpHighlightsPreset } from "@/lib/vehicle-pdp-highlights-presets";
 import type { LandingSiteSettings } from "@/lib/landing-site-settings";
+import type { BlogSummary, VehiclePublic } from "@/lib/landing-api-types";
+
+export type {
+  BlogPostPublic,
+  BlogSummary,
+  LandingPromoPublic,
+  VehiclePublic,
+} from "@/lib/landing-api-types";
 import {
   LANDING_PROMO_TAG,
   LANDING_SITE_SETTINGS_TAG,
@@ -51,44 +55,6 @@ async function fetchLanding<T>(
   }
   return res.json() as Promise<T>;
 }
-
-export type VehiclePublic = {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  priceWithBattery: number;
-  priceRentBattery: number | null;
-  heroImage: string | null;
-  colorVariants: {
-    id: string;
-    label: string;
-    imageSrc: string;
-    sort: number;
-    colorCode: string;
-    colorKey?: string;
-  }[];
-  defaultColorId: string | null;
-  vinfastSourceUrl: string | null;
-  specNote: string | null;
-  catalogOnlyPriceLabel: boolean;
-  /** Chỉ có trên GET /vehicles/:slug */
-  pdpSpecs?: PdpSpecsPreset | null;
-  pdpSummary?: VehiclePdpSummaryDbSlice | null;
-  pdpFeatures?: PdpFeaturesPreset | null;
-  pdpHighlights?: PdpHighlightsPreset | null;
-};
-
-export type BlogSummary = {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  coverImage: string | null;
-  publishedAt: string | null;
-  tags: string[];
-  viewCount: number;
-};
 
 export async function getPublicVehicleBySlug(slug: string) {
   return fetchLanding<VehiclePublic>(`/vehicles/${encodeURIComponent(slug)}`, {

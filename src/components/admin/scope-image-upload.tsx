@@ -13,12 +13,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { adminApi } from "@/lib/admin-api";
+import {
+  scopeForMediaKind,
+  type MediaUploadKind,
+} from "@/lib/media-upload-kind";
 
-type Scope = "vehicles" | "blog";
+function uploadPathForKind(kind: MediaUploadKind): string {
+  const route = scopeForMediaKind(kind);
+  if (route === "vehicle") return "uploads/vehicles";
+  if (route === "landing") return "uploads/landing";
+  return "uploads/blog";
+}
 
 export function ScopeImageUpload({
-  scope,
-  entityId,
+  mediaType,
   value,
   onChange,
   label = "Ảnh",
@@ -26,8 +34,7 @@ export function ScopeImageUpload({
   required,
   error,
 }: {
-  scope: Scope;
-  entityId?: string;
+  mediaType: MediaUploadKind;
   value: string | null;
   onChange: (url: string) => void;
   label?: string;
@@ -36,6 +43,8 @@ export function ScopeImageUpload({
   /** default thumbnail; large PDP; banner = full width 16:9 */
   previewSize?: "default" | "large" | "banner";
 }) {
+  const uploadPath = uploadPathForKind(mediaType);
+
   const isBanner = previewSize === "banner";
   const previewBoxClass = isBanner
     ? "aspect-video w-full max-w-md"
@@ -54,9 +63,9 @@ export function ScopeImageUpload({
     try {
       const form = new FormData();
       form.set("file", file);
-      if (entityId) form.set("entityId", entityId);
+      form.set("mediaType", mediaType);
       const res = await adminApi
-        .post(`uploads/${scope}`, { body: form })
+        .post(uploadPath, { body: form })
         .json<{ url: string }>();
       onChange(res.url);
       toast.success("Đã tải ảnh lên");

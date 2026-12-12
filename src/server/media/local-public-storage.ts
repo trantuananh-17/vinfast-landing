@@ -1,12 +1,8 @@
 import fs from "fs/promises";
 import path from "path";
-import { v4 as uuid } from "uuid";
+import { s3FolderForMediaKind } from "@/lib/media-upload-kind";
+import type { MediaUploadKind } from "@/lib/media-upload-kind";
 import type { MediaScope, MediaStorage, StoredMedia } from "./types";
-
-const SCOPE_DIR: Record<MediaScope, string> = {
-  vehicle: "vehicles",
-  blog: "blog",
-};
 
 export class LocalPublicMediaStorage implements MediaStorage {
   readonly driver = "local" as const;
@@ -16,13 +12,14 @@ export class LocalPublicMediaStorage implements MediaStorage {
   }
 
   async upload(
-    scope: MediaScope,
+    _scope: MediaScope,
     file: { bytes: Uint8Array; fileName: string; contentType: string },
-    options?: { entityId?: string },
+    options: { uploadId: string; mediaKind: MediaUploadKind },
   ): Promise<StoredMedia> {
     const safeName = file.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const folder = options?.entityId?.replace(/[^a-zA-Z0-9._-]/g, "_") ?? uuid();
-    const relDir = path.posix.join(SCOPE_DIR[scope], folder);
+    const folder = s3FolderForMediaKind(options.mediaKind);
+    const uploadId = options.uploadId.replace(/[^a-zA-Z0-9-]/g, "");
+    const relDir = path.posix.join(...folder.split("/"), uploadId);
     const absDir = path.join(this.publicRoot(), relDir);
     await fs.mkdir(absDir, { recursive: true });
 

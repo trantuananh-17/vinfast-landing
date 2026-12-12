@@ -5,3 +5,4 @@ export * from "./vehicle-pdp-summary";
 export * from "./vehicle-pdp-features";
 export * from "./vehicle-pdp-highlights";
 export * from "./vehicle-color-palette";
+export * from "./media-uploads";

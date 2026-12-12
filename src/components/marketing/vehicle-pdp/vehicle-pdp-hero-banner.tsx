@@ -57,10 +57,10 @@ export function VehiclePdpHeroBanner({
           <picture className="block size-full">
             <source
               media="(min-width: 1024px)"
-              srcSet="/assets/e-scooter/hinh-anh-xe-may-dien-hero-desktop.webp"
+              srcSet="/api/media/vehicles/pdp/highlights/cc085d65-73b1-49e5-b2cc-efecc6a5cf0a/hinh-anh-xe-may-dien-hero-desktop.webp"
             />
             <img
-              src="/assets/e-scooter/hinh-anh-xe-may-dien-hero-mobile.webp"
+              src="/api/media/vehicles/pdp/highlights/04388495-e72b-456e-808c-9c694ec68803/hinh-anh-xe-may-dien-hero-mobile.webp"
               alt=""
               width={HERO_SKYLINE_MOBILE.width}
               height={HERO_SKYLINE_MOBILE.height}

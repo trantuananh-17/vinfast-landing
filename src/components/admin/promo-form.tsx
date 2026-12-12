@@ -1,8 +1,10 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { EntityContainer } from "@/components/admin/entity-components";
 import { PromoFormSkeleton } from "@/components/admin/promo-form-skeleton";
@@ -11,7 +13,6 @@ import { PromoThemePicker } from "@/components/admin/promo-theme-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "cn";
 import {
   AdminLabeledField,
@@ -19,24 +20,12 @@ import {
 } from "@/components/admin/admin-labeled-field";
 import { adminApi } from "@/lib/admin-api";
 import {
-  clearAdminFieldError,
-  scrollToFirstAdminFieldError,
-  type AdminFieldErrors,
-} from "@/lib/admin-form-field-errors";
-import {
-  DEFAULT_PROMO_THEME_ID,
-  type PromoThemeId,
-} from "@/lib/promo-themes";
-
-type Promo = {
-  dateLabel: string;
-  title: string;
-  subtitle: string;
-  ctaLabel: string;
-  ctaHref: string;
-  themeId: PromoThemeId;
-  isActive: boolean;
-};
+  defaultPromoFormValues,
+  promoFormSchema,
+  type PromoFormValues,
+} from "@/lib/form-schemas/promo";
+import { DEFAULT_PROMO_THEME_ID } from "@/lib/promo-themes";
+import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
 
 const adminSectionClass =
   "rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4 md:p-5";
@@ -73,81 +62,39 @@ export function PromoForm() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "promo"],
-    queryFn: () => adminApi.get("promo").json<Promo>(),
+    queryFn: () => adminApi.get("promo").json<PromoFormValues>(),
   });
-  const [values, setValues] = useState<Promo | null>(null);
-  const [pending, setPending] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
+
+  const form = useForm<PromoFormValues>({
+    resolver: zodResolver(promoFormSchema),
+    defaultValues: defaultPromoFormValues,
+  });
 
   useEffect(() => {
-    if (data && !values) {
-      setValues({
+    if (data) {
+      form.reset({
         ...data,
         themeId: data.themeId ?? DEFAULT_PROMO_THEME_ID,
       });
     }
-  }, [data, values]);
+  }, [data, form]);
 
-  const form = values ?? data;
+  const values = form.watch();
+  const { errors, isSubmitting } = form.formState;
 
-  function patch(partial: Partial<Promo>) {
-    setValues((prev) => ({
-      ...(prev ?? (form as Promo)),
-      ...partial,
-    }));
-  }
-
-  function validateForm(promo: Promo): boolean {
-    const next: AdminFieldErrors = {};
-    if (!promo.dateLabel.trim()) {
-      next.dateLabel = "Nhập nhãn ngày / thời gian.";
-    }
-    if (!promo.title.trim()) {
-      next.title = "Nhập tiêu đề.";
-    }
-    if (!promo.subtitle.trim()) {
-      next.subtitle = "Nhập phụ đề.";
-    }
-    if (!promo.ctaLabel.trim()) {
-      next.ctaLabel = "Nhập chữ nút CTA.";
-    }
-    const href = promo.ctaHref.trim();
-    if (!href) {
-      next.ctaHref = "Nhập liên kết CTA.";
-    } else if (
-      !href.startsWith("#") &&
-      !href.startsWith("/") &&
-      !/^https?:\/\//i.test(href)
-    ) {
-      next.ctaHref = "Link phải bắt đầu bằng /, # hoặc https://";
-    }
-    setFieldErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return false;
-    }
-    return true;
-  }
-
-  async function save() {
-    if (!form) return;
-    if (!validateForm(form)) return;
-    setPending(true);
+  async function onSubmit(promo: PromoFormValues) {
     try {
-      await adminApi.put("promo", { json: form });
+      await adminApi.put("promo", { json: promo });
       toast.success("Đã cập nhật ưu đãi");
-      setFieldErrors({});
       qc.invalidateQueries({ queryKey: ["admin", "promo"] });
-      setValues(form);
+      form.reset(promo);
     } catch {
       toast.error("Lưu thất bại");
-    } finally {
-      setPending(false);
     }
   }
 
-  if (isLoading || !form) {
+  if (isLoading || !data) {
     return <PromoFormSkeleton />;
   }
 
@@ -158,15 +105,17 @@ export function PromoForm() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-semibold md:text-xl">Banner ưu đãi</h1>
-            <Badge variant={form.isActive ? "default" : "secondary"}>
-              {form.isActive ? "Đang bật" : "Đang tắt"}
+            <Badge variant={values.isActive ? "default" : "secondary"}>
+              {values.isActive ? "Đang bật" : "Đang tắt"}
             </Badge>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 rounded-lg border border-[#e8edf3] bg-[#fcfcfd] px-3 py-2">
               <PromoDisplayToggle
-                checked={form.isActive}
-                onCheckedChange={(isActive) => patch({ isActive })}
+                checked={values.isActive}
+                onCheckedChange={(isActive) =>
+                  form.setValue("isActive", isActive, { shouldDirty: true })
+                }
               />
               <span className="text-sm font-medium">Hiển thị ưu đãi</span>
             </div>
@@ -179,14 +128,21 @@ export function PromoForm() {
               <Eye className="size-4" />
               Xem trước
             </Button>
-            <Button type="button" onClick={save} disabled={pending}>
-              {pending ? "Đang lưu…" : "Lưu thay đổi"}
+            <Button
+              type="button"
+              onClick={form.handleSubmit(onSubmit, rhfAdminSubmitOptions.onInvalid)}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Đang lưu…" : "Lưu thay đổi"}
             </Button>
           </div>
         </div>
       }
     >
-      <div className="w-full space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit, rhfAdminSubmitOptions.onInvalid)}
+        className="w-full space-y-6"
+      >
         <section className={adminSectionClass}>
           <p className="mb-4 text-sm font-medium">Nội dung banner</p>
           <div className="grid gap-4 md:grid-cols-2">
@@ -194,48 +150,32 @@ export function PromoForm() {
               <AdminLabeledField
                 label="Nhãn ngày / thời gian"
                 required
-                error={fieldErrors.dateLabel}
+                error={errors.dateLabel?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.dateLabel))}
-                  value={form.dateLabel}
-                  onChange={(e) => {
-                    patch({ dateLabel: e.target.value });
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, "dateLabel"),
-                    );
-                  }}
+                  className={adminInputClass(Boolean(errors.dateLabel))}
                   placeholder="06–20.12.2026"
+                  {...form.register("dateLabel")}
                 />
               </AdminLabeledField>
               <AdminLabeledField
                 label="Tiêu đề"
                 required
-                error={fieldErrors.title}
+                error={errors.title?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.title))}
-                  value={form.title}
-                  onChange={(e) => {
-                    patch({ title: e.target.value });
-                    setFieldErrors((err) => clearAdminFieldError(err, "title"));
-                  }}
+                  className={adminInputClass(Boolean(errors.title))}
+                  {...form.register("title")}
                 />
               </AdminLabeledField>
               <AdminLabeledField
                 label="Phụ đề"
                 required
-                error={fieldErrors.subtitle}
+                error={errors.subtitle?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.subtitle))}
-                  value={form.subtitle}
-                  onChange={(e) => {
-                    patch({ subtitle: e.target.value });
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, "subtitle"),
-                    );
-                  }}
+                  className={adminInputClass(Boolean(errors.subtitle))}
+                  {...form.register("subtitle")}
                 />
               </AdminLabeledField>
             </div>
@@ -243,34 +183,22 @@ export function PromoForm() {
               <AdminLabeledField
                 label="Chữ nút (CTA)"
                 required
-                error={fieldErrors.ctaLabel}
+                error={errors.ctaLabel?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.ctaLabel))}
-                  value={form.ctaLabel}
-                  onChange={(e) => {
-                    patch({ ctaLabel: e.target.value });
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, "ctaLabel"),
-                    );
-                  }}
+                  className={adminInputClass(Boolean(errors.ctaLabel))}
+                  {...form.register("ctaLabel")}
                 />
               </AdminLabeledField>
               <AdminLabeledField
                 label="Liên kết CTA"
                 required
-                error={fieldErrors.ctaHref}
+                error={errors.ctaHref?.message}
               >
                 <Input
-                  className={adminInputClass(Boolean(fieldErrors.ctaHref))}
-                  value={form.ctaHref}
-                  onChange={(e) => {
-                    patch({ ctaHref: e.target.value });
-                    setFieldErrors((err) =>
-                      clearAdminFieldError(err, "ctaHref"),
-                    );
-                  }}
+                  className={adminInputClass(Boolean(errors.ctaHref))}
                   placeholder="#lienhe"
+                  {...form.register("ctaHref")}
                 />
               </AdminLabeledField>
             </div>
@@ -284,18 +212,20 @@ export function PromoForm() {
           </p>
           <div className="mt-4">
             <PromoThemePicker
-              value={form.themeId}
-              onChange={(themeId) => patch({ themeId })}
+              value={values.themeId}
+              onChange={(themeId) =>
+                form.setValue("themeId", themeId, { shouldDirty: true })
+              }
             />
           </div>
         </section>
-      </div>
+      </form>
 
       <PromoPreviewModal
         open={previewOpen}
         onOpenChange={setPreviewOpen}
-        promo={form}
-        isActive={form.isActive}
+        promo={values}
+        isActive={values.isActive}
       />
     </EntityContainer>
   );

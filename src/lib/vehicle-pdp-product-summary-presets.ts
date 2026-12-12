@@ -57,16 +57,16 @@ export type PdpProductSummaryPreset = {
 };
 
 const AMIO_S_IMAGES: PdpProductSummaryImages = {
-  themeImageSrc: "/assets/model-15-0.webp",
+  themeImageSrc: "/api/media/vehicles/colors/025dd3b1-15cd-40ca-97fa-0c7915fc4d63/model-15-0.webp",
   frame: DEFAULT_PDP_SUMMARY_IMAGE_FRAME,
   colorImagesByVariantId: {
-    "vinfast-amio-s-mau-do-tuoi": { imageSrc: "/assets/model-15-0.webp" },
+    "vinfast-amio-s-mau-do-tuoi": { imageSrc: "/api/media/vehicles/colors/025dd3b1-15cd-40ca-97fa-0c7915fc4d63/model-15-0.webp" },
     "vinfast-amio-s-mau-trang-ngoc-trai": {
-      imageSrc: "/assets/model-15-1.webp",
+      imageSrc: "/api/media/vehicles/colors/01f909da-cba4-4d07-9b31-01c0646e3337/model-15-1.webp",
     },
-    "vinfast-amio-s-mau-xanh-ngoc": { imageSrc: "/assets/model-15-2.webp" },
-    "vinfast-amio-s-mau-den-bong": { imageSrc: "/assets/model-15-3.webp" },
-    "vinfast-amio-s-mau-xam-xi-mang": { imageSrc: "/assets/model-15-4.webp" },
+    "vinfast-amio-s-mau-xanh-ngoc": { imageSrc: "/api/media/vehicles/colors/72d9cd36-af15-4314-ad24-37a2d1489a9e/model-15-2.webp" },
+    "vinfast-amio-s-mau-den-bong": { imageSrc: "/api/media/vehicles/colors/65d77b2e-0588-4eee-8b3a-9a584f9fb685/model-15-3.webp" },
+    "vinfast-amio-s-mau-xam-xi-mang": { imageSrc: "/api/media/vehicles/colors/6a08e2be-7fd4-4359-9eb8-126f00f57820/model-15-4.webp" },
   },
 };
 

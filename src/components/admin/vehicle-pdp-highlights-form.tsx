@@ -330,8 +330,7 @@ export function VehiclePdpHighlightsForm({
                   />
                   <div className="shrink-0 sm:w-[7.5rem]">
                     <ScopeImageUpload
-                      scope="vehicles"
-                      entityId={vehicleId}
+                      mediaType="vehicle_pdp_highlights"
                       label="Ảnh"
                       required
                       error={fieldErrors[`slide-${index}-image`]}

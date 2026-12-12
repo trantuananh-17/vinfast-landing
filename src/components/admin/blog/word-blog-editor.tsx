@@ -123,7 +123,7 @@ export function WordBlogEditor({
     if (!editor) return;
     const form = new FormData();
     form.set("file", file);
-    form.set("entityId", uploadEntityId);
+    form.set("mediaType", "blog_inline");
     try {
       const res = await adminApi
         .post("uploads/blog", { body: form })

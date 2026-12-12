@@ -2,7 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
   EntityContainer,
@@ -27,10 +29,13 @@ import {
 import { BlogPostCtaFields } from "@/components/admin/blog/blog-post-cta-fields";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
 import {
-  clearAdminFieldError,
-  scrollToFirstAdminFieldError,
-  type AdminFieldErrors,
-} from "@/lib/admin-form-field-errors";
+  blogMetaFormSchema,
+  type BlogMetaFormValues,
+} from "@/lib/form-schemas/blog-meta";
+import {
+  rhfAdminSubmitOptions,
+  rhfScrollToFirstError,
+} from "@/lib/rhf-admin";
 import { cn } from "cn";
 import { sanitizeArticleHtml } from "@/lib/article-content";
 import {
@@ -102,17 +107,22 @@ export function BlogPostForm({
     };
   }, [initial?.bodyMd]);
 
-  const [meta, setMeta] = useState({
-    title: initial?.title ?? "",
-    excerpt: initial?.excerpt ?? "",
-    status: initial?.status ?? "draft",
-    category: initialCategory,
+  const metaForm = useForm<BlogMetaFormValues>({
+    resolver: zodResolver(blogMetaFormSchema),
+    defaultValues: {
+      title: initial?.title ?? "",
+      excerpt: initial?.excerpt ?? "",
+      status: (initial?.status ?? "draft") as "draft" | "published",
+      category: initialCategory,
+    },
   });
+  const meta = metaForm.watch();
+  const metaErrors = metaForm.formState.errors;
   const [bodyHtml, setBodyHtml] = useState(initialCta.body);
+  const [bodyError, setBodyError] = useState<string | undefined>();
   const ctaLabel = DEFAULT_BLOG_CTA_LABEL;
   const ctaHref = DEFAULT_BLOG_LINK_HREF;
   const [pending, setPending] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
   const editorBootRef = useRef(false);
   const [baseline, setBaseline] = useState(() =>
     createBlogFormSnapshot({
@@ -158,29 +168,14 @@ export function BlogPostForm({
 
   const isDirty = !snapshotsEqual(currentSnapshot, baseline);
 
-  function validateForm(): { ok: true; body: string } | { ok: false } {
-    const next: AdminFieldErrors = {};
-    if (!meta.title.trim()) {
-      next.title = "Nhập tiêu đề hiển thị trên danh sách tin.";
-    }
-    if (!meta.excerpt.trim()) {
-      next.excerpt = "Nhập mô tả ngắn.";
-    }
+  async function save(metaValues: BlogMetaFormValues) {
     const cleaned = stripEmbeddedBlogCta(sanitizeArticleHtml(bodyHtml));
     if (!cleaned.replace(/<[^>]+>/g, "").trim()) {
-      next.body = "Nhập nội dung bài viết.";
+      setBodyError("Nhập nội dung bài viết.");
+      rhfScrollToFirstError();
+      return;
     }
-    setFieldErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return { ok: false };
-    }
-    return { ok: true, body: cleaned };
-  }
-
-  async function save() {
-    const validated = validateForm();
-    if (!validated.ok) return;
+    setBodyError(undefined);
 
     const trimmedCtaLabel = DEFAULT_BLOG_CTA_LABEL;
     const normalizedCtaHref = normalizeBlogCtaHref(DEFAULT_BLOG_LINK_HREF);
@@ -188,11 +183,11 @@ export function BlogPostForm({
     setPending(true);
     try {
       const payload = {
-        title: meta.title.trim(),
-        excerpt: meta.excerpt.trim(),
-        bodyMd: validated.body,
-        status: meta.status as "draft" | "published",
-        tags: [meta.category],
+        title: metaValues.title.trim(),
+        excerpt: metaValues.excerpt.trim(),
+        bodyMd: cleaned,
+        status: metaValues.status,
+        tags: [metaValues.category],
         coverImageSrc: null,
         ctaLabel: trimmedCtaLabel,
         ctaHref: normalizedCtaHref,
@@ -203,14 +198,13 @@ export function BlogPostForm({
         await adminApi.post("blog-posts", { json: payload });
       }
       toast.success("Đã lưu");
-      setFieldErrors({});
       setBaseline(
         createBlogFormSnapshot({
-          title: meta.title.trim(),
-          excerpt: meta.excerpt.trim(),
-          status: meta.status,
-          category: meta.category,
-          bodyHtml: validated.body,
+          title: metaValues.title.trim(),
+          excerpt: metaValues.excerpt.trim(),
+          status: metaValues.status,
+          category: metaValues.category,
+          bodyHtml: cleaned,
           ctaLabel: trimmedCtaLabel,
           ctaHref: normalizedCtaHref ?? "",
         }),
@@ -221,6 +215,13 @@ export function BlogPostForm({
     } finally {
       setPending(false);
     }
+  }
+
+  function saveFromButton() {
+    void metaForm.handleSubmit(
+      (values) => save(values),
+      rhfAdminSubmitOptions.onInvalid,
+    )();
   }
 
   return (
@@ -240,34 +241,26 @@ export function BlogPostForm({
             className="md:col-span-2"
             label="Tiêu đề trên danh sách tin (khác với chữ trong bài)"
             required
-            error={fieldErrors.title}
+            error={metaErrors.title?.message}
           >
             <Input
-              className={adminInputClass(Boolean(fieldErrors.title))}
-              value={meta.title}
-              onChange={(e) => {
-                setMeta((m) => ({ ...m, title: e.target.value }));
-                setFieldErrors((err) => clearAdminFieldError(err, "title"));
-              }}
+              className={adminInputClass(Boolean(metaErrors.title))}
+              {...metaForm.register("title")}
             />
           </AdminLabeledField>
           <AdminLabeledField
             className="md:col-span-2"
             label="Mô tả ngắn"
             required
-            error={fieldErrors.excerpt}
+            error={metaErrors.excerpt?.message}
           >
             <Textarea
               className={cn(
-                adminInputClass(Boolean(fieldErrors.excerpt)),
+                adminInputClass(Boolean(metaErrors.excerpt)),
                 "min-h-[4.5rem] resize-y",
               )}
               rows={2}
-              value={meta.excerpt}
-              onChange={(e) => {
-                setMeta((m) => ({ ...m, excerpt: e.target.value }));
-                setFieldErrors((err) => clearAdminFieldError(err, "excerpt"));
-              }}
+              {...metaForm.register("excerpt")}
             />
           </AdminLabeledField>
           <div>
@@ -275,10 +268,9 @@ export function BlogPostForm({
             <Select
               value={meta.category}
               onValueChange={(category) =>
-                setMeta((m) => ({
-                  ...m,
-                  category: category as BlogCategory,
-                }))
+                metaForm.setValue("category", category as BlogCategory, {
+                  shouldDirty: true,
+                })
               }
             >
               <SelectTrigger id="blog-post-category" className="mt-1 w-full">
@@ -297,7 +289,11 @@ export function BlogPostForm({
             <Label htmlFor="blog-post-status">Trạng thái</Label>
             <Select
               value={meta.status}
-              onValueChange={(status) => setMeta((m) => ({ ...m, status }))}
+              onValueChange={(status) =>
+                metaForm.setValue("status", status as "draft" | "published", {
+                  shouldDirty: true,
+                })
+              }
             >
               <SelectTrigger id="blog-post-status" className="mt-1 w-full">
                 <SelectValue />
@@ -310,7 +306,7 @@ export function BlogPostForm({
           </div>
         </section>
 
-        <section data-field-error={fieldErrors.body ? "true" : undefined}>
+        <section data-field-error={bodyError ? "true" : undefined}>
           <Label className="text-base font-semibold">
             Nội dung bài viết
             <span className="text-destructive" aria-hidden>
@@ -321,12 +317,12 @@ export function BlogPostForm({
           <p className="mb-2 text-xs text-muted-foreground">
             Một khung soạn thảo duy nhất. Tiêu đề trong bài: tăng cỡ chữ + in đậm.
           </p>
-          {fieldErrors.body ? (
-            <p className="mb-2 text-sm text-destructive">{fieldErrors.body}</p>
+          {bodyError ? (
+            <p className="mb-2 text-sm text-destructive">{bodyError}</p>
           ) : null}
           <div
             className={cn(
-              fieldErrors.body &&
+              bodyError &&
                 "rounded-lg ring-1 ring-destructive/40 ring-offset-1",
             )}
           >
@@ -334,7 +330,7 @@ export function BlogPostForm({
               initialHtml={initialCta.body}
               onChange={(html) => {
                 onEditorChange(html);
-                setFieldErrors((err) => clearAdminFieldError(err, "body"));
+                setBodyError(undefined);
               }}
               uploadEntityId={entityId}
             />
@@ -344,7 +340,7 @@ export function BlogPostForm({
         <BlogPostCtaFields />
 
         <div className="flex flex-wrap gap-2 border-t border-[#e8edf3] pt-4">
-          <Button type="button" onClick={save} disabled={pending}>
+          <Button type="button" onClick={saveFromButton} disabled={pending}>
             {pending ? "Đang lưu…" : "Lưu bài viết"}
           </Button>
           <Button

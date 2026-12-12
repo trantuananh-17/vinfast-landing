@@ -12,11 +12,11 @@ export type PdpHeroPreset = {
 
 const PRESETS: Record<string, PdpHeroPreset> = {
   "amio-s": {
-    logoImageSrc: "/assets/e-scooter/amio-s/hinh-anh-amio-s-hero-text-logo.webp",
+    logoImageSrc: "/api/media/vehicles/pdp/highlights/6354ba6a-a0a6-4fa1-9cdb-3362fe5d2b80/hinh-anh-amio-s-hero-text-logo.webp",
     vehicleImageSrc:
-      "/assets/e-scooter/amio-s/hinh-anh-vinfast-amio-s-hero-banner-mobile.webp",
+      "/api/media/vehicles/pdp/highlights/56aa46f0-af94-464d-9258-3813028273d0/hinh-anh-vinfast-amio-s-hero-banner-mobile.webp",
     vehicleImageDesktopSrc:
-      "/assets/e-scooter/amio-s/hinh-anh-vinfast-amio-s-hero-banner-desktop.webp",
+      "/api/media/vehicles/pdp/highlights/f08a25de-6dcb-40c1-b7e0-1736229a8e58/hinh-anh-vinfast-amio-s-hero-banner-desktop.webp",
     tagline: "Siêu phẩm xe học đường",
   },
 };

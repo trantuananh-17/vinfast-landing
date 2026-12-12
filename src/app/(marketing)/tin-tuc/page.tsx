@@ -1,52 +1,60 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import Link from "next/link";
 import { FadeIn } from "@/components/motion/fade-in";
-import { getPublicBlog } from "@/lib/landing-api";
+import type { BlogListResponse } from "@/lib/landing-api-types";
+import { prefetchLandingBlogIndex } from "@/lib/landing-prefetch.server";
+import { landingQueryKeys } from "@/lib/landing-query-keys";
+import { getServerQueryClient } from "@/lib/query-client";
 
 export const revalidate = 60;
 
+const BLOG_INDEX_LIMIT = 24;
+
 export default async function TinTucPage() {
-  let items: Awaited<ReturnType<typeof getPublicBlog>>["items"] = [];
-  try {
-    const data = await getPublicBlog(24, 0);
-    items = data.items;
-  } catch {
-    /* empty */
-  }
+  const queryClient = getServerQueryClient();
+  await prefetchLandingBlogIndex(queryClient, BLOG_INDEX_LIMIT, 0);
+
+  const blogData = queryClient.getQueryData<BlogListResponse>(
+    landingQueryKeys.blog(BLOG_INDEX_LIMIT, 0),
+  );
+  const items = blogData?.items ?? [];
 
   return (
-    <section>
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <FadeIn>
-          <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
-            Tin tức
-          </p>
-          <h1 className="mt-2 text-4xl font-bold">Tin tức & sự kiện</h1>
-        </FadeIn>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {items.map((post) => (
-            <article
-              key={post.id}
-              className="rounded-lg border border-border p-6 transition hover:border-primary/40"
-            >
-              <p className="text-xs font-bold text-[#426895] uppercase">
-                {post.tags.join(" · ")}
-              </p>
-              <h2 className="mt-2 text-xl font-bold">
-                <Link
-                  href={`/tin-tuc/${post.slug}`}
-                  className="hover:text-primary"
-                >
-                  {post.title}
-                </Link>
-              </h2>
-              <p className="mt-2 text-muted-foreground">{post.excerpt}</p>
-            </article>
-          ))}
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <section>
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+          <FadeIn>
+            <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
+              Tin tức
+            </p>
+            <h1 className="mt-2 text-4xl font-bold">Tin tức & sự kiện</h1>
+          </FadeIn>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {items.map((post) => (
+              <article
+                key={post.id}
+                className="rounded-lg border border-border p-6 transition hover:border-primary/40"
+              >
+                <p className="text-xs font-bold text-[#426895] uppercase">
+                  {post.tags.join(" · ")}
+                </p>
+                <h2 className="mt-2 text-xl font-bold">
+                  <Link
+                    href={`/tin-tuc/${post.slug}`}
+                    className="hover:text-primary"
+                  >
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="mt-2 text-muted-foreground">{post.excerpt}</p>
+              </article>
+            ))}
+          </div>
+          {items.length === 0 && (
+            <p className="mt-8 text-muted-foreground">Chưa có bài viết.</p>
+          )}
         </div>
-        {items.length === 0 && (
-          <p className="mt-8 text-muted-foreground">Chưa có bài viết.</p>
-        )}
-      </div>
-    </section>
+      </section>
+    </HydrationBoundary>
   );
 }

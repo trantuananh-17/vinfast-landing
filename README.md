@@ -5,7 +5,7 @@ Landing đại lý xe máy điện 3S: marketing site, blog, form liên hệ, ad
 ## Yêu cầu
 
 - Node 20+
-- Docker (chỉ Postgres — ảnh lưu trong `public/uploads/`)
+- Docker (chỉ Postgres)
 
 ## Khởi chạy local
 
@@ -37,7 +37,7 @@ Mở [http://localhost:3000](http://localhost:3000).
 
 ## Ảnh (media)
 
-- File trong `public/uploads/vehicles/` và `public/uploads/blog/` (interface `MediaStorage` tại `src/server/media/` — dễ đổi driver sau).
+- Driver `local`: `public/uploads/` — hoặc `s3` + `MEDIA_SERVE_MODE=proxy` (upload S3, xem qua `/api/media/...`). Xem `.env.example`.
 - Admin xe: nhiều **màu**, mỗi màu một ảnh + select xem trước; blog dùng upload riêng.
 
 ## Scripts

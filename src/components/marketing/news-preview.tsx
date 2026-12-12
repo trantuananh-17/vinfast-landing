@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FadeIn } from "@/components/motion/fade-in";
-import type { BlogSummary } from "@/lib/landing-api";
+import type { BlogSummary } from "@/lib/landing-api-types";
 
 export function NewsPreview({ posts }: { posts: BlogSummary[] }) {
   return (

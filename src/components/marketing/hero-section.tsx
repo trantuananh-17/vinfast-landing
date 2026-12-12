@@ -20,7 +20,7 @@ export function HeroSection() {
       </div>
       <div className="relative min-h-[260px] lg:min-h-[390px]">
         <Image
-          src="/assets/feliz.webp"
+          src="/api/media/vehicles/colors/0e66588a-d0a5-4aeb-b497-d9cc942d128b/feliz.webp"
           alt="Xe máy điện VinFast Feliz II"
           fill
           className="object-cover object-center"

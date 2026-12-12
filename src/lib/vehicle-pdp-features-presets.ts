@@ -28,9 +28,9 @@ const AMIO_S_FEATURES: PdpFeaturesPreset = {
   sectionLabel: "Siêu phẩm xe học đường",
   headline: "Không bằng lái - Đậm cá tính - Bật chất riêng",
   stageImageDesktopSrc:
-    "/assets/e-scooter/amio-s/hinh-anh-vinfast-amio-s-information-banner-desktop.webp",
+    "/api/media/vehicles/pdp/features/65c24448-4394-4ce9-93e3-5db9c75892e1/hinh-anh-vinfast-amio-s-information-banner-desktop.webp",
   stageImageMobileSrc:
-    "/assets/e-scooter/amio-s/hinh-anh-vinfast-amio-s-information-banner-mobile.webp",
+    "/api/media/vehicles/pdp/features/09cc5eae-ee81-4383-a7d9-01d4494031e8/hinh-anh-vinfast-amio-s-information-banner-mobile.webp",
   infoItems: [
     {
       id: "cong-nang",

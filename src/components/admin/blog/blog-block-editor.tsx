@@ -251,8 +251,7 @@ function BlockEditorRow({
           Ảnh hiển thị giữa bài (full width)
         </div>
         <ScopeImageUpload
-          scope="blog"
-          entityId={`${entityId}-blk-${index}`}
+          mediaType="blog_inline"
           label="Tải hoặc dán đường dẫn ảnh"
           value={block.src || null}
           onChange={(src) =>

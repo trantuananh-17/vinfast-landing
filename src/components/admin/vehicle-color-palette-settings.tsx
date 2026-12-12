@@ -1,7 +1,9 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { cn } from "cn";
 import {
@@ -20,6 +22,11 @@ import {
   scrollToFirstAdminFieldError,
   type AdminFieldErrors,
 } from "@/lib/admin-form-field-errors";
+import {
+  colorPaletteDraftSchema,
+  type ColorPaletteDraftValues,
+} from "@/lib/form-schemas/color-palette-draft";
+import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
 import type { VehicleColorPaletteEntry } from "@/lib/vehicle-color-palette";
 
 const adminSectionClass =
@@ -32,14 +39,17 @@ export function VehicleColorPaletteSettings({
 }) {
   const [items, setItems] = useState(initialItems);
   const [pending, setPending] = useState(false);
-  const [draft, setDraft] = useState({
-    colorKey: "",
-    name: "",
-    colorCode: "#E4002B",
-    sortOrder: items.length + 1,
+  const draftForm = useForm<ColorPaletteDraftValues>({
+    resolver: zodResolver(colorPaletteDraftSchema),
+    defaultValues: {
+      colorKey: "",
+      name: "",
+      colorCode: "#E4002B",
+      sortOrder: items.length + 1,
+    },
   });
+  const draftErrors = draftForm.formState.errors;
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [draftErrors, setDraftErrors] = useState<AdminFieldErrors>({});
   const [rowErrors, setRowErrors] = useState<Record<number, AdminFieldErrors>>(
     {},
   );
@@ -108,52 +118,31 @@ export function VehicleColorPaletteSettings({
     }
   }, []);
 
-  function validateDraft(): boolean {
-    const next: AdminFieldErrors = {};
-    if (!draft.colorKey.trim()) {
-      next.colorKey = "Nhập mã key (slug).";
-    }
-    if (!draft.name.trim()) {
-      next.name = "Nhập tên hiển thị.";
-    }
-    if (!isHexColor(draft.colorCode)) {
-      next.colorCode = "Mã hex hợp lệ (6 ký tự, vd. #E4002B).";
-    }
-    setDraftErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return false;
-    }
-    return true;
-  }
-
-  async function addColor() {
-    if (!validateDraft()) return;
+  async function addColor(values: ColorPaletteDraftValues) {
     setAddError(null);
     setPending(true);
     try {
       const created = await adminApi
         .post("vehicle-color-palette", {
           json: {
-            colorKey: draft.colorKey.trim(),
-            name: draft.name.trim(),
-            colorCode: draft.colorCode,
-            sortOrder: draft.sortOrder,
+            colorKey: values.colorKey.trim(),
+            name: values.name.trim(),
+            colorCode: values.colorCode,
+            sortOrder: values.sortOrder,
             isActive: true,
           },
         })
         .json<VehicleColorPaletteEntry>();
       setItems((rows) => {
         const next = [...rows, created];
-        setDraft((d) => ({
-          ...d,
+        draftForm.reset({
           colorKey: "",
           name: "",
+          colorCode: "#E4002B",
           sortOrder: next.length + 1,
-        }));
+        });
         return next;
       });
-      setDraftErrors({});
       toast.success("Đã thêm màu.");
     } catch {
       setAddError("Không thêm được (key trùng hoặc mã màu không hợp lệ).");
@@ -196,7 +185,7 @@ export function VehicleColorPaletteSettings({
           <AdminLabeledField
             label="Mã key (slug)"
             required
-            error={draftErrors.colorKey}
+            error={draftErrors.colorKey?.message}
             controlId="palette-color-key"
           >
             <Input
@@ -205,52 +194,50 @@ export function VehicleColorPaletteSettings({
                 adminInputClass(Boolean(draftErrors.colorKey)),
                 "font-mono text-xs",
               )}
-              value={draft.colorKey}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, colorKey: e.target.value }));
-                setDraftErrors((err) => clearAdminFieldError(err, "colorKey"));
-                setAddError(null);
-              }}
               placeholder="vd: do-tuoi"
+              {...draftForm.register("colorKey", {
+                onChange: () => setAddError(null),
+              })}
             />
           </AdminLabeledField>
           <AdminLabeledField
             label="Tên hiển thị"
             required
-            error={draftErrors.name}
+            error={draftErrors.name?.message}
             controlId="palette-color-name"
           >
             <Input
               id="palette-color-name"
               className={adminInputClass(Boolean(draftErrors.name))}
-              value={draft.name}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, name: e.target.value }));
-                setDraftErrors((err) => clearAdminFieldError(err, "name"));
-                setAddError(null);
-              }}
+              {...draftForm.register("name", {
+                onChange: () => setAddError(null),
+              })}
             />
           </AdminLabeledField>
           <AdminLabeledField
             label="Hex"
             required
-            error={draftErrors.colorCode}
+            error={draftErrors.colorCode?.message}
           >
             <Input
               className={cn(
                 adminInputClass(Boolean(draftErrors.colorCode)),
                 "font-mono",
               )}
-              value={draft.colorCode}
-              onChange={(e) => {
-                setDraft((d) => ({ ...d, colorCode: e.target.value }));
-                setDraftErrors((err) => clearAdminFieldError(err, "colorCode"));
-                setAddError(null);
-              }}
+              {...draftForm.register("colorCode", {
+                onChange: () => setAddError(null),
+              })}
             />
           </AdminLabeledField>
           <div className="flex items-end">
-            <Button type="button" onClick={addColor} disabled={pending}>
+            <Button
+              type="button"
+              onClick={draftForm.handleSubmit(
+                addColor,
+                rhfAdminSubmitOptions.onInvalid,
+              )}
+              disabled={pending}
+            >
               <Plus className="mr-1 size-4" />
               Thêm
             </Button>

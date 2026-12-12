@@ -343,8 +343,7 @@ export function VehiclePdpFeaturesForm({
         </div>
         <div className="mt-5">
           <ScopeImageUpload
-            scope="vehicles"
-            entityId={vehicleId}
+            mediaType="vehicle_pdp_features"
             label="Ảnh xe giữa stage"
             previewSize="large"
             required

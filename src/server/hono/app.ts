@@ -4,6 +4,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { checkDbConnection } from "@/server/db/client";
 import { adminRouter } from "./routes/admin";
+import { mediaRouter } from "./routes/media";
 import { publicRouter } from "./routes/public";
 
 const app = new Hono().basePath("/api");
@@ -22,6 +23,7 @@ app.get("/health", async (c) => {
   return c.json({ ok: true, database: dbOk ? "connected" : "disconnected" });
 });
 
+app.route("/media", mediaRouter);
 app.route("/public", publicRouter);
 app.route("/admin", adminRouter);
 

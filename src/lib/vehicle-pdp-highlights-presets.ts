@@ -16,10 +16,21 @@ export type PdpHighlightsPreset = {
   slides: PdpHighlightSlideMock[];
 };
 
-const AMIO_S_SLIDER_BASE = "/assets/e-scooter/amio-s";
+const AMIO_SLIDER_SRC: Record<string, string> = {
+  "1-desktop": "/api/media/vehicles/pdp/highlights/b5c0cdb7-ac0d-4664-ba84-205c7c42e18e/hinh-anh-vinfast-amio-s-slider-content-1-desktop.webp",
+  "1-mobile": "/api/media/vehicles/pdp/highlights/9251ab58-facf-4421-a0b8-a0deac98f6f9/hinh-anh-vinfast-amio-s-slider-content-1-mobile.webp",
+  "2-desktop": "/api/media/vehicles/pdp/highlights/09d154c6-c15e-4d66-acac-5892048c9732/hinh-anh-vinfast-amio-s-slider-content-2-desktop.webp",
+  "2-mobile": "/api/media/vehicles/pdp/highlights/cfc98910-f1de-4a94-b01a-2f3b8efcfcf6/hinh-anh-vinfast-amio-s-slider-content-2-mobile.webp",
+  "3-desktop": "/api/media/vehicles/pdp/highlights/5a393a39-eb53-405f-999b-1ee947ec3e4c/hinh-anh-vinfast-amio-s-slider-content-3-desktop.webp",
+  "3-mobile": "/api/media/vehicles/pdp/highlights/d13041e5-0de4-49db-add6-c5e94bc88454/hinh-anh-vinfast-amio-s-slider-content-3-mobile.webp",
+  "4-desktop": "/api/media/vehicles/pdp/highlights/0f2538bb-67a3-406c-bd84-60353ee14924/hinh-anh-vinfast-amio-s-slider-content-4-desktop.webp",
+  "4-mobile": "/api/media/vehicles/pdp/highlights/45d9abe2-854c-4187-b5a3-934e9378b527/hinh-anh-vinfast-amio-s-slider-content-4-mobile.webp",
+  "5-desktop": "/api/media/vehicles/pdp/highlights/94804c61-2580-4e7d-b291-90bfa530ad72/hinh-anh-vinfast-amio-s-slider-content-5-desktop.webp",
+  "5-mobile": "/api/media/vehicles/pdp/highlights/d7694951-11ca-44f9-b5ad-5e01c4b63d82/hinh-anh-vinfast-amio-s-slider-content-5-mobile.webp",
+};
 
 function amioSliderSrc(index: number, variant: "desktop" | "mobile") {
-  return `${AMIO_S_SLIDER_BASE}/hinh-anh-vinfast-amio-s-slider-content-${index}-${variant}.webp`;
+  return AMIO_SLIDER_SRC[`${index}-${variant}`] ?? "";
 }
 
 const AMIO_S_HIGHLIGHTS: PdpHighlightsPreset = {

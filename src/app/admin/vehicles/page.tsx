@@ -77,11 +77,14 @@ export default function AdminVehiclesPage() {
           <div className="min-w-[180px] flex-[1.2]">
             <Label className="text-xs text-muted-foreground">Tên xe</Label>
             <Input
-              className="mt-1 bg-white"
+              type="search"
+              className="relative z-[1] mt-1 bg-white"
               placeholder="Tìm theo tên..."
               value={nameQuery}
               onChange={(e) => setNameQuery(e.target.value)}
               aria-label="Tìm xe theo tên"
+              autoComplete="off"
+              spellCheck={false}
             />
           </div>
           <div className="min-w-[160px] flex-1">

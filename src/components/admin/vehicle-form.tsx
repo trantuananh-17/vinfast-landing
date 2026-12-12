@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 import { cn } from "cn";
 import { toast } from "sonner";
 import { VehiclePdpAdminNav } from "@/components/admin/vehicle-pdp-admin-nav";
@@ -21,11 +23,8 @@ import {
   VehiclePublishToggleRemote,
   adminInputClass,
 } from "@/components/admin/vehicle-admin-form-ui";
-import {
-  clearAdminFieldError,
-  scrollToFirstAdminFieldError,
-  type AdminFieldErrors,
-} from "@/lib/admin-form-field-errors";
+import { vehicleCatalogFormSchema } from "@/lib/form-schemas/vehicle-catalog";
+import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
 import { EntityContainer } from "@/components/admin/entity-components";
 import { ScopeImageUpload } from "@/components/admin/scope-image-upload";
 import { useHydratedTabDraft } from "@/components/admin/vehicle-edit-draft";
@@ -188,18 +187,7 @@ export function VehicleForm({
     values: seeded,
     baseline: createVehicleFormSnapshot(seeded),
   }));
-  const values = catalogDraft.values;
   const baseline = catalogDraft.baseline;
-  const setValues = useCallback(
-    (action: React.SetStateAction<VehicleFormValues>) => {
-      setCatalogDraft((current) => ({
-        ...current,
-        values:
-          typeof action === "function" ? action(current.values) : action,
-      }));
-    },
-    [setCatalogDraft],
-  );
   const setBaseline = useCallback(
     (
       action: React.SetStateAction<
@@ -214,45 +202,43 @@ export function VehicleForm({
     },
     [setCatalogDraft],
   );
+
+  const form = useForm<VehicleFormValues>({
+    resolver: zodResolver(vehicleCatalogFormSchema),
+    defaultValues: catalogDraft.values,
+  });
+
+  const patchValues = useCallback(
+    (action: React.SetStateAction<VehicleFormValues>) => {
+      const current = form.getValues();
+      const next =
+        typeof action === "function" ? action(current) : action;
+      form.reset(next, { keepDirty: true });
+    },
+    [form],
+  );
+
+  useEffect(() => {
+    const sub = form.watch((nextValues) => {
+      setCatalogDraft((current) => ({
+        ...current,
+        values: nextValues as VehicleFormValues,
+      }));
+    });
+    return () => sub.unsubscribe();
+  }, [form, setCatalogDraft]);
+
+  const values = form.watch();
+  const fieldErrors = form.formState.errors;
+  const colorVariantsMessage =
+    typeof fieldErrors.colorVariants?.message === "string"
+      ? fieldErrors.colorVariants.message
+      : undefined;
+
   const [pending, setPending] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<AdminFieldErrors>({});
   const [deleteVariantIndex, setDeleteVariantIndex] = useState<number | null>(
     null,
   );
-
-  function validateForm(): boolean {
-    const next: AdminFieldErrors = {};
-    if (!values.name.trim()) {
-      next.name = "Nhập tên xe.";
-    }
-    const colorVariants = values.colorVariants.map((v, sort) =>
-      ensureVariantKeys({ ...v, sort }, palette),
-    );
-    if (colorVariants.length === 0) {
-      next.colorVariants = "Thêm ít nhất một màu.";
-    }
-    const keys = colorVariants.map((v) => v.colorKey).filter(Boolean);
-    if (keys.length > 0 && new Set(keys).size !== keys.length) {
-      next.colorVariants = "Mỗi màu chỉ được chọn một lần.";
-    }
-    colorVariants.forEach((v, index) => {
-      if (!v.colorKey) {
-        next[`color-${index}-key`] = "Chọn màu.";
-      }
-      if (!v.imageSrc?.trim()) {
-        next[`color-${index}-image`] = "Tải ảnh cho màu này.";
-      }
-    });
-    if (!values.heroImageSrc?.trim()) {
-      next.heroImageSrc = "Tải ảnh banner.";
-    }
-    setFieldErrors(next);
-    if (Object.keys(next).length > 0) {
-      queueMicrotask(() => scrollToFirstAdminFieldError());
-      return false;
-    }
-    return true;
-  }
 
   const activeDefaultColorId = resolveDefaultColorId(
     values.colorVariants,
@@ -273,7 +259,7 @@ export function VehicleForm({
   const isDirty = !vehicleSnapshotsEqual(currentSnapshot, baseline);
 
   function removeVariantAt(index: number) {
-    setValues((v) => {
+    patchValues((v) => {
       const removed = v.colorVariants[index];
       const colorVariants = v.colorVariants.filter((_, i) => i !== index);
       let defaultColorId = v.defaultColorId;
@@ -301,22 +287,19 @@ export function VehicleForm({
   function addColorRow() {
     const activePalette = palette.filter((p) => p.isActive !== false);
     if (values.colorVariants.length >= activePalette.length) {
-      setFieldErrors((err) => ({
-        ...err,
-        colorVariants: "Đã dùng hết màu trong bảng setting.",
-      }));
-      queueMicrotask(() => scrollToFirstAdminFieldError());
+      form.setError("colorVariants", {
+        message: "Đã dùng hết màu trong bảng setting.",
+      });
+      rhfAdminSubmitOptions.onInvalid();
       return;
     }
     const colorKey = nextUnusedColorKey(values.colorVariants, activePalette);
     const entry = getPaletteEntry(activePalette, colorKey);
     if (!entry) {
-      setFieldErrors((err) => ({
-        ...err,
-        colorVariants:
-          "Chưa có màu trong bảng. Thêm tại Cài đặt → Bảng màu xe.",
-      }));
-      queueMicrotask(() => scrollToFirstAdminFieldError());
+      form.setError("colorVariants", {
+        message: "Chưa có màu trong bảng. Thêm tại Cài đặt → Bảng màu xe.",
+      });
+      rhfAdminSubmitOptions.onInvalid();
       return;
     }
     const id = `draft-${colorKey}-${values.colorVariants.length}`;
@@ -328,7 +311,7 @@ export function VehicleForm({
       colorCode: entry.colorCode,
       colorKey,
     };
-    setValues((v) => ({
+    patchValues((v) => ({
       ...v,
       colorVariants: [...v.colorVariants, next],
       defaultColorId: v.defaultColorId ?? id,
@@ -339,7 +322,7 @@ export function VehicleForm({
     index: number,
     patch: Partial<VehicleColorVariant>,
   ) {
-    setValues((v) => {
+    patchValues((v) => {
       let defaultColorId = v.defaultColorId;
       const colorVariants = v.colorVariants.map((row, i) => {
         if (i !== index) return row;
@@ -362,11 +345,10 @@ export function VehicleForm({
     });
   }
 
-  async function save() {
-    if (!validateForm()) return;
+  async function onSubmit(formValues: VehicleFormValues) {
     setPending(true);
     try {
-      const colorVariants = values.colorVariants.map((v, sort) =>
+      const colorVariants = formValues.colorVariants.map((v, sort) =>
         ensureVariantKeys(
           {
             ...v,
@@ -375,9 +357,9 @@ export function VehicleForm({
           palette,
         ),
       );
-      const heroImageSrc = values.heroImageSrc?.trim() ?? "";
+      const heroImageSrc = formValues.heroImageSrc?.trim() ?? "";
       const payload = {
-        ...values,
+        ...formValues,
         colorVariants: colorVariants.map((v) => ({
           colorKey: v.colorKey!,
           imageSrc: v.imageSrc.trim(),
@@ -385,24 +367,23 @@ export function VehicleForm({
         })),
         defaultColorId: resolveDefaultColorId(
           colorVariants,
-          values.defaultColorId,
+          formValues.defaultColorId,
         ),
         heroImageSrc,
       };
-      if (values.id) {
-        await adminApi.patch(`vehicles/${values.id}`, { json: payload });
+      if (formValues.id) {
+        await adminApi.patch(`vehicles/${formValues.id}`, { json: payload });
       } else {
         await adminApi.post("vehicles", { json: payload });
       }
       toast.success("Đã lưu");
-      setFieldErrors({});
-      setBaseline(
-        createVehicleFormSnapshot({
-          ...values,
-          colorVariants,
-          defaultColorId: payload.defaultColorId,
-        }),
-      );
+      const savedValues = {
+        ...formValues,
+        colorVariants,
+        defaultColorId: payload.defaultColorId,
+      };
+      form.reset(savedValues);
+      setBaseline(createVehicleFormSnapshot(savedValues));
       router.push("/admin/vehicles");
       router.refresh();
     } catch {
@@ -411,6 +392,11 @@ export function VehicleForm({
       setPending(false);
     }
   }
+
+  const submitCatalog = form.handleSubmit(
+    onSubmit,
+    rhfAdminSubmitOptions.onInvalid,
+  );
 
   const previewSlug =
     values.slug?.trim() || slugifyClient(values.name || "xe") || "xe";
@@ -428,7 +414,7 @@ export function VehicleForm({
       vehicleId={values.id}
       isPublished={values.isPublished}
       onPublishedChange={(next) => {
-        setValues((v) => ({ ...v, isPublished: next }));
+        patchValues((v) => ({ ...v, isPublished: next }));
         setBaseline((prev) => ({ ...prev, isPublished: next }));
       }}
     />
@@ -488,22 +474,20 @@ export function VehicleForm({
               label="Tên xe"
               className="sm:col-span-2"
               required
-              error={fieldErrors.name}
+              error={fieldErrors.name?.message}
             >
               <Input
-                value={values.name}
-                onChange={(e) => {
-                  setValues((v) => ({ ...v, name: e.target.value }));
-                  setFieldErrors((err) => clearAdminFieldError(err, "name"));
-                }}
                 placeholder="VD: VF 6"
                 className={adminInputClass(Boolean(fieldErrors.name))}
+                {...form.register("name")}
               />
             </FieldGroup>
             <FieldGroup label="Phân khúc" controlId="vehicle-category">
               <Select
                 value={values.category}
-                onValueChange={(category) => setValues((v) => ({ ...v, category }))}
+                onValueChange={(category) =>
+                  form.setValue("category", category, { shouldDirty: true })
+                }
               >
                 <SelectTrigger
                   id="vehicle-category"
@@ -524,12 +508,9 @@ export function VehicleForm({
               hint="Giá niêm yết khi khách mua kèm pin."
             >
               <Input
-                value={values.priceWithBattery}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, priceWithBattery: e.target.value }))
-                }
                 inputMode="decimal"
                 className={adminFieldInputClass}
+                {...form.register("priceWithBattery")}
               />
             </FieldGroup>
             <FieldGroup
@@ -537,15 +518,16 @@ export function VehicleForm({
               hint="Để trống nếu không áp dụng gói thuê pin."
             >
               <Input
-                value={values.priceRentBattery ?? ""}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    priceRentBattery: e.target.value || null,
-                  }))
-                }
                 inputMode="decimal"
                 className={adminFieldInputClass}
+                value={values.priceRentBattery ?? ""}
+                onChange={(e) =>
+                  form.setValue(
+                    "priceRentBattery",
+                    e.target.value || null,
+                    { shouldDirty: true },
+                  )
+                }
               />
             </FieldGroup>
           </div>
@@ -555,18 +537,14 @@ export function VehicleForm({
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <div>
               <ScopeImageUpload
-                scope="vehicles"
-                entityId={entityId}
+                mediaType="vehicle_hero"
                 label="Ảnh banner"
                 required
-                error={fieldErrors.heroImageSrc}
+                error={fieldErrors.heroImageSrc?.message}
                 value={values.heroImageSrc?.trim() || null}
-                onChange={(url) => {
-                  setValues((v) => ({ ...v, heroImageSrc: url }));
-                  setFieldErrors((err) =>
-                    clearAdminFieldError(err, "heroImageSrc"),
-                  );
-                }}
+                onChange={(url) =>
+                  form.setValue("heroImageSrc", url, { shouldDirty: true })
+                }
               />
             </div>
             <div className="space-y-2">
@@ -574,7 +552,9 @@ export function VehicleForm({
                 <Select
                   value={activeDefaultColorId ?? undefined}
                   onValueChange={(defaultColorId) =>
-                    setValues((v) => ({ ...v, defaultColorId }))
+                    form.setValue("defaultColorId", defaultColorId, {
+                      shouldDirty: true,
+                    })
                   }
                 >
                   <SelectTrigger
@@ -621,7 +601,7 @@ export function VehicleForm({
 
         <FormSection
           title="Ảnh theo màu"
-          error={fieldErrors.colorVariants}
+          error={colorVariantsMessage}
           action={
             <Button type="button" variant="outline" size="sm" onClick={addColorRow}>
               Thêm màu
@@ -654,7 +634,9 @@ export function VehicleForm({
                       <FieldGroup
                         label="Màu"
                         required
-                        error={fieldErrors[`color-${index}-key`]}
+                        error={
+                          fieldErrors.colorVariants?.[index]?.colorKey?.message
+                        }
                         hint={
                           <>
                             Hiển thị:{" "}
@@ -670,26 +652,16 @@ export function VehicleForm({
                       >
                         <Select
                           value={variant.colorKey ?? undefined}
-                          onValueChange={(colorKey) => {
-                            updateVariant(index, { colorKey });
-                            setFieldErrors((err) => {
-                              let next = clearAdminFieldError(
-                                err,
-                                `color-${index}-key`,
-                              );
-                              if (next.colorVariants?.includes("một lần")) {
-                                next = clearAdminFieldError(next, "colorVariants");
-                              }
-                              return next;
-                            });
-                          }}
+                          onValueChange={(colorKey) =>
+                            updateVariant(index, { colorKey })
+                          }
                         >
                           <SelectTrigger
                             id={`vehicle-color-key-${index}`}
                             aria-label={`Màu ảnh ${index + 1}`}
                             className={cn(
                               "h-10 bg-[#fcfcfd]",
-                              fieldErrors[`color-${index}-key`] &&
+                              fieldErrors.colorVariants?.[index]?.colorKey &&
                                 "border-destructive",
                             )}
                           >
@@ -722,18 +694,14 @@ export function VehicleForm({
                         </Select>
                       </FieldGroup>
                       <ScopeImageUpload
-                        scope="vehicles"
-                        entityId={entityId}
+                        mediaType="vehicle_color"
                         label="Ảnh"
                         required
-                        error={fieldErrors[`color-${index}-image`]}
+                        error={
+                          fieldErrors.colorVariants?.[index]?.imageSrc?.message
+                        }
                         value={variant.imageSrc || null}
-                        onChange={(url) => {
-                          updateVariant(index, { imageSrc: url });
-                          setFieldErrors((err) =>
-                            clearAdminFieldError(err, `color-${index}-image`),
-                          );
-                        }}
+                        onChange={(url) => updateVariant(index, { imageSrc: url })}
                       />
                     </div>
                   </div>
@@ -746,22 +714,16 @@ export function VehicleForm({
           <div className="grid gap-5">
             <FieldGroup label="Link VinFast">
               <Input
-                value={values.vinfastSourceUrl ?? ""}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, vinfastSourceUrl: e.target.value }))
-                }
                 placeholder="https://"
                 className={adminFieldInputClass}
+                {...form.register("vinfastSourceUrl")}
               />
             </FieldGroup>
             <FieldGroup label="Ghi chú thông số">
               <Textarea
-                value={values.specNote ?? ""}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, specNote: e.target.value }))
-                }
                 rows={4}
                 className="min-h-[100px] resize-y bg-white"
+                {...form.register("specNote")}
               />
             </FieldGroup>
           </div>
@@ -781,7 +743,7 @@ export function VehicleForm({
           type="button"
           size="sm"
           className={vehicleEditFooterButtonClass}
-          onClick={save}
+          onClick={submitCatalog}
           disabled={pending}
         >
           {pending ? "Đang lưu…" : "Lưu"}

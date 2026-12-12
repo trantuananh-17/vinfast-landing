@@ -1,7 +1,38 @@
 import fs from "fs";
 import path from "path";
 import { db, pool } from "../src/server/db/client";
-import { blogPosts, landingPromo, vehicles } from "../src/server/db/schema";
+import {
+  blogPosts,
+  landingPromo,
+  landingSettings,
+  vehicles,
+} from "../src/server/db/schema";
+import {
+  DEFAULT_LANDING_SITE_SETTINGS,
+  type HeroSlide,
+} from "../src/lib/landing-site-settings";
+
+/** Luôn seed từ file local — migrate S3 chạy sau. */
+const LANDING_HERO_SEED_ASSETS: HeroSlide[] = [
+  {
+    imageSrc: "/assets/hero/vinfast-1-5m-trieu-xe.jpg",
+    eyebrow: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+    layout: "full",
+    showText: false,
+  },
+  {
+    imageSrc: "/assets/hero/khai-truong-van-canh.jpg",
+    eyebrow: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+    layout: "full",
+    showText: false,
+  },
+];
 import { slugify } from "../src/server/lib/slug";
 import {
   getPaletteEntry,
@@ -64,7 +95,7 @@ async function seedVehicles() {
       const entry = getPaletteEntry(palette, colorKey);
       const slugName = slugify(name);
       return {
-        id: slugify(`vinfast-${slugName}-mau-${colorKey}`),
+        id: slugify(`vinfast-${slugName}-${i}-${slugify(p.label)}`),
         label: `VinFast ${name} màu ${entry?.name ?? "Màu"}`,
         imageSrc: `/${p.src}`,
         sort: i,
@@ -111,6 +142,44 @@ async function seedBlog() {
   console.log(`Seeded ${blogSeedData.length} blog posts.`);
 }
 
+async function seedLandingSettings() {
+  const d = DEFAULT_LANDING_SITE_SETTINGS;
+  await db
+    .insert(landingSettings)
+    .values({
+      id: "default",
+      heroSlides: LANDING_HERO_SEED_ASSETS,
+      aboutEyebrow: d.aboutEyebrow,
+      aboutTitle: d.aboutTitle,
+      aboutBody: d.aboutBody,
+      aboutImageSrc: d.aboutImageSrc,
+      addressLine: d.addressLine,
+      mapsUrl: d.mapsUrl,
+      mapsCtaLabel: d.mapsCtaLabel,
+      phone: d.phone,
+      email: d.email,
+      socialLinks: d.socialLinks,
+    })
+    .onConflictDoUpdate({
+      target: landingSettings.id,
+      set: {
+        heroSlides: LANDING_HERO_SEED_ASSETS,
+        aboutEyebrow: d.aboutEyebrow,
+        aboutTitle: d.aboutTitle,
+        aboutBody: d.aboutBody,
+        aboutImageSrc: d.aboutImageSrc,
+        addressLine: d.addressLine,
+        mapsUrl: d.mapsUrl,
+        mapsCtaLabel: d.mapsCtaLabel,
+        phone: d.phone,
+        email: d.email,
+        socialLinks: d.socialLinks,
+        updatedAt: new Date(),
+      },
+    });
+  console.log("Seeded landing_settings (banner + liên hệ mặc định).");
+}
+
 async function seedPromo() {
   await db
     .insert(landingPromo)
@@ -133,6 +202,7 @@ async function main() {
     console.log(`Bảng màu: đã thêm ${paletteAdded} màu mặc định.`);
   }
   await seedPromo();
+  await seedLandingSettings();
   await seedVehicles();
   await seedBlog();
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@vinfast-vancanh.local";

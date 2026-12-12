@@ -7,6 +7,8 @@ import { vehicles } from "@/server/db/schema";
 import type { AuthVariables } from "@/server/hono/middleware/session";
 import { requireRoles } from "@/server/hono/middleware/session";
 import { pickHeroImage, resolveDefaultColorId } from "@/lib/vehicle-colors";
+import { scheduleMediaClaim } from "@/server/lib/media-registry";
+import { collectVehicleImageUrls } from "@/server/lib/media-url-extract";
 import { revalidateLandingVehicles } from "@/server/lib/revalidate-landing";
 import { logAdminAction } from "@/server/lib/audit";
 import { slugify } from "@/server/lib/slug";
@@ -505,6 +507,13 @@ export const adminVehiclesRouter = new Hono<{ Variables: AuthVariables }>()
       entityId: row.id,
     });
     revalidateLandingVehicles();
+    scheduleMediaClaim(
+      collectVehicleImageUrls({
+        heroImageSrc: row.heroImageSrc,
+        gallery: row.gallery,
+      }),
+      { type: "vehicle", id: row.id },
+    );
     return c.json(row, 201);
   })
   .patch("/:id", zValidator("json", vehicleBody.partial()), async (c) => {
@@ -596,6 +605,13 @@ export const adminVehiclesRouter = new Hono<{ Variables: AuthVariables }>()
       entityId: id,
     });
     revalidateLandingVehicles();
+    scheduleMediaClaim(
+      collectVehicleImageUrls({
+        heroImageSrc: row.heroImageSrc,
+        gallery: row.gallery,
+      }),
+      { type: "vehicle", id: row.id },
+    );
     return c.json(row);
   })
   .delete("/:id", async (c) => {
