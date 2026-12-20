@@ -1,11 +1,13 @@
-import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { spawn } from "child_process";
+import fs from "fs/promises";
+import path from "path";
 import { gzip } from "zlib";
 import { promisify } from "util";
 import { eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { cronState } from "@/server/db/schema";
-import { getS3Client } from "@/server/media/s3-client";
+import { enqueueDbCloudBackup } from "@/server/queue/producers";
+import { getLocalDbBackupDir } from "@/server/media/local-paths";
 
 const gzipAsync = promisify(gzip);
 
@@ -55,40 +57,37 @@ function pgDumpBuffer(databaseUrl: string): Promise<Buffer> {
   });
 }
 
-export async function runDbBackupToS3(): Promise<{
+export async function runDbBackupLocal(): Promise<{
   skipped?: boolean;
   slot?: number;
-  key?: string;
+  fileName?: string;
+  localPath?: string;
 }> {
-  const bucket = process.env.S3_DB_BACKUP_BUCKET?.trim();
   const databaseUrl = process.env.DATABASE_URL?.trim();
-  if (!bucket || !databaseUrl) {
-    console.warn("[db-backup] Skip: S3_DB_BACKUP_BUCKET or DATABASE_URL missing");
+  if (!databaseUrl) {
+    console.warn("[db-backup] Skip: DATABASE_URL missing");
     return { skipped: true };
   }
 
   const maxSlots = Number(process.env.DB_BACKUP_SLOT_COUNT ?? "5");
-  const region = process.env.AWS_REGION?.trim();
-  if (!region) throw new Error("AWS_REGION required for db backup");
-
   const slot = await readNextSlot(maxSlots);
-  const objectKey = `backups/db/slot-${slot}.sql.gz`;
+  const fileName = `slot-${slot}.sql.gz`;
+  const backupDir = getLocalDbBackupDir();
+  await fs.mkdir(backupDir, { recursive: true });
+  const localPath = path.join(backupDir, fileName);
 
   const sql = await pgDumpBuffer(databaseUrl);
   const body = await gzipAsync(sql);
-
-  await getS3Client().send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: objectKey,
-      Body: body,
-      ContentType: "application/gzip",
-    }),
-  );
+  await fs.writeFile(localPath, body);
 
   const nextSlot = slot >= maxSlots ? 1 : slot + 1;
   await writeNextSlot(nextSlot);
 
-  console.log(`[db-backup] Uploaded s3://${bucket}/${objectKey} (next slot ${nextSlot})`);
-  return { slot, key: objectKey };
+  console.log(
+    `[db-backup] Wrote ${localPath} (${body.length} bytes, next slot ${nextSlot})`,
+  );
+
+  await enqueueDbCloudBackup(fileName, slot);
+
+  return { slot, fileName, localPath };
 }

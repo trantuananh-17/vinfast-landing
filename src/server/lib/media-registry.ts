@@ -111,7 +111,7 @@ export async function purgeOrphanMediaUploads(): Promise<{
     try {
       await deleteStoredMediaObject(row.storageKey);
     } catch (err) {
-      console.error("[media-registry] S3 delete failed", row.storageKey, err);
+      console.error("[media-registry] delete failed", row.storageKey, err);
       continue;
     }
     await db

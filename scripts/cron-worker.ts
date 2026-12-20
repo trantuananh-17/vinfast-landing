@@ -1,6 +1,6 @@
 import cron from "node-cron";
+import { runDbBackupLocal } from "@/server/jobs/db-backup-local";
 import { purgeOrphanMediaUploads } from "@/server/lib/media-registry";
-import { runDbBackupToS3 } from "@/server/jobs/db-backup-s3";
 
 const tz = process.env.CRON_TZ ?? "Asia/Ho_Chi_Minh";
 const mediaSchedule = process.env.CRON_MEDIA_PURGE_SCHEDULE ?? "0 4 * * *";
@@ -12,8 +12,8 @@ async function runMediaPurge() {
 }
 
 async function runBackup() {
-  const result = await runDbBackupToS3();
-  console.log("[cron] db backup", result);
+  const result = await runDbBackupLocal();
+  console.log("[cron] db backup (local + queue cloud)", result);
 }
 
 cron.schedule(
@@ -35,6 +35,9 @@ cron.schedule(
 console.log(`[cron] Worker started (tz=${tz})`);
 console.log(`[cron] DB backup: ${backupSchedule}`);
 console.log(`[cron] Media purge: ${mediaSchedule}`);
+console.log(
+  "[cron] Cloud sync: chạy riêng `pnpm worker` (BullMQ + rclone → Google Drive)",
+);
 
 if (process.env.CRON_RUN_ON_START === "true") {
   void runBackup();

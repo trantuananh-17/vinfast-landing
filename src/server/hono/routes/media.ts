@@ -1,48 +1,51 @@
-import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { Hono } from "hono";
-import {
-  getMediaStorageDriver,
-  getS3MediaConfig,
-} from "@/server/media/media-env";
-import { getS3Client } from "@/server/media/s3-client";
-import { normalizeS3MediaObjectKey } from "@/server/media/s3-keys";
+import fs from "fs/promises";
+import path from "path";
+import { resolveLocalMediaFile } from "@/server/media/local-paths";
+
+const MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+};
+
+function guessContentType(filePath: string): string {
+  return MIME[path.extname(filePath).toLowerCase()] ?? "application/octet-stream";
+}
 
 export const mediaRouter = new Hono().get("/*", async (c) => {
-  if (getMediaStorageDriver() !== "s3") {
-    return c.json({ error: "Media proxy requires MEDIA_STORAGE_DRIVER=s3" }, 404);
-  }
-
   const subPath = c.req.path.replace(/^.*\/media\/?/, "");
-  if (!subPath) return c.json({ error: "Not found" }, 404);
-
-  const objectKey = normalizeS3MediaObjectKey(subPath);
-  if (!objectKey) return c.json({ error: "Not found" }, 404);
-
-  const { bucket } = getS3MediaConfig();
-  const result = await getS3Client().send(
-    new GetObjectCommand({ Bucket: bucket, Key: objectKey }),
-  );
-
-  if (!result.Body) return c.json({ error: "Not found" }, 404);
-
-  const contentType = result.ContentType ?? "application/octet-stream";
-  const cacheControl =
-    process.env.MEDIA_PROXY_CACHE_CONTROL?.trim() ||
-    "public, max-age=31536000, immutable";
-
-  const headers: Record<string, string> = {
-    "Content-Type": contentType,
-    "Cache-Control": cacheControl,
-  };
-  if (result.ETag) headers.ETag = result.ETag;
-  if (result.ContentLength != null) {
-    headers["Content-Length"] = String(result.ContentLength);
+  if (!subPath) {
+    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
   }
 
-  const body =
-    typeof result.Body.transformToWebStream === "function"
-      ? result.Body.transformToWebStream()
-      : await result.Body.transformToByteArray();
+  const abs = resolveLocalMediaFile(subPath);
+  if (!abs) {
+    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+  }
 
-  return new Response(body, { status: 200, headers });
+  try {
+    const stat = await fs.stat(abs);
+    if (!stat.isFile()) {
+      return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    }
+    const body = await fs.readFile(abs);
+    const cacheControl =
+      process.env.MEDIA_PROXY_CACHE_CONTROL?.trim() ||
+      "public, max-age=31536000, immutable";
+
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "Content-Type": guessContentType(abs),
+        "Content-Length": String(body.length),
+        "Cache-Control": cacheControl,
+      },
+    });
+  } catch {
+    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+  }
 });

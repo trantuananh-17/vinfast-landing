@@ -48,3 +48,12 @@ drizzle/meta
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# VPS media + DB dumps (nguồn chính / backup local)
+/uploads/
+/backups/
+# Legacy upload path (migrate → uploads/)
+/public/uploads/
+
+# HTML gốc tham chiếu (snapshot xe: scripts/seed-vehicles-data.ts)
+/legacy/

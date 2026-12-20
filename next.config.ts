@@ -1,22 +1,16 @@
 import type { NextConfig } from "next";
-import {
-  getMediaImageHostnames,
-  getMediaServeMode,
-  getMediaStorageDriver,
-} from "./src/server/media/media-env";
+import { getMediaImageHostnames } from "./src/server/media/media-env";
 
 function mediaRemotePatterns(): NonNullable<
   NextConfig["images"]
 >["remotePatterns"] {
   const hostnames = getMediaImageHostnames();
-  const proxy =
-    getMediaStorageDriver() === "s3" && getMediaServeMode() === "proxy";
 
-  const patterns = hostnames.flatMap((hostname) => {
+  return hostnames.flatMap((hostname) => {
     const isLocal =
       hostname === "localhost" || hostname === "127.0.0.1";
     const entries: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
-    if (proxy && isLocal) {
+    if (isLocal) {
       entries.push({
         protocol: "http",
         hostname,
@@ -26,12 +20,10 @@ function mediaRemotePatterns(): NonNullable<
     entries.push({
       protocol: "https",
       hostname,
-      pathname: proxy ? "/api/media/**" : "/**",
+      pathname: "/api/media/**",
     });
     return entries;
   });
-
-  return patterns;
 }
 
 function ngrokDevOrigin(): string | undefined {
@@ -52,7 +44,6 @@ const nextConfig: NextConfig = {
   ...(allowedDevOrigins.length ? { allowedDevOrigins } : {}),
   images: {
     remotePatterns: mediaRemotePatterns(),
-    // Dev: bỏ /_next/image (1 hop) — ảnh S3 SG vẫn qua /api/media nhưng nhanh hơn rõ trên pnpm dev
     unoptimized:
       process.env.MEDIA_UNOPTIMIZED_IMAGES === "true" ||
       process.env.NODE_ENV === "development",

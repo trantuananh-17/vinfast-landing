@@ -1,14 +1,20 @@
 import fs from "fs/promises";
 import path from "path";
-import { s3FolderForMediaKind } from "@/lib/media-upload-kind";
+import { folderForMediaKind } from "@/lib/media-upload-kind";
 import type { MediaUploadKind } from "@/lib/media-upload-kind";
+import { getLocalMediaRoot } from "@/server/media/local-paths";
 import type { MediaScope, MediaStorage, StoredMedia } from "./types";
+
+function publicMediaUrl(storageKey: string): string {
+  const key = storageKey.replace(/\\/g, "/");
+  return `/api/media/${key}`;
+}
 
 export class LocalPublicMediaStorage implements MediaStorage {
   readonly driver = "local" as const;
 
   private publicRoot() {
-    return path.join(process.cwd(), "public", "uploads");
+    return getLocalMediaRoot();
   }
 
   async upload(
@@ -17,7 +23,7 @@ export class LocalPublicMediaStorage implements MediaStorage {
     options: { uploadId: string; mediaKind: MediaUploadKind },
   ): Promise<StoredMedia> {
     const safeName = file.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const folder = s3FolderForMediaKind(options.mediaKind);
+    const folder = folderForMediaKind(options.mediaKind);
     const uploadId = options.uploadId.replace(/[^a-zA-Z0-9-]/g, "");
     const relDir = path.posix.join(...folder.split("/"), uploadId);
     const absDir = path.join(this.publicRoot(), relDir);
@@ -28,16 +34,22 @@ export class LocalPublicMediaStorage implements MediaStorage {
 
     return {
       storageKey,
-      publicUrl: `/uploads/${storageKey.replace(/\\/g, "/")}`,
+      publicUrl: publicMediaUrl(storageKey),
       contentType: file.contentType,
     };
   }
 
   resolvePublicUrl(storageKey: string): string {
-    if (storageKey.startsWith("/")) return storageKey;
-    if (storageKey.startsWith("uploads/") || storageKey.startsWith("assets/")) {
-      return storageKey.startsWith("/") ? storageKey : `/${storageKey}`;
+    if (storageKey.startsWith("http://") || storageKey.startsWith("https://")) {
+      return storageKey;
     }
-    return `/uploads/${storageKey.replace(/\\/g, "/")}`;
+    if (storageKey.startsWith("/api/media/")) return storageKey;
+    if (storageKey.startsWith("/uploads/") || storageKey.startsWith("/assets/")) {
+      return storageKey;
+    }
+    if (storageKey.startsWith("uploads/") || storageKey.startsWith("assets/")) {
+      return `/${storageKey}`;
+    }
+    return publicMediaUrl(storageKey);
   }
 }

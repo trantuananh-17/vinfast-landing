@@ -1,21 +1,13 @@
-import {
-  getMediaStorageDriver,
-  getS3MediaConfig,
-} from "./media-env";
 import { LocalPublicMediaStorage } from "./local-public-storage";
-import { S3MediaStorage } from "./s3-media-storage";
 import type { MediaScope, MediaStorage } from "./types";
 
 let sharedStorage: MediaStorage | null = null;
 
 function createStorage(): MediaStorage {
-  if (getMediaStorageDriver() === "s3") {
-    return new S3MediaStorage(getS3MediaConfig());
-  }
   return new LocalPublicMediaStorage();
 }
 
-/** Storage theo scope (xe / blog); driver: `local` hoặc `s3` (env). */
+/** Storage theo scope (xe / blog); nguồn: thư mục `uploads/` trên VPS. */
 export function getMediaStorage(_scope: MediaScope): MediaStorage {
   sharedStorage ??= createStorage();
   return sharedStorage;
@@ -35,8 +27,4 @@ export function resolvePublicImagePath(
 }
 
 export type { MediaScope, MediaStorage, StoredMedia } from "./types";
-export {
-  getMediaImageHostnames,
-  getMediaStorageDriver,
-  getS3MediaConfig,
-} from "./media-env";
+export { getMediaImageHostnames, getMediaProxyBaseUrl } from "./media-env";

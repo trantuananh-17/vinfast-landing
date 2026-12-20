@@ -1,6 +1,6 @@
-import { runDbBackupToS3 } from "@/server/jobs/db-backup-s3";
+import { runDbBackupLocal } from "@/server/jobs/db-backup-local";
 
-runDbBackupToS3()
+runDbBackupLocal()
   .then((r) => {
     console.log("db-backup", r);
     process.exit(0);

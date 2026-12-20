@@ -1,4 +1,4 @@
-/** Loại upload — mỗi mục admin map tới folder S3 riêng. */
+/** Loại upload — mỗi mục admin map tới thư mục con trong `uploads/`. */
 export const MEDIA_UPLOAD_KINDS = [
   "vehicle_hero",
   "vehicle_color",
@@ -20,8 +20,8 @@ export function scopeForMediaKind(kind: MediaUploadKind): MediaUploadScope {
   return "vehicle";
 }
 
-/** Prefix path trong bucket (không gồm upload id / tên file). */
-export function s3FolderForMediaKind(kind: MediaUploadKind): string {
+/** Prefix path trên disk (không gồm upload id / tên file). */
+export function folderForMediaKind(kind: MediaUploadKind): string {
   const map: Record<MediaUploadKind, string> = {
     vehicle_hero: "vehicles/hero",
     vehicle_color: "vehicles/colors",

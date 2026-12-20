@@ -12,14 +12,13 @@ Landing đại lý xe máy điện 3S: marketing site, blog, form liên hệ, ad
 ```bash
 cp .env.example .env
 docker compose up -d
-npm run db:migrate
-npm run db:seed
-# Tạm bật đăng ký để tạo admin lần đầu (hoặc dùng seed-admin)
-set ALLOW_PUBLIC_SIGNUP=true
-npx tsx scripts/seed-admin.ts
-set ALLOW_PUBLIC_SIGNUP=false
-npm run dev
+pnpm db:migrate
+# Lần đầu: ALLOW_PUBLIC_SIGNUP=true trong .env để tạo admin khi seed
+pnpm db:seed
+pnpm dev
 ```
+
+`db:seed` = bảng màu mặc định + **toàn bộ xe** (`scripts/seed-vehicles-data.ts`) + **admin** (`SEED_ADMIN_*`). Chỉ tạo admin riêng: `pnpm db:seed-admin`. Bỏ admin trong seed: `SEED_ADMIN_SKIP=true`.
 
 Mở [http://localhost:3000](http://localhost:3000).
 
@@ -33,11 +32,12 @@ Mở [http://localhost:3000](http://localhost:3000).
 - `src/app/admin` — quản trị
 - `src/app/api/[[...route]]` — Hono BFF
 - `src/app/api/auth` — better-auth
-- `legacy/index.html` — bản HTML gốc tham chiếu
+- `legacy/` (gitignore) — HTML gốc tùy chọn; catalogue xe đã snapshot trong `scripts/seed-vehicles-data.ts`
 
 ## Ảnh (media)
 
-- Driver `local`: `public/uploads/` — hoặc `s3` + `MEDIA_SERVE_MODE=proxy` (upload S3, xem qua `/api/media/...`). Xem `.env.example`.
+- Catalog tĩnh: `public/assets/` (seed `/assets/...`).
+- Admin upload: `uploads/` trên máy chủ, serve qua `/api/media/...`; backup cloud qua `pnpm worker` + rclone → Google Drive. Xem [docs/DEPLOY-LOCAL-MEDIA-GDRIVE.md](docs/DEPLOY-LOCAL-MEDIA-GDRIVE.md).
 - Admin xe: nhiều **màu**, mỗi màu một ảnh + select xem trước; blog dùng upload riêng.
 
 ## Scripts
@@ -46,8 +46,8 @@ Mở [http://localhost:3000](http://localhost:3000).
 |------|--------|
 | `npm run dev` | Dev server |
 | `npm run db:migrate` | Áp migration Drizzle |
-| `npm run db:seed` | Seed xe + blog + promo từ legacy |
-| `npx tsx scripts/seed-admin.ts` | Tài khoản admin |
+| `pnpm db:seed` | Xe + admin |
+| `pnpm db:seed-admin` | Chỉ tài khoản admin |
 
 Xem thêm [docs/SECURITY.md](docs/SECURITY.md).
 
