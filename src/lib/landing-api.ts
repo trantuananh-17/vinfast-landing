@@ -17,6 +17,7 @@ import {
   LANDING_SITE_SETTINGS_TAG,
   LANDING_VEHICLES_TAG,
 } from "@/server/lib/revalidate-landing";
+import { LandingApiError } from "@/lib/landing-api-error";
 
 function getBaseUrl() {
   if (process.env.APP_URL) {
@@ -36,22 +37,26 @@ function landingHeaders(): HeadersInit {
 
 async function fetchLanding<T>(
   path: string,
-  init?: RequestInit & { cacheTags?: string[] },
+  init?: RequestInit & { cacheTags?: string[]; noStore?: boolean },
 ): Promise<T> {
-  const { cacheTags, ...rest } = init ?? {};
+  const { cacheTags, noStore, ...rest } = init ?? {};
   const res = await fetch(`${getBaseUrl()}/api/public${path}`, {
     ...rest,
     headers: {
       ...landingHeaders(),
       ...(rest.headers ?? {}),
     },
-    next: {
-      revalidate: 60,
-      ...(cacheTags?.length ? { tags: cacheTags } : {}),
-    },
+    ...(noStore
+      ? { cache: "no-store" as const }
+      : {
+          next: {
+            revalidate: 60,
+            ...(cacheTags?.length ? { tags: cacheTags } : {}),
+          },
+        }),
   });
   if (!res.ok) {
-    throw new Error(`Landing API ${path} failed: ${res.status}`);
+    throw new LandingApiError(res.status, path);
   }
   return res.json() as Promise<T>;
 }
@@ -59,6 +64,7 @@ async function fetchLanding<T>(
 export async function getPublicVehicleBySlug(slug: string) {
   return fetchLanding<VehiclePublic>(`/vehicles/${encodeURIComponent(slug)}`, {
     cacheTags: [LANDING_VEHICLES_TAG],
+    noStore: true,
   });
 }
 
@@ -95,7 +101,7 @@ export async function getPublicBlogPost(slug: string) {
       ctaHref: string | null;
       viewCount: number;
     }
-  >(`/blog/${slug}`);
+  >(`/blog/${slug}`, { noStore: true });
 }
 
 export async function getPublicPromo() {

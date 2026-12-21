@@ -14,8 +14,6 @@ export const contactFormSchema = z.object({
     ),
   vehicleId: z.string(),
   message: z.string().max(2000).optional(),
-  website: z.string().optional(),
-  termsAccepted: z.boolean().optional(),
 });
 
 export type ContactFormValues = z.infer<typeof contactFormSchema>;

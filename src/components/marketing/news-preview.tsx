@@ -1,8 +1,24 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
+import { useLandingBlogQuery } from "@/hooks/use-landing-queries";
 import type { BlogSummary } from "@/lib/landing-api-types";
+import { LANDING_HOME_BLOG_PREVIEW_LIMIT } from "@/lib/landing-home";
 
 export function NewsPreview({ posts }: { posts: BlogSummary[] }) {
+  const blogQuery = useLandingBlogQuery(LANDING_HOME_BLOG_PREVIEW_LIMIT, 0);
+  const items = useMemo(() => {
+    const fromQuery = blogQuery.data?.items;
+    if (fromQuery && fromQuery.length > 0) return fromQuery;
+    return posts;
+  }, [posts, blogQuery.data?.items]);
+
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="tintuc"
@@ -12,7 +28,7 @@ export function NewsPreview({ posts }: { posts: BlogSummary[] }) {
         <h2 className="text-3xl font-bold">Nhịp sống xanh cùng VinFast</h2>
       </FadeIn>
       <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {posts.map((post, i) => (
+        {items.map((post, i) => (
           <FadeIn key={post.id} delay={i * 0.06}>
             <article className="rounded-lg border border-border p-5 transition hover:border-primary/40">
               {post.tags[0] && (

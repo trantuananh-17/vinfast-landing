@@ -46,6 +46,7 @@ export function isVehiclePdpSchemaError(error: unknown): boolean {
     text.includes("vehicle_pdp_feature_items") ||
     text.includes("vehicle_pdp_highlights") ||
     text.includes("vehicle_pdp_highlight_slides") ||
+    text.includes("vehicle_pdp_hero_meta") ||
     text.includes("vehicle_color_palette")
   ) {
     return true;

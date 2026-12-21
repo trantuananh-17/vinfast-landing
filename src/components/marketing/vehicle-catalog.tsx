@@ -131,13 +131,15 @@ const CATALOG_PAGE_SIZE = 12;
 
 export function VehicleCatalog({
   initialVehicles = [],
+  initialSearch = "",
 }: {
   initialVehicles?: VehiclePublic[];
+  initialSearch?: string;
 }) {
   const { data: vehiclesData } = useLandingVehiclesQuery();
   const sourceVehicles = vehiclesData?.items ?? initialVehicles;
   const [cat, setCat] = useState<(typeof categories)[number]>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialSearch);
   const debouncedQuery = useDebouncedValue(query, 300);
   const [budget, setBudget] = useState("999");
   const [detail, setDetail] = useState<VehiclePublic | null>(null);
@@ -176,6 +178,10 @@ export function VehicleCatalog({
       return true;
     });
   }, [sourceVehicles, cat, debouncedQuery, budget]);
+
+  useEffect(() => {
+    setQuery(initialSearch);
+  }, [initialSearch]);
 
   useEffect(() => {
     setVisibleCount(CATALOG_PAGE_SIZE);
@@ -316,20 +322,6 @@ export function VehicleCatalog({
       {filtered.length === 0 && (
         <p className="mt-8 text-muted-foreground">Không tìm thấy mẫu xe phù hợp.</p>
       )}
-
-      <p className="mt-8 rounded-md bg-[#eef4fc] p-4 text-sm text-[#244873]">
-        Giá tham khảo từ VinFast, cập nhật 02/12/2026, đã gồm VAT 8% theo thông
-        báo giá. Vui lòng xác nhận giá, phiên bản và tồn kho tại đại lý.{" "}
-        <Link
-          href="https://vinfastauto.com/vn_vi/vinfast-cong-bo-gia-xe-may-dien-thang-12-2026"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold underline"
-        >
-          Xem thông báo giá hãng
-        </Link>
-        .
-      </p>
 
       <Dialog open={!!detail} onOpenChange={() => setDetail(null)}>
         <DialogContent className="max-h-[92vh] gap-4 overflow-y-auto sm:max-w-2xl lg:max-w-3xl">

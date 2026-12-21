@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import { folderForMediaKind } from "@/lib/media-upload-kind";
 import type { MediaUploadKind } from "@/lib/media-upload-kind";
+import { MEDIA_STAGING_PREFIX } from "@/server/media/staging";
 import { getLocalMediaRoot } from "@/server/media/local-paths";
 import type { MediaScope, MediaStorage, StoredMedia } from "./types";
 
@@ -25,7 +26,11 @@ export class LocalPublicMediaStorage implements MediaStorage {
     const safeName = file.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     const folder = folderForMediaKind(options.mediaKind);
     const uploadId = options.uploadId.replace(/[^a-zA-Z0-9-]/g, "");
-    const relDir = path.posix.join(...folder.split("/"), uploadId);
+    const relDir = path.posix.join(
+      MEDIA_STAGING_PREFIX,
+      ...folder.split("/"),
+      uploadId,
+    );
     const absDir = path.join(this.publicRoot(), relDir);
     await fs.mkdir(absDir, { recursive: true });
 

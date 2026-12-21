@@ -1,7 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
-import { getAppBaseUrl, internalFetchHeaders } from "@/server/lib/app-url";
+import { submitContactRequest } from "@/server/lib/contact-submission";
 
 const schema = z.object({
   fullName: z.string().min(2).max(120),
@@ -11,7 +12,7 @@ const schema = z.object({
   interestedModelName: z.string().optional(),
   message: z.string().max(2000).optional(),
   deviceId: z.string().min(8).max(64),
-  website: z.string().optional(),
+  contactHp: z.string().optional(),
   leadPosition: z.enum(["landing", "footer"]).optional(),
 });
 
@@ -23,26 +24,35 @@ export async function submitContact(
     return { ok: false, error: "Thông tin không hợp lệ." };
   }
 
-  const base = getAppBaseUrl();
-  const key = process.env.LANDING_API_KEY;
-  if (!key) return { ok: false, error: "Hệ thống chưa cấu hình." };
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    h.get("x-real-ip") ??
+    "unknown";
 
   try {
-    const res = await fetch(`${base}/api/public/contact`, {
-      method: "POST",
-      headers: internalFetchHeaders({
-        "Content-Type": "application/json",
-        "X-Landing-Key": key,
-      }),
-      body: JSON.stringify(parsed.data),
-      cache: "no-store",
+    const result = await submitContactRequest(parsed.data, {
+      ip,
+      userAgent: h.get("user-agent"),
     });
-    const data = (await res.json()) as { error?: string };
-    if (!res.ok) {
-      return { ok: false, error: data.error ?? "Không gửi được yêu cầu." };
+
+    if (!result.ok) {
+      if (result.status === 400 && result.error === "Spam detected") {
+        return { ok: false, error: "Không gửi được yêu cầu." };
+      }
+      if (result.status === 429) {
+        return { ok: false, error: result.error };
+      }
+      return { ok: false, error: result.error };
     }
+
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Lỗi kết nối. Vui lòng thử lại." };
+  } catch (err) {
+    console.error("[submitContact] failed", err);
+    return {
+      ok: false,
+      error:
+        "Hệ thống tạm không lưu được yêu cầu. Kiểm tra kết nối máy chủ hoặc gọi hotline đại lý.",
+    };
   }
 }

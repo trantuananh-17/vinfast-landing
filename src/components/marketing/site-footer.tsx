@@ -80,18 +80,23 @@ export function SiteFooter({
           </aside>
         </div>
 
-        <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
-          Thông tin sản phẩm tham khảo từ{" "}
-          <Link
-            href="https://vinfastauto.com/vn_vi/cho-xe-may-dien"
-            className="text-primary underline underline-offset-2 hover:text-primary/80"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            VinFast Việt Nam
-          </Link>
-          . Website đại lý, không phải trang chủ hãng.
-        </p>
+        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <p className="min-w-0 text-sm text-muted-foreground">
+            Thông tin sản phẩm tham khảo từ{" "}
+            <Link
+              href="https://vinfastauto.com/vn_vi/cho-xe-may-dien"
+              className="text-primary underline underline-offset-2 hover:text-primary/80"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              VinFast Việt Nam
+            </Link>
+            . Website đại lý, không phải trang chủ hãng.
+          </p>
+          <p className="shrink-0 text-sm text-muted-foreground sm:text-right">
+            © {new Date().getFullYear()} VinFast Vân Canh
+          </p>
+        </div>
       </div>
     </footer>
   );

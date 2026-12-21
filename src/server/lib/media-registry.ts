@@ -1,7 +1,13 @@
-import { and, eq, inArray, lt, or } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { mediaUploads } from "@/server/db/schema";
+import { patchEntityMediaUrls } from "@/server/lib/media-entity-urls";
 import { deleteStoredMediaObject } from "@/server/lib/media-storage-delete";
+import { enqueueMediaCloudBackup } from "@/server/queue/producers";
+import {
+  isStagingStorageKey,
+  promoteStagingObject,
+} from "@/server/media/staging";
 
 export function normalizeMediaUrlForMatch(url: string): string {
   return url.trim().replace(/\/+$/, "");
@@ -69,15 +75,41 @@ export async function claimMediaUrls(
         ? and(eq(mediaUploads.status, "pending"), matchUrl)
         : and(eq(mediaUploads.status, "pending"), matchKey!);
 
-  await db
-    .update(mediaUploads)
-    .set({
-      status: "attached",
-      attachedEntityType: entity.type,
-      attachedEntityId: entity.id,
-      attachedAt: now,
-    })
-    .where(predicate);
+  const rows = await db.select().from(mediaUploads).where(predicate);
+  const replacements = new Map<string, string>();
+
+  for (const row of rows) {
+    const oldPublic = normalizeMediaUrlForMatch(row.publicUrl);
+    let storageKey = row.storageKey;
+    let publicUrl = row.publicUrl;
+
+    if (isStagingStorageKey(storageKey)) {
+      const promoted = await promoteStagingObject(storageKey);
+      if (promoted) {
+        replacements.set(oldPublic, normalizeMediaUrlForMatch(promoted.publicUrl));
+        storageKey = promoted.storageKey;
+        publicUrl = promoted.publicUrl;
+      }
+    }
+
+    await db
+      .update(mediaUploads)
+      .set({
+        status: "attached",
+        attachedEntityType: entity.type,
+        attachedEntityId: entity.id,
+        attachedAt: now,
+        storageKey,
+        publicUrl,
+      })
+      .where(eq(mediaUploads.id, row.id));
+
+    if (!isStagingStorageKey(storageKey)) {
+      void enqueueMediaCloudBackup(storageKey);
+    }
+  }
+
+  await patchEntityMediaUrls(entity, replacements);
 }
 
 export function scheduleMediaClaim(
@@ -96,14 +128,21 @@ export async function purgeOrphanMediaUploads(): Promise<{
   deleted: number;
 }> {
   const retentionDays = Number(process.env.ORPHAN_MEDIA_RETENTION_DAYS ?? "3");
-  const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+  const stagingHours = Number(process.env.STAGING_MEDIA_RETENTION_HOURS ?? "24");
+  const prodCutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+  const stagingCutoff = new Date(Date.now() - stagingHours * 60 * 60 * 1000);
 
-  const rows = await db
+  const pending = await db
     .select()
     .from(mediaUploads)
-    .where(
-      and(eq(mediaUploads.status, "pending"), lt(mediaUploads.createdAt, cutoff)),
-    );
+    .where(eq(mediaUploads.status, "pending"));
+
+  const rows = pending.filter((row) => {
+    if (isStagingStorageKey(row.storageKey)) {
+      return row.createdAt < stagingCutoff;
+    }
+    return row.createdAt < prodCutoff;
+  });
 
   let deleted = 0;
   const now = new Date();

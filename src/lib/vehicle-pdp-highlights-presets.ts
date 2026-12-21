@@ -1,6 +1,5 @@
 /**
- * Mock highlights carousel — chưa migration DB.
- * @see docs/vinfast-ebike-pdp/15-highlights-db-pending.md
+ * Kiểu dữ liệu + mẫu admin (prefill). PDP public chỉ dùng `vehicle.pdpHighlights` từ API.
  */
 
 export type PdpHighlightSlideMock = {

@@ -55,5 +55,8 @@ next-env.d.ts
 # Legacy upload path (migrate → uploads/)
 /public/uploads/
 
-# HTML gốc tham chiếu (snapshot xe: scripts/seed-vehicles-data.ts)
+# HTML gốc tham chiếu
 /legacy/
+
+# Docker local (rclone mount paths)
+docker-compose.override.yml

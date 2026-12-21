@@ -8,12 +8,12 @@ import { VehiclePdpLeadFooter } from "@/components/marketing/vehicle-pdp/vehicle
 import { VehiclePdpPageMeta } from "@/components/marketing/vehicle-pdp/vehicle-pdp-page-meta";
 import { VehiclePdpSpecs } from "@/components/marketing/vehicle-pdp/vehicle-pdp-specs";
 import { VehiclePdpWarranty } from "@/components/marketing/vehicle-pdp/vehicle-pdp-warranty";
-import { resolvePdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
-import { resolvePdpHighlightsPreset } from "@/lib/vehicle-pdp-highlights-presets";
 import { getPublicVehicleBySlug } from "@/lib/landing-api";
-import { resolvePdpHeroPreset } from "@/lib/vehicle-pdp-hero-presets";
-import { resolvePdpProductSummaryPreset } from "@/lib/vehicle-pdp-product-summary-presets";
+import { notFoundIfLandingMissing } from "@/lib/landing-not-found";
+import { resolveVehiclePdpHero } from "@/lib/resolve-vehicle-pdp-hero";
 import { mergePdpProductSummary } from "@/server/lib/vehicle-pdp-summary-db";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: PageProps) {
       title: `VinFast ${vehicle.name}`,
       description: vehicle.specNote ?? `Chi tiết VinFast ${vehicle.name}.`,
     };
-  } catch {
-    return { title: "Xe máy điện VinFast" };
+  } catch (error) {
+    notFoundIfLandingMissing(error);
   }
 }
 
@@ -38,27 +38,18 @@ export default async function VehiclePdpPage({ params }: PageProps) {
   let vehicle;
   try {
     vehicle = await getPublicVehicleBySlug(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundIfLandingMissing(error);
   }
 
-  const preset = resolvePdpHeroPreset(slug);
-  const summaryPreset = resolvePdpProductSummaryPreset(slug);
-  const summary = mergePdpProductSummary(
-    summaryPreset,
-    vehicle.pdpSummary ?? null,
-  );
-  const featuresPreset =
-    vehicle.pdpFeatures ?? resolvePdpFeaturesPreset(slug);
-  const highlightsPreset =
-    vehicle.pdpHighlights ?? resolvePdpHighlightsPreset(slug);
-  const specsPreset = vehicle.pdpSpecs ?? null;
-  const vehicleImageSrc =
-    preset?.vehicleImageSrc ??
-    vehicle.heroImage ??
-    vehicle.colorVariants[0]?.imageSrc ??
-    null;
-  if (!vehicleImageSrc) {
+  const summary = vehicle.pdpSummary
+    ? mergePdpProductSummary(null, vehicle.pdpSummary)
+    : null;
+  const features = vehicle.pdpFeatures ?? null;
+  const highlights = vehicle.pdpHighlights ?? null;
+  const specs = vehicle.pdpSpecs ?? null;
+  const resolvedHero = resolveVehiclePdpHero(vehicle.pdpHero ?? null, vehicle);
+  if (!resolvedHero) {
     notFound();
   }
 
@@ -67,13 +58,14 @@ export default async function VehiclePdpPage({ params }: PageProps) {
       <VehiclePdpPageMeta modelName={vehicle.name} />
       <VehiclePdpHeroBanner
         productName={vehicle.name}
-        vehicleImageSrc={vehicleImageSrc}
-        vehicleImageDesktopSrc={preset?.vehicleImageDesktopSrc}
-        logoImageSrc={preset?.logoImageSrc}
+        vehicleImageSrc={resolvedHero.vehicleImageSrc}
+        vehicleImageDesktopSrc={resolvedHero.vehicleImageDesktopSrc}
+        skylineMobileSrc={resolvedHero.skylineMobileSrc}
+        skylineDesktopSrc={resolvedHero.skylineDesktopSrc}
         vehicleImageAlt={`VinFast ${vehicle.name}`}
       />
-      {preset?.tagline ? (
-        <VehiclePdpHeroTagline>{preset.tagline}</VehiclePdpHeroTagline>
+      {resolvedHero.tagline ? (
+        <VehiclePdpHeroTagline>{resolvedHero.tagline}</VehiclePdpHeroTagline>
       ) : null}
       {summary ? (
         <VehiclePdpProductSummary
@@ -85,13 +77,9 @@ export default async function VehiclePdpPage({ params }: PageProps) {
         />
       ) : null}
       <VehiclePdpWarranty />
-      {featuresPreset ? (
-        <VehiclePdpFeatures preset={featuresPreset} />
-      ) : null}
-      {highlightsPreset ? (
-        <VehiclePdpHighlights preset={highlightsPreset} />
-      ) : null}
-      {specsPreset ? <VehiclePdpSpecs preset={specsPreset} /> : null}
+      {features ? <VehiclePdpFeatures preset={features} /> : null}
+      {highlights ? <VehiclePdpHighlights preset={highlights} /> : null}
+      {specs ? <VehiclePdpSpecs preset={specs} /> : null}
       <VehiclePdpLeadFooter vehicleId={vehicle.id} vehicleName={vehicle.name} />
     </>
   );

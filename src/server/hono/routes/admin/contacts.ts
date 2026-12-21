@@ -11,6 +11,7 @@ import {
   type CursorPageResult,
 } from "@/server/lib/admin-cursor";
 import { logAdminAction } from "@/server/lib/audit";
+import { markAdminNotificationReadByContactId } from "@/server/lib/admin-notification-inbox";
 
 export const adminContactsRouter = new Hono<{ Variables: AuthVariables }>()
   .get(
@@ -108,6 +109,9 @@ export const adminContactsRouter = new Hono<{ Variables: AuthVariables }>()
         .where(eq(contactSubmissions.id, id))
         .returning();
       if (!row) return c.json({ error: "Not found" }, 404);
+      if (status === "read" || status === "archived") {
+        await markAdminNotificationReadByContactId(user.id, id);
+      }
       await logAdminAction({
         userId: user.id,
         action: "update_status",
@@ -117,4 +121,21 @@ export const adminContactsRouter = new Hono<{ Variables: AuthVariables }>()
       });
       return c.json(row);
     },
-  );
+  )
+  .delete("/:id", async (c) => {
+    const id = c.req.param("id");
+    const user = c.get("user");
+    const [row] = await db
+      .delete(contactSubmissions)
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    if (!row) return c.json({ error: "Not found" }, 404);
+    await markAdminNotificationReadByContactId(user.id, id);
+    await logAdminAction({
+      userId: user.id,
+      action: "delete",
+      entity: "contact",
+      entityId: id,
+    });
+    return c.json({ ok: true });
+  });

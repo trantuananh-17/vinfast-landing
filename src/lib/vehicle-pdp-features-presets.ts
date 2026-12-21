@@ -1,6 +1,5 @@
 /**
- * Mock features / thông tin xe — chưa migration DB.
- * @see docs/vinfast-ebike-pdp/14-features-db-pending.md
+ * Kiểu dữ liệu + mẫu admin (prefill). PDP public chỉ dùng `vehicle.pdpFeatures` từ API.
  */
 
 export type PdpFeatureInfoItemMock = {

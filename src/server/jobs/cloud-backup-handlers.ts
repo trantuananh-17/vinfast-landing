@@ -7,6 +7,7 @@ import {
   getLocalDbBackupDir,
   resolveLocalMediaFile,
 } from "@/server/media/local-paths";
+import { isStagingStorageKey } from "@/server/media/staging";
 import type { CloudBackupJobData } from "@/server/queue/names";
 
 function mediaRemotePrefix(): string {
@@ -26,6 +27,13 @@ export async function processCloudBackupJob(
   }
 
   if (data.type === "media-file") {
+    if (isStagingStorageKey(data.storageKey)) {
+      console.warn(
+        "[cloud-backup] Skip staging media:",
+        data.storageKey,
+      );
+      return;
+    }
     const abs = resolveLocalMediaFile(data.storageKey);
     if (!abs) throw new Error(`Invalid storageKey: ${data.storageKey}`);
     const remotePath = path.posix.join(mediaRemotePrefix(), data.storageKey);

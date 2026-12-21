@@ -4,5 +4,8 @@ export * from "./vehicle-pdp-specs";
 export * from "./vehicle-pdp-summary";
 export * from "./vehicle-pdp-features";
 export * from "./vehicle-pdp-highlights";
+export * from "./vehicle-pdp-hero";
 export * from "./vehicle-color-palette";
 export * from "./media-uploads";
+export * from "./cloud-backup-jobs";
+export * from "./admin-notifications";

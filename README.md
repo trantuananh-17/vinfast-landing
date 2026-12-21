@@ -7,18 +7,26 @@ Landing đại lý xe máy điện 3S: marketing site, blog, form liên hệ, ad
 - Node 20+
 - Docker (chỉ Postgres)
 
-## Khởi chạy local
+## Docker (app + worker)
+
+Next.js gộp **FE + API** trong service `app`; `worker` chạy BullMQ + rclone. Chi tiết và test backup Drive: [docs/DOCKER-COMPOSE.md](docs/DOCKER-COMPOSE.md).
+
+```bash
+docker compose up -d --build
+```
+
+## Khởi chạy local (không Docker app)
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d postgres redis
 pnpm db:migrate
-# Lần đầu: ALLOW_PUBLIC_SIGNUP=true trong .env để tạo admin khi seed
-pnpm db:seed
+# Lần đầu: ALLOW_PUBLIC_SIGNUP=true trong .env rồi tạo admin
+pnpm db:seed-admin
 pnpm dev
 ```
 
-`db:seed` = bảng màu mặc định + **toàn bộ xe** (`scripts/seed-vehicles-data.ts`) + **admin** (`SEED_ADMIN_*`). Chỉ tạo admin riêng: `pnpm db:seed-admin`. Bỏ admin trong seed: `SEED_ADMIN_SKIP=true`.
+Bảng màu mặc định tự thêm khi admin mở palette (bảng trống). Xe và ảnh cấu hình qua `/admin`, không còn seed catalogue.
 
 Mở [http://localhost:3000](http://localhost:3000).
 
@@ -32,11 +40,11 @@ Mở [http://localhost:3000](http://localhost:3000).
 - `src/app/admin` — quản trị
 - `src/app/api/[[...route]]` — Hono BFF
 - `src/app/api/auth` — better-auth
-- `legacy/` (gitignore) — HTML gốc tùy chọn; catalogue xe đã snapshot trong `scripts/seed-vehicles-data.ts`
+- `legacy/` (gitignore) — HTML gốc tham chiếu tùy chọn
 
 ## Ảnh (media)
 
-- Catalog tĩnh: `public/assets/` (seed `/assets/...`).
+- Catalog tĩnh: `public/assets/` (logo, nền PDP mặc định, icon, promo).
 - Admin upload: `uploads/` trên máy chủ, serve qua `/api/media/...`; backup cloud qua `pnpm worker` + rclone → Google Drive. Xem [docs/DEPLOY-LOCAL-MEDIA-GDRIVE.md](docs/DEPLOY-LOCAL-MEDIA-GDRIVE.md).
 - Admin xe: nhiều **màu**, mỗi màu một ảnh + select xem trước; blog dùng upload riêng.
 
@@ -46,8 +54,7 @@ Mở [http://localhost:3000](http://localhost:3000).
 |------|--------|
 | `npm run dev` | Dev server |
 | `npm run db:migrate` | Áp migration Drizzle |
-| `pnpm db:seed` | Xe + admin |
-| `pnpm db:seed-admin` | Chỉ tài khoản admin |
+| `pnpm db:seed-admin` | Tài khoản admin lần đầu (`SEED_ADMIN_*`) |
 
 Xem thêm [docs/SECURITY.md](docs/SECURITY.md).
 

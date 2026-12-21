@@ -8,7 +8,6 @@ import {
 } from "@/lib/media-upload-kind";
 import type { AuthVariables } from "@/server/hono/middleware/session";
 import { registerMediaUpload } from "@/server/lib/media-registry";
-import { enqueueMediaCloudBackup } from "@/server/queue/producers";
 import { getMediaStorage, type MediaScope } from "@/server/media";
 
 const ALLOWED = new Set([
@@ -61,8 +60,6 @@ async function handleUpload(
     storageKey: stored.storageKey,
     publicUrl: stored.publicUrl,
   });
-
-  void enqueueMediaCloudBackup(stored.storageKey);
 
   return c.json({
     scope: routeScope,

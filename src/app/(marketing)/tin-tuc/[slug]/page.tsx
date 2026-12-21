@@ -4,8 +4,9 @@ import { BlogPostCtaLink } from "@/components/marketing/blog-post-cta-link";
 import { BlogPostViewTracker } from "@/components/marketing/blog-post-view-tracker";
 import { MarkdownArticle } from "@/lib/markdown";
 import { getPublicBlogPost } from "@/lib/landing-api";
+import { notFoundIfLandingMissing } from "@/lib/landing-not-found";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 function formatViewCount(n: number) {
   return new Intl.NumberFormat("vi-VN").format(n);
@@ -20,8 +21,8 @@ export default async function BlogPostPage({
   let post: Awaited<ReturnType<typeof getPublicBlogPost>> | null = null;
   try {
     post = await getPublicBlogPost(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundIfLandingMissing(error);
   }
   if (!post) notFound();
 

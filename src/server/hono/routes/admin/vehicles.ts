@@ -40,6 +40,10 @@ import {
   replaceVehiclePdpHighlights,
 } from "@/server/lib/vehicle-pdp-highlights-db";
 import {
+  loadVehiclePdpHeroAdmin,
+  replaceVehiclePdpHero,
+} from "@/server/lib/vehicle-pdp-hero-db";
+import {
   PDP_FEATURES_MAX_HIGHLIGHTS,
   PDP_FEATURES_MAX_ITEMS,
   PDP_SUMMARY_METRICS_MAX,
@@ -139,6 +143,14 @@ const highlightSlideSchema = z
 const highlightsBodySchema = z.object({
   sectionTitle: z.string().min(1),
   slides: z.array(highlightSlideSchema),
+});
+
+const heroBodySchema = z.object({
+  tagline: z.string().optional().nullable(),
+  vehicleImageSrc: z.string().min(1),
+  vehicleImageDesktopSrc: z.string().optional().nullable(),
+  skylineMobileSrc: z.string().optional().nullable(),
+  skylineDesktopSrc: z.string().optional().nullable(),
 });
 
 const colorVariantSchema = z.object({
@@ -417,6 +429,60 @@ export const adminVehiclesRouter = new Hono<{ Variables: AuthVariables }>()
       revalidateLandingVehicles();
       const saved = await loadVehiclePdpHighlightsAdmin(id);
       return c.json({ ok: true, highlights: saved.highlights });
+    },
+  )
+  .get("/:id/pdp-hero", async (c) => {
+    const id = c.req.param("id");
+    const row = await db.query.vehicles.findFirst({
+      where: eq(vehicles.id, id),
+    });
+    if (!row) return c.json({ error: "Not found" }, 404);
+    const bundle = await loadVehiclePdpHeroAdmin(id);
+    return c.json({
+      vehicle: { id: row.id, name: row.name, slug: row.slug },
+      hero: bundle.hero,
+      dbReady: bundle.dbReady,
+    });
+  })
+  .put(
+    "/:id/pdp-hero",
+    zValidator("json", heroBodySchema),
+    async (c) => {
+      const id = c.req.param("id");
+      const body = c.req.valid("json");
+      const user = c.get("user");
+      const existing = await db.query.vehicles.findFirst({
+        where: eq(vehicles.id, id),
+      });
+      if (!existing) return c.json({ error: "Not found" }, 404);
+
+      const bundle = await loadVehiclePdpHeroAdmin(id);
+      if (!bundle.dbReady) {
+        return c.json(
+          {
+            error:
+              "Chưa chạy migration bảng banner đầu trang. Chạy pnpm db:migrate.",
+          },
+          503,
+        );
+      }
+
+      await replaceVehiclePdpHero(id, {
+        vehicleImageSrc: body.vehicleImageSrc,
+        tagline: body.tagline ?? undefined,
+        vehicleImageDesktopSrc: body.vehicleImageDesktopSrc ?? undefined,
+        skylineMobileSrc: body.skylineMobileSrc ?? undefined,
+        skylineDesktopSrc: body.skylineDesktopSrc ?? undefined,
+      });
+      await logAdminAction({
+        userId: user.id,
+        action: "update",
+        entity: "vehicle_pdp_hero",
+        entityId: id,
+      });
+      revalidateLandingVehicles();
+      const saved = await loadVehiclePdpHeroAdmin(id);
+      return c.json({ ok: true, hero: saved.hero });
     },
   )
   .get("/:id/pdp-specs", async (c) => {

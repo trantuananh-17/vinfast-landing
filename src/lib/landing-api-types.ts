@@ -1,6 +1,7 @@
 import type { LandingSiteSettings } from "@/lib/landing-site-settings";
 import type { PdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
 import type { PdpHighlightsPreset } from "@/lib/vehicle-pdp-highlights-presets";
+import type { PdpHeroContent } from "@/lib/vehicle-pdp-hero-presets";
 import type { PdpSpecsPreset } from "@/lib/vehicle-pdp-specs-presets";
 import type { VehiclePdpSummaryDbSlice } from "@/lib/vehicle-pdp-product-summary-presets";
 
@@ -28,6 +29,7 @@ export type VehiclePublic = {
   pdpSummary?: VehiclePdpSummaryDbSlice | null;
   pdpFeatures?: PdpFeaturesPreset | null;
   pdpHighlights?: PdpHighlightsPreset | null;
+  pdpHero?: PdpHeroContent | null;
 };
 
 export type BlogSummary = {

@@ -7,6 +7,7 @@ import { PromoBanner } from "@/components/marketing/promo-banner";
 import { ServicesSection } from "@/components/marketing/services-section";
 import { VehicleCatalog } from "@/components/marketing/vehicle-catalog";
 import { emptyLanding } from "@/lib/landing-fallback";
+import { LANDING_HOME_BLOG_PREVIEW_LIMIT } from "@/lib/landing-home";
 import { prefetchLandingHomePage } from "@/lib/landing-prefetch.server";
 import type {
   BlogListResponse,
@@ -20,7 +21,12 @@ import { getServerQueryClient } from "@/lib/query-client";
 
 export const revalidate = 60;
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{ q?: string }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { q: initialSearch } = await searchParams;
   const queryClient = getServerQueryClient();
   await prefetchLandingHomePage(queryClient);
 
@@ -28,7 +34,7 @@ export default async function HomePage() {
     landingQueryKeys.vehicles(),
   );
   const blogData = queryClient.getQueryData<BlogListResponse>(
-    landingQueryKeys.blog(4, 0),
+    landingQueryKeys.blog(LANDING_HOME_BLOG_PREVIEW_LIMIT, 0),
   );
   const promo = queryClient.getQueryData<LandingPromoPublic>(
     landingQueryKeys.promo(),
@@ -46,7 +52,10 @@ export default async function HomePage() {
       <HeroCarousel slides={site.heroSlides} />
       <DealerIntroSection settings={site} />
       <PromoBanner promo={promoBanner} />
-      <VehicleCatalog initialVehicles={vehicles} />
+      <VehicleCatalog
+        initialVehicles={vehicles}
+        initialSearch={initialSearch?.trim() ?? ""}
+      />
       <ServicesSection />
       <NewsPreview posts={posts} />
       <ContactSection vehicles={vehicles} settings={site} />

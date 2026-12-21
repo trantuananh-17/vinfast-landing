@@ -11,6 +11,11 @@ const tabs = [
     href: (id: string) => `/admin/vehicles/${id}`,
   },
   {
+    slug: "pdp-hero",
+    label: "Banner đầu trang",
+    href: (id: string) => `/admin/vehicles/${id}/pdp-hero`,
+  },
+  {
     slug: "pdp-summary",
     label: "Chỉ số tóm tắt",
     href: (id: string) => `/admin/vehicles/${id}/pdp-summary`,

@@ -1,6 +1,5 @@
 /**
- * Mock product summary — chưa migration DB.
- * @see docs/vinfast-ebike-pdp/13-product-summary-db-pending.md
+ * Kiểu dữ liệu + mẫu admin (prefill). PDP public chỉ dùng `vehicle.pdpSummary` từ API.
  */
 
 import {

@@ -7,6 +7,7 @@ import {
   getPublicSiteSettings,
   getPublicVehicles,
 } from "@/lib/landing-api";
+import { LANDING_HOME_BLOG_PREVIEW_LIMIT } from "@/lib/landing-home";
 import { landingQueryKeys } from "@/lib/landing-query-keys";
 
 export async function prefetchLandingHomePage(queryClient: QueryClient) {
@@ -16,8 +17,8 @@ export async function prefetchLandingHomePage(queryClient: QueryClient) {
       queryFn: () => getPublicVehicles(),
     }),
     queryClient.prefetchQuery({
-      queryKey: landingQueryKeys.blog(4, 0),
-      queryFn: () => getPublicBlog(4, 0),
+      queryKey: landingQueryKeys.blog(LANDING_HOME_BLOG_PREVIEW_LIMIT, 0),
+      queryFn: () => getPublicBlog(LANDING_HOME_BLOG_PREVIEW_LIMIT, 0),
     }),
     queryClient.prefetchQuery({
       queryKey: landingQueryKeys.promo(),

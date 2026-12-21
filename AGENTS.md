@@ -27,7 +27,7 @@
 ```bash
 docker compose up -d
 pnpm run db:migrate
-pnpm exec tsx -r dotenv/config scripts/seed.ts
+pnpm db:seed-admin
 pnpm ui-audit:auth    # session admin cho quét /admin
 pnpm dev
 ```

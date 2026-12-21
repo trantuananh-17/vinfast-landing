@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -31,8 +30,9 @@ import {
   contactFormSchema,
   type ContactFormValues,
 } from "@/lib/form-schemas/contact";
+import { useLandingVehiclesQuery } from "@/hooks/use-landing-queries";
 import type { VehiclePublic } from "@/lib/landing-api-types";
-import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { contactFormSubmitOptions } from "@/lib/contact-form-submit";
 import {
   pdpFadeUpItem,
   pdpInViewOnce,
@@ -64,36 +64,19 @@ export function ContactForm({
   const usePdpStagger =
     isPdpFooter && pdpRevealStagger && !reduceMotion;
 
-  const resolverSchema = useMemo(
-    () =>
-      contactFormSchema.superRefine((data, ctx) => {
-        if (isPdpFooter && !data.termsAccepted) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Vui lòng đồng ý chính sách bảo vệ dữ liệu.",
-            path: ["termsAccepted"],
-          });
-        }
-      }),
-    [isPdpFooter],
-  );
-
   const form = useForm<ContactFormValues>({
-    resolver: zodResolver(resolverSchema),
+    resolver: zodResolver(contactFormSchema),
     defaultValues: {
       fullName: "",
       phone: "",
       email: "",
       vehicleId: "none",
       message: "",
-      website: "",
-      termsAccepted: false,
     },
   });
 
   const { isSubmitting } = form.formState;
   const vehicleId = form.watch("vehicleId");
-  const termsAccepted = form.watch("termsAccepted");
 
   useEffect(() => {
     getContactDeviceId();
@@ -103,6 +86,14 @@ export function ContactForm({
     () => ({ current: "" as string }),
     [],
   );
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const vehiclesQuery = useLandingVehiclesQuery();
+  const vehicleList = useMemo(() => {
+    const fromQuery = vehiclesQuery.data?.items;
+    if (fromQuery && fromQuery.length > 0) return fromQuery;
+    return vehicles;
+  }, [vehicles, vehiclesQuery.data?.items]);
+
   useEffect(() => {
     deviceIdRef.current = getContactDeviceId();
   }, [deviceIdRef]);
@@ -110,25 +101,43 @@ export function ContactForm({
   const selectedVehicle = useMemo(() => {
     if (lockedVehicle) return lockedVehicle;
     if (vehicleId === "none") return undefined;
-    return vehicles.find((v) => v.id === vehicleId);
-  }, [lockedVehicle, vehicleId, vehicles]);
+    return vehicleList.find((v) => v.id === vehicleId);
+  }, [lockedVehicle, vehicleId, vehicleList]);
 
   async function onSubmit(values: ContactFormValues) {
-    const deviceId = deviceIdRef.current || getContactDeviceId();
-    if (!deviceId) return;
+    let deviceId = "";
+    try {
+      deviceId = deviceIdRef.current || getContactDeviceId();
+    } catch {
+      toast.error("Trình duyệt chặn lưu trữ cục bộ. Vui lòng tắt chế độ riêng tư hoặc thử trình duyệt khác.");
+      return;
+    }
+    if (!deviceId) {
+      toast.error("Không khởi tạo được phiên gửi form. Vui lòng tải lại trang.");
+      return;
+    }
 
+    const phone = values.phone.replace(/\s+/g, "");
     const emailRaw = values.email?.trim() ?? "";
-    const res = await submitContact({
-      fullName: values.fullName,
-      phone: values.phone,
-      email: emailRaw || undefined,
-      interestedVehicleId: selectedVehicle?.id,
-      interestedModelName: selectedVehicle?.name,
-      message: values.message?.trim() || undefined,
-      deviceId,
-      website: values.website ?? "",
-      leadPosition: isPdpFooter ? "footer" : "landing",
-    });
+    let res: Awaited<ReturnType<typeof submitContact>>;
+    try {
+      res = await submitContact({
+        fullName: values.fullName.trim(),
+        phone,
+        email: emailRaw || undefined,
+        interestedVehicleId: selectedVehicle?.id,
+        interestedModelName: selectedVehicle?.name,
+        message: values.message?.trim() || undefined,
+        deviceId,
+        contactHp: honeypotRef.current?.value ?? "",
+        leadPosition: isPdpFooter ? "footer" : "landing",
+      });
+    } catch {
+      toast.error(
+        "Không gửi được yêu cầu. Thử lại hoặc gọi hotline đại lý.",
+      );
+      return;
+    }
     if (res.ok) {
       toast.success(
         isPdpFooter
@@ -141,8 +150,6 @@ export function ContactForm({
         email: "",
         vehicleId: "none",
         message: "",
-        website: "",
-        termsAccepted: false,
       });
     } else {
       toast.error(res.error);
@@ -246,7 +253,7 @@ export function ContactForm({
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="none">Chưa chọn mẫu xe</SelectItem>
-                  {vehicles.map((v) => (
+                  {vehicleList.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
                       {v.name}
                     </SelectItem>
@@ -273,52 +280,10 @@ export function ContactForm({
         />
       ) : null}
 
-      {isPdpFooter ? (
-        <FormField
-          control={form.control}
-          name="termsAccepted"
-          render={({ field }) => (
-            <FormItem
-              data-field-error={
-                form.formState.errors.termsAccepted ? "true" : undefined
-              }
-            >
-              <div className="flex items-start gap-3 pt-1">
-                <FormControl>
-                  <input
-                    id="footer-terms-checkbox"
-                    type="checkbox"
-                    checked={field.value}
-                    onChange={(e) => field.onChange(e.target.checked)}
-                    className="mt-1 size-4 shrink-0 accent-[#1464f4]"
-                  />
-                </FormControl>
-                <label
-                  htmlFor="footer-terms-checkbox"
-                  className="text-[13px] leading-snug text-[#666666]"
-                >
-                  Tôi đồng ý cho phép đại lý VinFast Vân Canh xử lý dữ liệu cá nhân
-                  của tôi theo{" "}
-                  <Link
-                    href="/chinh-sach-bao-mat-du-lieu"
-                    className="text-[#1464f4] underline-offset-2 hover:underline"
-                    target="_blank"
-                  >
-                    Chính sách Bảo vệ Dữ liệu cá nhân
-                  </Link>
-                  .
-                </label>
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      ) : null}
-
       <Button
         type="submit"
         className={isPdpFooter ? "h-11 w-full" : undefined}
-        disabled={isSubmitting || (isPdpFooter && !termsAccepted)}
+        disabled={isSubmitting}
       >
         {isSubmitting
           ? "Đang gửi..."
@@ -327,11 +292,9 @@ export function ContactForm({
             : "Gửi yêu cầu tư vấn"}
       </Button>
 
-      {!isPdpFooter ? (
-        <p className="text-sm text-muted-foreground">
-          Thông tin được bảo mật và chỉ dùng để đại lý liên hệ lại với bạn.
-        </p>
-      ) : null}
+      <p className="text-sm text-muted-foreground">
+        Thông tin được bảo mật và chỉ dùng để đại lý liên hệ lại với bạn.
+      </p>
     </>
   );
 
@@ -340,29 +303,22 @@ export function ContactForm({
       <FormTag
         id={isPdpFooter ? "lead-pdp-footer-form" : undefined}
         className="grid gap-4"
-        onSubmit={form.handleSubmit(onSubmit, rhfAdminSubmitOptions.onInvalid)}
+        onSubmit={form.handleSubmit(onSubmit, contactFormSubmitOptions.onInvalid)}
         data-lead-type="Escooter_Register_Consultation"
         data-lead-position={isPdpFooter ? "footer" : "landing"}
         data-model-name={lockedVehicle?.name}
         {...motionFormProps}
       >
-        <div className="hidden" aria-hidden>
-          <FormField
-            control={form.control}
-            name="website"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel htmlFor="website">Website</FormLabel>
-                <FormControl>
-                  <Input
-                    id="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    {...field}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
+        <div className="absolute -left-[9999px] h-px w-px overflow-hidden opacity-0" aria-hidden>
+          <label htmlFor="vf-contact-hp">Để trống</label>
+          <input
+            ref={honeypotRef}
+            id="vf-contact-hp"
+            name="vf_contact_hp"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
           />
         </div>
 

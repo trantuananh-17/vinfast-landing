@@ -4,7 +4,20 @@ import { rateLimits } from "@/server/db/schema";
 import { env } from "@/server/lib/env";
 
 export async function checkRateLimit(params: {
-  scope: "ip" | "device";
+  scope: "ip" | "device" | "phone";
+  key: string;
+  action: string;
+}): Promise<{ allowed: boolean; remaining: number }> {
+  try {
+    return await checkRateLimitDb(params);
+  } catch (err) {
+    console.warn("[rate-limit] DB unavailable, allowing request", err);
+    return { allowed: true, remaining: env.contactRateLimit };
+  }
+}
+
+async function checkRateLimitDb(params: {
+  scope: "ip" | "device" | "phone";
   key: string;
   action: string;
 }): Promise<{ allowed: boolean; remaining: number }> {
