@@ -18,6 +18,10 @@ const FULL_HERO_FRAME_CLASS = "relative w-full aspect-video";
 
 const AUTO_MS = 10_000;
 const SWIPE_MIN_PX = 40;
+const FADE_MS = 800;
+
+const HERO_IMAGE_LAYER_CLASS =
+  "absolute inset-0 transition-opacity ease-in-out motion-reduce:transition-none";
 
 function useHeroSwipe(
   enabled: boolean,
@@ -189,26 +193,30 @@ function HeroSlideImages({
       : "object-cover object-center";
   return (
     <>
-      {items.map((s, i) => (
-        <div
-          key={`${s.imageSrc}-${i}`}
-          className={cn(
-            "absolute inset-0 transition-opacity duration-700",
-            i === safeIndex ? "opacity-100" : "pointer-events-none opacity-0",
-          )}
-          aria-hidden={i !== safeIndex}
-        >
-          <Image
-            src={s.imageSrc}
-            alt=""
-            fill
-            className={objectClass}
-            priority={i === 0}
-            sizes={sizes}
-            draggable={false}
-          />
-        </div>
-      ))}
+      {items.map((s, i) => {
+        const active = i === safeIndex;
+        return (
+          <div
+            key={`${s.imageSrc}-${i}`}
+            className={cn(
+              HERO_IMAGE_LAYER_CLASS,
+              active ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+            style={{ transitionDuration: `${FADE_MS}ms` }}
+            aria-hidden={!active}
+          >
+            <Image
+              src={s.imageSrc}
+              alt=""
+              fill
+              className={objectClass}
+              priority={i === 0}
+              sizes={sizes}
+              draggable={false}
+            />
+          </div>
+        );
+      })}
     </>
   );
 }
@@ -262,25 +270,12 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
   const count = items.length;
   const safeIndex = count > 0 ? index % count : 0;
   const slide = items[safeIndex];
-  const isFull = slide?.layout === "full";
   const showsCopy = slide ? heroSlideShowsCopy(slide) : false;
 
   const tier = previewWidth
     ? heroPreviewTier(previewWidth)
     : ("live" as const);
-  const splitGridClass =
-    tier === "narrow" || tier === "medium"
-      ? "grid-cols-1"
-      : tier === "wide"
-        ? "grid-cols-[1fr_1.1fr]"
-        : "grid-cols-1 lg:grid-cols-[1fr_1.1fr]";
-  const imageSizes = isFull
-    ? previewWidth
-      ? `${previewWidth}px`
-      : "100vw"
-    : previewWidth
-      ? `${previewWidth}px`
-      : "(max-width: 1024px) 100vw, 55vw";
+  const imageSizes = previewWidth ? `${previewWidth}px` : "100vw";
 
   const clearAutoTimer = useCallback(() => {
     if (autoTimerRef.current) {
@@ -329,116 +324,51 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
 
   if (!slide) return null;
 
-  const minH = tier === "narrow" ? "min-h-[320px]" : "min-h-[420px]";
   const useFallbackH1 = !(showsCopy && slide.title.trim());
-
-  if (isFull) {
-    return (
-      <section
-        ref={swipeRef}
-        aria-label="Banner trang chủ"
-        className={cn(
-          "relative w-full overflow-hidden bg-[#101e37] text-white select-none",
-          swipeClass,
-        )}
-      >
-        <HeroHomeH1Fallback visible={useFallbackH1} />
-        <div className={FULL_HERO_FRAME_CLASS}>
-          <HeroSlideImages
-            items={items}
-            safeIndex={safeIndex}
-            sizes={imageSizes}
-            fit="cover"
-          />
-          {showsCopy ? (
-            <div
-              className={cn(
-                "absolute inset-0 z-10 flex flex-col justify-center px-5 py-8 sm:px-8",
-                tier === "wide" && "px-[7vw]",
-              )}
-            >
-              <HeroSlideCopy slide={slide} tier={tier} />
-            </div>
-          ) : null}
-          <HeroDots count={count} safeIndex={safeIndex} go={go} />
-        </div>
-      </section>
-    );
-  }
-
-  if (!showsCopy) {
-    return (
-      <section
-        ref={swipeRef}
-        aria-label="Banner trang chủ"
-        className={cn(
-          "relative overflow-hidden select-none",
-          minH,
-          "sm:min-h-[480px]",
-          swipeClass,
-        )}
-      >
-        <HeroHomeH1Fallback visible={useFallbackH1} />
-        <div className="absolute inset-0">
-          <HeroSlideImages
-            items={items}
-            safeIndex={safeIndex}
-            sizes={imageSizes}
-            fit="cover"
-          />
-        </div>
-        <HeroDots count={count} safeIndex={safeIndex} go={go} />
-      </section>
-    );
-  }
+  const copyOverlayClass =
+    slide.layout === "split"
+      ? cn(
+          "flex h-full max-w-full flex-col justify-center px-5 py-8 sm:px-8",
+          tier === "wide" && "lg:max-w-[46%] lg:px-[7vw]",
+          tier === "live" && "lg:max-w-[46%] lg:px-[7vw]",
+          "bg-gradient-to-t from-[#101e37]/85 via-[#101e37]/35 to-transparent sm:bg-gradient-to-r sm:from-[#101e37]/88 sm:via-[#101e37]/45 sm:to-transparent",
+        )
+      : cn(
+          "flex h-full w-full flex-col justify-center px-5 py-8 sm:px-8",
+          tier === "wide" && "px-[7vw]",
+        );
 
   return (
     <section
       ref={swipeRef}
       aria-label="Banner trang chủ"
       className={cn(
-        "relative grid overflow-hidden bg-[#101e37] text-white select-none",
-        minH,
-        "sm:min-h-[480px]",
-        splitGridClass,
+        FULL_HERO_FRAME_CLASS,
+        "overflow-hidden bg-[#101e37] text-white select-none",
         swipeClass,
       )}
     >
       <HeroHomeH1Fallback visible={useFallbackH1} />
-      <div
-        className={cn(
-          "relative z-10 flex flex-col justify-center px-5 py-12 sm:px-8 sm:py-16",
-          tier === "wide" && "lg:px-[7vw]",
-        )}
-      >
-        <HeroSlideCopy slide={slide} tier={tier} />
-      </div>
-      <div
-        className={cn(
-          "relative min-h-[220px] sm:min-h-[280px]",
-          tier === "live" && "lg:min-h-[390px]",
-          tier === "wide" && "min-h-[280px]",
-        )}
-      >
-        <HeroSlideImages
-          items={items}
-          safeIndex={safeIndex}
-          sizes={imageSizes}
-          fit="cover"
-        />
-      </div>
-      <HeroDots
-        count={count}
+      <HeroSlideImages
+        items={items}
         safeIndex={safeIndex}
-        go={go}
-        className={
-          tier === "live"
-            ? "lg:left-auto lg:translate-x-0 lg:right-[7vw]"
-            : tier === "wide"
-              ? "left-auto right-[7%] translate-x-0"
-              : undefined
-        }
+        sizes={imageSizes}
+        fit="cover"
       />
+      {showsCopy ? (
+        <div className="absolute inset-0 z-10 flex items-stretch">
+          <div
+            key={safeIndex}
+            className={cn(
+              copyOverlayClass,
+              "animate-in fade-in duration-500 ease-out motion-reduce:animate-none",
+            )}
+          >
+            <HeroSlideCopy slide={slide} tier={tier} />
+          </div>
+        </div>
+      ) : null}
+      <HeroDots count={count} safeIndex={safeIndex} go={go} />
     </section>
   );
 }
