@@ -23,6 +23,9 @@ const allowedTags = sanitizeHtml.defaults.allowedTags.concat([
 export function sanitizeArticleHtml(html: string) {
   return sanitizeHtml(html, {
     allowedTags,
+    transformTags: {
+      h1: "h2",
+    },
     allowedAttributes: {
       ...sanitizeHtml.defaults.allowedAttributes,
       "*": ["style", "class"],

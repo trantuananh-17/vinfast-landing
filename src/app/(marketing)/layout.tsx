@@ -1,3 +1,4 @@
+import { JsonLdOrganization } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { getPublicSiteSettings } from "@/lib/landing-api";
@@ -16,6 +17,7 @@ export default async function MarketingLayout({
   }
   return (
     <>
+      <JsonLdOrganization settings={site} />
       <SiteHeader />
       <main className="relative z-0 bg-white">{children}</main>
       <SiteFooter settings={site} />

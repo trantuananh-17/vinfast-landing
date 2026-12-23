@@ -37,9 +37,9 @@ export function SiteFooter({
           </div>
 
           <aside className="flex w-full flex-col items-start text-left lg:w-auto lg:max-w-sm lg:shrink-0">
-            <h3 className="text-base font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Dịch vụ khách hàng
-            </h3>
+            </h2>
             <div className="mt-3 flex flex-col gap-2">
               {settings.phone?.trim() ? (
                 <a
@@ -71,9 +71,9 @@ export function SiteFooter({
 
             {showSocial ? (
               <div className="mt-6">
-                <h3 className="text-base font-semibold text-foreground">
+                <h2 className="text-base font-semibold text-foreground">
                   Kết nối cửa hàng
-                </h3>
+                </h2>
                 <FooterSocialIcons links={socialLinks} className="mt-3" />
               </div>
             ) : null}

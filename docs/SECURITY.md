@@ -21,11 +21,13 @@ Middleware session trên `/api/admin/*`; mutation ghi `admin_audit_log`.
 - Rate limit theo `ipHash` (SHA-256 + `IP_HASH_PEPPER`) và `deviceId`.
 - Không lưu IP plaintext.
 
+## Production (VPS)
+
+Checklist đầy đủ: [DEPLOY-VPS-SECURITY.md](./DEPLOY-VPS-SECURITY.md) — secrets, `ALLOW_PUBLIC_SIGNUP=false`, HSTS/CSP trên nginx, tin cậy `X-Forwarded-For`.
+
 ## Gợi ý thêm (production)
 
-- CSP / HSTS (bổ sung trong `next.config.ts`).
 - Cloudflare Turnstile trên form liên hệ.
 - Giới hạn đăng nhập better-auth (plugin rate limit).
-- Upload lưu trong `public/uploads/`. Whitelist MIME, tối đa 10MB.
-- `ALLOW_PUBLIC_SIGNUP=false` sau khi tạo admin.
+- Upload: whitelist MIME, tối đa 10MB (đã có trên `/api/admin/uploads`).
 - Backup Postgres định kỳ.

@@ -19,11 +19,14 @@ export function ServicesSection() {
   return (
     <section
       id="dichvu"
+      aria-labelledby="services-section-title"
       className="scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] bg-[#f2f5fa]"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
         <FadeIn>
-          <h2 className="text-3xl font-bold">Đồng hành trọn hành trình</h2>
+          <h2 id="services-section-title" className="text-3xl font-bold">
+            Đồng hành trọn hành trình
+          </h2>
         </FadeIn>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {services.map((s, i) => (

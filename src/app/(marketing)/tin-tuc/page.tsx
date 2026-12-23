@@ -1,12 +1,23 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import Link from "next/link";
 import { FadeIn } from "@/components/motion/fade-in";
+import { buildSeoMetadata } from "@/lib/seo-metadata";
+import {
+  SITE_NEWS_INDEX_DESCRIPTION,
+  SITE_NEWS_INDEX_TITLE,
+} from "@/lib/seo-site";
 import type { BlogListResponse } from "@/lib/landing-api-types";
 import { prefetchLandingBlogIndex } from "@/lib/landing-prefetch.server";
 import { landingQueryKeys } from "@/lib/landing-query-keys";
 import { getServerQueryClient } from "@/lib/query-client";
 
 export const revalidate = 60;
+
+export const metadata = buildSeoMetadata({
+  title: SITE_NEWS_INDEX_TITLE,
+  description: SITE_NEWS_INDEX_DESCRIPTION,
+  pathname: "/tin-tuc",
+});
 
 const BLOG_INDEX_LIMIT = 24;
 
@@ -21,13 +32,15 @@ export default async function TinTucPage() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <section>
+      <section aria-labelledby="news-index-title">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <FadeIn>
             <p className="text-xs font-extrabold tracking-[0.2em] text-primary uppercase">
               Tin tức
             </p>
-            <h1 className="mt-2 text-4xl font-bold">Tin tức & sự kiện</h1>
+            <h1 id="news-index-title" className="mt-2 text-4xl font-bold">
+              {SITE_NEWS_INDEX_TITLE}
+            </h1>
           </FadeIn>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {items.map((post) => (

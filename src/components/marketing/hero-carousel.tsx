@@ -11,6 +11,7 @@ import {
   heroPreviewTier,
   type HeroSlide,
 } from "@/lib/landing-site-settings";
+import { SITE_HOME_H1_FALLBACK } from "@/lib/seo-site";
 
 /** 16:9 — cùng FULL_HERO_BANNER_SPEC (class tĩnh cho Tailwind) */
 const FULL_HERO_FRAME_CLASS = "relative w-full aspect-video";
@@ -164,6 +165,11 @@ function HeroSlideCopy({
       ) : null}
     </div>
   );
+}
+
+function HeroHomeH1Fallback({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+  return <h1 className="sr-only">{SITE_HOME_H1_FALLBACK}</h1>;
 }
 
 function HeroSlideImages({
@@ -324,16 +330,19 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
   if (!slide) return null;
 
   const minH = tier === "narrow" ? "min-h-[320px]" : "min-h-[420px]";
+  const useFallbackH1 = !(showsCopy && slide.title.trim());
 
   if (isFull) {
     return (
       <section
         ref={swipeRef}
+        aria-label="Banner trang chủ"
         className={cn(
           "relative w-full overflow-hidden bg-[#101e37] text-white select-none",
           swipeClass,
         )}
       >
+        <HeroHomeH1Fallback visible={useFallbackH1} />
         <div className={FULL_HERO_FRAME_CLASS}>
           <HeroSlideImages
             items={items}
@@ -361,6 +370,7 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
     return (
       <section
         ref={swipeRef}
+        aria-label="Banner trang chủ"
         className={cn(
           "relative overflow-hidden select-none",
           minH,
@@ -368,6 +378,7 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
           swipeClass,
         )}
       >
+        <HeroHomeH1Fallback visible={useFallbackH1} />
         <div className="absolute inset-0">
           <HeroSlideImages
             items={items}
@@ -384,6 +395,7 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
   return (
     <section
       ref={swipeRef}
+      aria-label="Banner trang chủ"
       className={cn(
         "relative grid overflow-hidden bg-[#101e37] text-white select-none",
         minH,
@@ -392,6 +404,7 @@ export function HeroCarousel({ slides, previewWidth }: HeroCarouselProps) {
         swipeClass,
       )}
     >
+      <HeroHomeH1Fallback visible={useFallbackH1} />
       <div
         className={cn(
           "relative z-10 flex flex-col justify-center px-5 py-12 sm:px-8 sm:py-16",

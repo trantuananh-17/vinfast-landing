@@ -194,10 +194,13 @@ export function VehicleCatalog({
   return (
     <section
       id="xe"
+      aria-labelledby="vehicle-catalog-title"
       className="mx-auto max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] px-4 py-14 sm:px-6 sm:py-16"
     >
       <FadeIn eager>
-        <h2 className="text-3xl font-bold">Chọn xe theo cách của bạn</h2>
+        <h2 id="vehicle-catalog-title" className="text-3xl font-bold">
+          Chọn xe theo cách của bạn
+        </h2>
       </FadeIn>
 
       <div className="mt-8 flex flex-wrap gap-2">

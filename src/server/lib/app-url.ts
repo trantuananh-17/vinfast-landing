@@ -42,10 +42,19 @@ export function trustedAppOrigins(): string[] {
     "http://localhost:3000",
     "http://127.0.0.1:3000",
   ]);
+  const adminHost = process.env.ADMIN_PUBLIC_HOST?.trim();
+  if (adminHost) {
+    const hostname = adminHost.replace(/^https?:\/\//, "").split("/")[0];
+    if (hostname) {
+      origins.add(`https://${hostname}`);
+      origins.add(`http://${hostname}`);
+    }
+  }
   for (const raw of [
     process.env.APP_URL,
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
+    process.env.SEO_CANONICAL_URL,
   ]) {
     if (!raw) continue;
     try {

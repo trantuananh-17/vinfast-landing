@@ -28,8 +28,11 @@ export function ContactSection({
         className="pointer-events-none absolute top-0 scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))]"
         aria-hidden
       />
+      <section aria-labelledby="contact-location-heading">
       <FadeIn>
-        <h2 className="text-3xl font-bold">{settings.aboutTitle}</h2>
+        <h2 id="contact-location-heading" className="text-3xl font-bold">
+          {settings.aboutTitle}
+        </h2>
         <p className="mt-4">
           <strong>Địa chỉ:</strong> {settings.addressLine}
         </p>
@@ -55,12 +58,17 @@ export function ContactSection({
           </Link>
         </Button>
       </FadeIn>
+      </section>
+      <section aria-labelledby="contact-form-heading">
       <FadeIn delay={0.1}>
-        <h2 className="text-2xl font-bold">Yêu cầu tư vấn</h2>
+        <h2 id="contact-form-heading" className="text-2xl font-bold">
+          Yêu cầu tư vấn
+        </h2>
         <div className="mt-6">
           <ContactForm vehicles={vehicles} />
         </div>
       </FadeIn>
+      </section>
     </section>
   );
 }

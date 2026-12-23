@@ -56,12 +56,13 @@ export function PromoBannerCore({
         >
           {promo.dateLabel}
         </p>
-        <h3
+        <h2
+          id="promo-banner-title"
           className="mt-2 text-xl font-bold sm:text-2xl"
           style={{ color: theme.titleColor }}
         >
           {promo.title}
-        </h3>
+        </h2>
         <p className="mt-1" style={{ color: theme.subtitleColor }}>
           {promo.subtitle}
         </p>

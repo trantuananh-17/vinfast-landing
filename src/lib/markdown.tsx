@@ -42,6 +42,7 @@ export function MarkdownArticle({ content }: { content: string }) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
         components={{
+          h1: ({ children }) => <h2>{children}</h2>,
           img: ({ src, alt }) => {
             if (!src || typeof src !== "string") return null;
             return (

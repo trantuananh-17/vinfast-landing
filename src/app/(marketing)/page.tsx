@@ -18,8 +18,22 @@ import type { LandingSiteSettings } from "@/lib/landing-site-settings";
 import { DEFAULT_LANDING_SITE_SETTINGS } from "@/lib/landing-site-settings";
 import { landingQueryKeys } from "@/lib/landing-query-keys";
 import { getServerQueryClient } from "@/lib/query-client";
+import { buildSeoMetadata } from "@/lib/seo-metadata";
+import {
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_HOME_TITLE,
+} from "@/lib/seo-site";
 
 export const revalidate = 60;
+
+export const metadata = {
+  ...buildSeoMetadata({
+    title: SITE_HOME_TITLE,
+    description: SITE_DEFAULT_DESCRIPTION,
+    pathname: "/",
+  }),
+  title: { absolute: SITE_HOME_TITLE },
+};
 
 type HomePageProps = {
   searchParams: Promise<{ q?: string }>;

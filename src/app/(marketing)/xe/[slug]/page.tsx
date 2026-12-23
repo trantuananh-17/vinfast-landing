@@ -6,6 +6,8 @@ import { VehiclePdpFeatures } from "@/components/marketing/vehicle-pdp/vehicle-p
 import { VehiclePdpHighlights } from "@/components/marketing/vehicle-pdp/vehicle-pdp-highlights";
 import { VehiclePdpLeadFooter } from "@/components/marketing/vehicle-pdp/vehicle-pdp-lead-footer";
 import { VehiclePdpPageMeta } from "@/components/marketing/vehicle-pdp/vehicle-pdp-page-meta";
+import { JsonLdVehicleProduct } from "@/components/seo/json-ld";
+import { buildSeoMetadata } from "@/lib/seo-metadata";
 import { VehiclePdpSpecs } from "@/components/marketing/vehicle-pdp/vehicle-pdp-specs";
 import { VehiclePdpWarranty } from "@/components/marketing/vehicle-pdp/vehicle-pdp-warranty";
 import { getPublicVehicleBySlug } from "@/lib/landing-api";
@@ -23,10 +25,16 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   try {
     const vehicle = await getPublicVehicleBySlug(slug);
-    return {
-      title: `VinFast ${vehicle.name}`,
-      description: vehicle.specNote ?? `Chi tiết VinFast ${vehicle.name}.`,
-    };
+    const title = `VinFast ${vehicle.name}`;
+    const description =
+      vehicle.specNote?.trim() ||
+      `Thông số, tính năng và đăng ký tư vấn VinFast ${vehicle.name} tại đại lý Vân Canh.`;
+    return buildSeoMetadata({
+      title,
+      description,
+      pathname: `/xe/${slug}`,
+      ogImage: vehicle.heroImage,
+    });
   } catch (error) {
     notFoundIfLandingMissing(error);
   }
@@ -57,8 +65,18 @@ export default async function VehiclePdpPage({ params }: PageProps) {
     notFound();
   }
 
+  const pdpOgImage =
+    vehicle.heroImage ?? resolvedHero.vehicleImageDesktopSrc ?? resolvedHero.vehicleImageSrc;
+
   return (
     <>
+      <JsonLdVehicleProduct
+        slug={slug}
+        name={vehicle.name}
+        description={vehicle.specNote}
+        imageSrc={pdpOgImage}
+        priceWithBattery={vehicle.priceWithBattery}
+      />
       <VehiclePdpPageMeta modelName={vehicle.name} />
       <VehiclePdpHeroBanner
         productName={vehicle.name}

@@ -22,20 +22,23 @@ export function NewsPreview({ posts }: { posts: BlogSummary[] }) {
   return (
     <section
       id="tintuc"
+      aria-labelledby="news-preview-title"
       className="mx-auto max-w-7xl scroll-mt-[calc(var(--site-header-offset,5.5rem)-var(--site-scroll-anchor-nudge))] px-4 py-14 sm:px-6 sm:py-16"
     >
       <FadeIn>
-        <h2 className="text-3xl font-bold">Nhịp sống xanh cùng VinFast</h2>
+        <h2 id="news-preview-title" className="text-3xl font-bold">
+          Nhịp sống xanh cùng VinFast
+        </h2>
       </FadeIn>
       <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {items.map((post, i) => (
           <FadeIn key={post.id} delay={i * 0.06}>
             <article className="rounded-lg border border-border p-5 transition hover:border-primary/40">
-              {post.tags[0] && (
-                <span className="text-xs font-bold tracking-wide text-[#426895] uppercase">
+              {post.tags[0] ? (
+                <p className="text-xs font-bold tracking-wide text-[#426895] uppercase">
                   {post.tags[0]}
-                </span>
-              )}
+                </p>
+              ) : null}
               <h3 className="mt-2 text-lg leading-snug font-bold">
                 <Link
                   href={`/tin-tuc/${post.slug}`}

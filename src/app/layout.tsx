@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+import { rootMetadataBase } from "@/lib/seo-metadata";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "VinFast Vân Canh | Đại lý xe máy điện 3S",
-  description:
-    "Đại lý xe máy điện VinFast 3S Vân Canh — tư vấn, lái thử, bảo hành và dịch vụ.",
-};
+export const metadata: Metadata = rootMetadataBase();
 
 export default function RootLayout({
   children,

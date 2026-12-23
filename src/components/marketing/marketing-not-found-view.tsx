@@ -11,7 +11,6 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
-  EmptyTitle,
 } from "@/components/ui/empty";
 import {
   InputGroup,
@@ -56,9 +55,9 @@ export function MarketingNotFoundView() {
         <EmptyMedia variant="icon">
           <SearchIcon aria-hidden />
         </EmptyMedia>
-        <EmptyTitle className="text-2xl font-bold sm:text-3xl">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           Không tìm thấy trang
-        </EmptyTitle>
+        </h1>
         <EmptyDescription className="text-base">
           Đường dẫn không tồn tại, xe hoặc bài viết có thể đã được gỡ. Thử tìm
           xe bên dưới hoặc quay về trang chủ.
