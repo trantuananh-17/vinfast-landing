@@ -25,6 +25,7 @@ import {
   type HeroSlidesFormValues,
 } from "@/lib/form-schemas/hero-slides";
 import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import type { HeroSlide, LandingSiteSettings } from "@/lib/landing-site-settings";
 import {
   emptyHeroSlide,
@@ -87,6 +88,7 @@ export function LandingBannerSettings({
   const slides = form.watch("slides");
   const { errors, isSubmitting } = form.formState;
   const [previewOpen, setPreviewOpen] = useState(false);
+  const syncAdmin = useAdminMutationSync();
 
   const slidesRootError =
     typeof errors.slides?.message === "string"
@@ -100,6 +102,7 @@ export function LandingBannerSettings({
       });
       toast.success("Đã lưu banner.");
       form.reset(data);
+      await syncAdmin();
     } catch {
       toast.error("Không lưu được banner.");
     }

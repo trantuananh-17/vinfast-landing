@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminConfirm } from "@/hooks/use-admin-confirm";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import { adminApi } from "@/lib/admin-api";
 import type { PdpSpecsPreset } from "@/lib/vehicle-pdp-specs-presets";
 
@@ -194,6 +195,7 @@ export function VehiclePdpSpecsForm({
   const [dropGroupIndex, setDropGroupIndex] = useState<number | null>(null);
   const [dropRowIndex, setDropRowIndex] = useState<number | null>(null);
   const { ask, confirmDialog } = useAdminConfirm();
+  const syncAdmin = useAdminMutationSync();
 
   const previewHref = `/xe/${vehicleSlug}#pdp-specs`;
   const isDirty =
@@ -299,6 +301,7 @@ export function VehiclePdpSpecsForm({
         savedFingerprint: specsDirtyFingerprint(normalizedForSave, nextNotes),
       });
       setFieldErrors({});
+      await syncAdmin();
       toast.success("Đã lưu thông số PDP.");
     } catch (err) {
       const msg =

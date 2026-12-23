@@ -19,6 +19,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { SiteBrand } from "@/components/marketing/site-brand";
+import { cn } from "cn";
+
+/** Cùng shell nav chính / subnav PDP — tránh nhảy chiều cao header khi đổi. */
+const MARKETING_HEADER_NAV_SHELL =
+  "mx-auto flex min-h-[4.5rem] max-w-7xl items-center px-4 py-3 sm:px-6 sm:py-4";
 
 const sections = [
   { id: "xe", label: "Xe máy điện" },
@@ -113,7 +118,14 @@ export function SiteHeader() {
       const pastMidPx = 150;
       const heroMidY = hero.offsetTop + hero.offsetHeight / 2;
       const triggerScrollY = heroMidY + pastMidPx - headerOffsetPx();
-      setPdpSubnavActive(window.scrollY >= Math.max(0, triggerScrollY));
+      const y = window.scrollY;
+      const on = Math.max(0, triggerScrollY);
+      /** Trễ nhỏ để không bật/tắt subnav giật ở ngưỡng cuộn. */
+      const hysteresis = 32;
+      setPdpSubnavActive((prev) => {
+        if (prev) return y >= on - hysteresis;
+        return y >= on;
+      });
     };
 
     sync();
@@ -169,6 +181,7 @@ export function SiteHeader() {
   );
 
   const showPdpSubnav = isPdp && pdpModelName && pdpSubnavActive;
+  const pdpHeaderSwap = isPdp && Boolean(pdpModelName);
 
   const onPdpLeadClick = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -185,99 +198,127 @@ export function SiteHeader() {
     [open],
   );
 
+  const mainNav = (
+    <nav
+      className={cn(
+        MARKETING_HEADER_NAV_SHELL,
+        "justify-between gap-5",
+      )}
+      aria-hidden={pdpHeaderSwap && showPdpSubnav ? true : undefined}
+    >
+      <SiteBrand priority />
+
+      <div className="hidden items-center gap-6 text-sm font-semibold md:flex">
+        {sections.map((l) => (
+          <Link
+            key={l.id}
+            href={`/#${l.id}`}
+            onClick={(e) => onSectionClick(e, l.id)}
+            className="text-foreground/90 hover:text-primary"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Button asChild className="hidden sm:inline-flex">
+          {isPdp ? (
+            <a href={`#${PDP_LEAD_FOOTER_ID}`} onClick={onPdpLeadClick}>
+              Đăng ký tư vấn
+            </a>
+          ) : (
+            <Link href="/#lienhe" onClick={(e) => onSectionClick(e, "lienhe")}>
+              Đăng ký lái thử
+            </Link>
+          )}
+        </Button>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="md:hidden">
+              <Menu className="size-5" />
+              <span className="sr-only">Mở menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="right"
+            className="w-[min(100%,20rem)] gap-0 border-0 border-l-0 p-0 shadow-xl sm:max-w-xs"
+          >
+            <SheetHeader className="space-y-0 border-b border-[#e8edf3] p-0">
+              <div className="flex items-center px-5 py-4 pr-12">
+                <SiteBrand
+                  className="origin-left scale-90"
+                  onNavigate={() => setOpen(false)}
+                />
+                <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
+              </div>
+            </SheetHeader>
+            <nav className="flex flex-col px-4 py-3 text-base font-semibold">
+              {sections.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => goToHomeSection(l.id, true)}
+                  className="rounded-md px-3 py-3.5 text-left text-foreground/90 transition-colors hover:bg-[#f0f4f9] hover:text-primary"
+                >
+                  {l.label}
+                </button>
+              ))}
+              {isPdp ? (
+                <Button
+                  type="button"
+                  className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
+                  onClick={onPdpLeadClick}
+                >
+                  Đăng ký tư vấn
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
+                  onClick={() => goToHomeSection("lienhe", true)}
+                >
+                  Đăng ký lái thử
+                </Button>
+              )}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </nav>
+  );
+
   return (
     <header
       data-site-header
+      data-pdp-page={pdpHeaderSwap ? "true" : undefined}
       data-pdp-subnav={showPdpSubnav ? "true" : undefined}
-      className="sticky top-0 z-50 border-b border-[#e8edf3] bg-white/95 backdrop-blur"
+      className="sticky top-0 z-[100] border-b border-[#e8edf3] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]"
     >
-      {showPdpSubnav ? (
-        <VehiclePdpSubnavBar modelName={pdpModelName} />
-      ) : (
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6">
-        <SiteBrand priority />
-
-        <div className="hidden items-center gap-6 text-sm font-semibold md:flex">
-          {sections.map((l) => (
-            <Link
-              key={l.id}
-              href={`/#${l.id}`}
-              onClick={(e) => onSectionClick(e, l.id)}
-              className="text-foreground/90 hover:text-primary"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button asChild className="hidden sm:inline-flex">
-            {isPdp ? (
-              <a
-                href={`#${PDP_LEAD_FOOTER_ID}`}
-                onClick={onPdpLeadClick}
-              >
-                Đăng ký tư vấn
-              </a>
-            ) : (
-              <Link href="/#lienhe" onClick={(e) => onSectionClick(e, "lienhe")}>
-                Đăng ký lái thử
-              </Link>
+      {pdpHeaderSwap ? (
+        <div className="grid grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1">
+          <div
+            className={cn(
+              "transition-opacity duration-200",
+              showPdpSubnav &&
+                "pointer-events-none opacity-0",
             )}
-          </Button>
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="md:hidden">
-                <Menu className="size-5" />
-                <span className="sr-only">Mở menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[min(100%,20rem)] gap-0 border-0 border-l-0 p-0 shadow-xl sm:max-w-xs"
-            >
-              <SheetHeader className="space-y-0 border-b border-[#e8edf3] p-0">
-                <div className="flex items-center px-5 py-4 pr-12">
-                  <SiteBrand
-                    className="origin-left scale-90"
-                    onNavigate={() => setOpen(false)}
-                  />
-                  <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
-                </div>
-              </SheetHeader>
-              <nav className="flex flex-col px-4 py-3 text-base font-semibold">
-                {sections.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => goToHomeSection(l.id, true)}
-                    className="rounded-md px-3 py-3.5 text-left text-foreground/90 transition-colors hover:bg-[#f0f4f9] hover:text-primary"
-                  >
-                    {l.label}
-                  </button>
-                ))}
-                {isPdp ? (
-                  <Button
-                    type="button"
-                    className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
-                    onClick={onPdpLeadClick}
-                  >
-                    Đăng ký tư vấn
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    className="mx-1 mt-4 mb-2 w-[calc(100%-0.5rem)]"
-                    onClick={() => goToHomeSection("lienhe", true)}
-                  >
-                    Đăng ký lái thử
-                  </Button>
-                )}
-              </nav>
-            </SheetContent>
-          </Sheet>
+          >
+            {mainNav}
+          </div>
+          <div
+            className={cn(
+              "transition-opacity duration-200",
+              !showPdpSubnav &&
+                "pointer-events-none opacity-0",
+            )}
+            aria-hidden={!showPdpSubnav ? true : undefined}
+          >
+            <VehiclePdpSubnavBar modelName={pdpModelName!} />
+          </div>
         </div>
-      </nav>
+      ) : (
+        mainNav
       )}
     </header>
   );

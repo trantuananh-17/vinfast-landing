@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAdminConfirm } from "@/hooks/use-admin-confirm";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import { adminApi } from "@/lib/admin-api";
 import type {
   PdpFeatureInfoItemMock,
@@ -170,6 +171,7 @@ export function VehiclePdpFeaturesForm({
   const [dragItemIndex, setDragItemIndex] = useState<number | null>(null);
   const [dropItemIndex, setDropItemIndex] = useState<number | null>(null);
   const { ask, confirmDialog } = useAdminConfirm();
+  const syncAdmin = useAdminMutationSync();
   const previewHref = `/xe/${vehicleSlug}#pdp-features`;
   const isDirty = JSON.stringify(features) !== savedFingerprint;
   const highlightCount = useMemo(
@@ -279,6 +281,7 @@ export function VehiclePdpFeaturesForm({
         savedFingerprint: JSON.stringify(normalizedForSave),
       });
       setFieldErrors({});
+      await syncAdmin();
       toast.success("Đã lưu tính năng PDP.");
     } catch {
       toast.error("Không lưu được. Kiểm tra dữ liệu và thử lại.");

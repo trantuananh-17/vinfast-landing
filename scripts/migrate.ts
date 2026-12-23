@@ -24,27 +24,6 @@ async function applySupplementalContactEmail(pool: Pool) {
   console.log("Applied supplemental", file);
 }
 
-async function applySupplementalPdpSkylineUrls(pool: Pool) {
-  const reg = await pool.query(
-    "SELECT to_regclass('public.vehicle_pdp_hero_meta') AS reg",
-  );
-  if (!reg.rows[0]?.reg) return;
-  const mobile = await pool.query(`
-    UPDATE vehicle_pdp_hero_meta
-    SET skyline_mobile_src = NULL
-    WHERE skyline_mobile_src ILIKE '%/api/media/%hinh-anh-xe-may-dien-hero-mobile%'
-  `);
-  const desktop = await pool.query(`
-    UPDATE vehicle_pdp_hero_meta
-    SET skyline_desktop_src = NULL
-    WHERE skyline_desktop_src ILIKE '%/api/media/%hinh-anh-xe-may-dien-hero-desktop%'
-  `);
-  const touched = (mobile.rowCount ?? 0) + (desktop.rowCount ?? 0);
-  if (touched > 0) {
-    console.log("Cleared legacy PDP skyline media URLs:", touched);
-  }
-}
-
 async function applySupplementalLandingSettings(pool: Pool) {
   const reg = await pool.query(
     "SELECT to_regclass('public.landing_settings') AS reg",
@@ -64,7 +43,6 @@ async function main() {
   await migrate(db, { migrationsFolder: "./drizzle" });
   await applySupplementalContactEmail(pool);
   await applySupplementalLandingSettings(pool);
-  await applySupplementalPdpSkylineUrls(pool);
   await pool.end();
   console.log("Migrations applied.");
 }

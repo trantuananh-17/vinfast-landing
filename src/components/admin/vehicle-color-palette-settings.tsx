@@ -27,6 +27,7 @@ import {
   type ColorPaletteDraftValues,
 } from "@/lib/form-schemas/color-palette-draft";
 import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import type { VehicleColorPaletteEntry } from "@/lib/vehicle-color-palette";
 
 const adminSectionClass =
@@ -54,6 +55,15 @@ export function VehicleColorPaletteSettings({
     {},
   );
   const [addError, setAddError] = useState<string | null>(null);
+  const syncAdmin = useAdminMutationSync();
+
+  const reloadPalette = useCallback(async () => {
+    const res = await adminApi
+      .get("vehicle-color-palette")
+      .json<{ items: VehicleColorPaletteEntry[] }>();
+    setItems(res.items);
+    setLoadError(null);
+  }, []);
 
   function isHexColor(value: string) {
     return /^#?[0-9A-Fa-f]{6}$/.test(value.trim());
@@ -111,12 +121,14 @@ export function VehicleColorPaletteSettings({
         },
       });
       toast.success("Đã lưu màu.");
+      await reloadPalette();
+      await syncAdmin();
     } catch {
       toast.error("Không lưu được.");
     } finally {
       setPending(false);
     }
-  }, []);
+  }, [reloadPalette, syncAdmin]);
 
   async function addColor(values: ColorPaletteDraftValues) {
     setAddError(null);
@@ -144,6 +156,8 @@ export function VehicleColorPaletteSettings({
         return next;
       });
       toast.success("Đã thêm màu.");
+      await reloadPalette();
+      await syncAdmin();
     } catch {
       setAddError("Không thêm được (key trùng hoặc mã màu không hợp lệ).");
     } finally {

@@ -11,6 +11,7 @@ import { scheduleMediaClaim } from "@/server/lib/media-registry";
 import { collectVehicleImageUrls } from "@/server/lib/media-url-extract";
 import { revalidateLandingVehicles } from "@/server/lib/revalidate-landing";
 import { logAdminAction } from "@/server/lib/audit";
+import { resolveVinfastSourceUrl } from "@/lib/vehicle-detail-link";
 import { slugify } from "@/server/lib/slug";
 import {
   decodeAdminCursor,
@@ -39,10 +40,6 @@ import {
   loadVehiclePdpHighlightsAdmin,
   replaceVehiclePdpHighlights,
 } from "@/server/lib/vehicle-pdp-highlights-db";
-import {
-  loadVehiclePdpHeroAdmin,
-  replaceVehiclePdpHero,
-} from "@/server/lib/vehicle-pdp-hero-db";
 import {
   PDP_FEATURES_MAX_HIGHLIGHTS,
   PDP_FEATURES_MAX_ITEMS,
@@ -145,14 +142,6 @@ const highlightsBodySchema = z.object({
   slides: z.array(highlightSlideSchema),
 });
 
-const heroBodySchema = z.object({
-  tagline: z.string().optional().nullable(),
-  vehicleImageSrc: z.string().min(1),
-  vehicleImageDesktopSrc: z.string().optional().nullable(),
-  skylineMobileSrc: z.string().optional().nullable(),
-  skylineDesktopSrc: z.string().optional().nullable(),
-});
-
 const colorVariantSchema = z.object({
   colorKey: z.string().min(1),
   imageSrc: z.string().min(1),
@@ -207,7 +196,7 @@ async function buildVehicleWrite(body: z.infer<typeof vehicleBody>) {
     gallery: colorVariants,
     defaultColorId,
     heroImageSrc,
-    vinfastSourceUrl: body.vinfastSourceUrl,
+    vinfastSourceUrl: resolveVinfastSourceUrl(body.vinfastSourceUrl, slug),
     specNote: body.specNote,
     catalogOnlyPriceLabel: body.catalogOnlyPriceLabel,
     isPublished: body.isPublished,
@@ -431,60 +420,6 @@ export const adminVehiclesRouter = new Hono<{ Variables: AuthVariables }>()
       return c.json({ ok: true, highlights: saved.highlights });
     },
   )
-  .get("/:id/pdp-hero", async (c) => {
-    const id = c.req.param("id");
-    const row = await db.query.vehicles.findFirst({
-      where: eq(vehicles.id, id),
-    });
-    if (!row) return c.json({ error: "Not found" }, 404);
-    const bundle = await loadVehiclePdpHeroAdmin(id);
-    return c.json({
-      vehicle: { id: row.id, name: row.name, slug: row.slug },
-      hero: bundle.hero,
-      dbReady: bundle.dbReady,
-    });
-  })
-  .put(
-    "/:id/pdp-hero",
-    zValidator("json", heroBodySchema),
-    async (c) => {
-      const id = c.req.param("id");
-      const body = c.req.valid("json");
-      const user = c.get("user");
-      const existing = await db.query.vehicles.findFirst({
-        where: eq(vehicles.id, id),
-      });
-      if (!existing) return c.json({ error: "Not found" }, 404);
-
-      const bundle = await loadVehiclePdpHeroAdmin(id);
-      if (!bundle.dbReady) {
-        return c.json(
-          {
-            error:
-              "Chưa chạy migration bảng banner đầu trang. Chạy pnpm db:migrate.",
-          },
-          503,
-        );
-      }
-
-      await replaceVehiclePdpHero(id, {
-        vehicleImageSrc: body.vehicleImageSrc,
-        tagline: body.tagline ?? undefined,
-        vehicleImageDesktopSrc: body.vehicleImageDesktopSrc ?? undefined,
-        skylineMobileSrc: body.skylineMobileSrc ?? undefined,
-        skylineDesktopSrc: body.skylineDesktopSrc ?? undefined,
-      });
-      await logAdminAction({
-        userId: user.id,
-        action: "update",
-        entity: "vehicle_pdp_hero",
-        entityId: id,
-      });
-      revalidateLandingVehicles();
-      const saved = await loadVehiclePdpHeroAdmin(id);
-      return c.json({ ok: true, hero: saved.hero });
-    },
-  )
   .get("/:id/pdp-specs", async (c) => {
     const id = c.req.param("id");
     const row = await db.query.vehicles.findFirst({
@@ -649,11 +584,25 @@ export const adminVehiclesRouter = new Hono<{ Variables: AuthVariables }>()
         body.heroImageSrc !== undefined
           ? body.heroImageSrc?.trim() || null
           : existing.heroImageSrc;
-      const { colorVariants: _cv, defaultColorId: _dc, ...scalar } = body;
+      const {
+        colorVariants: _cv,
+        defaultColorId: _dc,
+        vinfastSourceUrl: rawVinfastLink,
+        ...scalar
+      } = body;
+      const linkSlug = body.slug ?? existing.slug;
       set = {
         ...scalar,
         ...(body.defaultColorId !== undefined ? { defaultColorId } : {}),
         ...(body.heroImageSrc !== undefined ? { heroImageSrc } : {}),
+        ...(rawVinfastLink !== undefined
+          ? {
+              vinfastSourceUrl: resolveVinfastSourceUrl(
+                rawVinfastLink,
+                linkSlug,
+              ),
+            }
+          : {}),
         updatedAt: new Date(),
       };
     }

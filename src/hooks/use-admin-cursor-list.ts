@@ -54,6 +54,8 @@ export function useAdminCursorList<T>({
       adminApi
         .get(`${resourcePath}?${search}`)
         .json<AdminCursorListResponse<T>>(),
+    staleTime: 0,
+    refetchOnMount: true,
   });
 
   const goNext = useCallback(() => {

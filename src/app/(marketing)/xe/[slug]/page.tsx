@@ -48,7 +48,11 @@ export default async function VehiclePdpPage({ params }: PageProps) {
   const features = vehicle.pdpFeatures ?? null;
   const highlights = vehicle.pdpHighlights ?? null;
   const specs = vehicle.pdpSpecs ?? null;
-  const resolvedHero = resolveVehiclePdpHero(vehicle.pdpHero ?? null, vehicle);
+  const resolvedHero = resolveVehiclePdpHero({
+    slug,
+    heroImage: vehicle.heroImage,
+    colorVariants: vehicle.colorVariants,
+  });
   if (!resolvedHero) {
     notFound();
   }

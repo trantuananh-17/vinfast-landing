@@ -28,6 +28,7 @@ import {
 import { PDP_SUMMARY_METRICS_MAX } from "@/lib/vehicle-pdp-admin-limits";
 import type { VehiclePdpSummaryDbSlice } from "@/lib/vehicle-pdp-product-summary-presets";
 import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 
 type VehiclePdpSummaryFormProps = {
   vehicleId: string;
@@ -84,6 +85,7 @@ export function VehiclePdpSummaryForm({
   const values = form.watch();
   const { errors, isSubmitting } = form.formState;
   const { ask, confirmDialog } = useAdminConfirm();
+  const syncAdmin = useAdminMutationSync();
 
   const previewHref = `/xe/${vehicleSlug}#pdp-product-summary`;
   const isDirty =
@@ -129,6 +131,7 @@ export function VehiclePdpSummaryForm({
       const fingerprint = JSON.stringify(data);
       setMeta({ savedFingerprint: fingerprint });
       form.reset(data);
+      await syncAdmin();
       toast.success("Đã lưu chỉ số tóm tắt.");
     } catch {
       toast.error("Không lưu được. Kiểm tra dữ liệu và thử lại.");

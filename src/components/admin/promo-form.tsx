@@ -26,6 +26,7 @@ import {
 } from "@/lib/form-schemas/promo";
 import { DEFAULT_PROMO_THEME_ID } from "@/lib/promo-themes";
 import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 
 const adminSectionClass =
   "rounded-lg border border-[#e8edf3] bg-[#fcfcfd] p-4 md:p-5";
@@ -60,6 +61,7 @@ function PromoDisplayToggle({
 
 export function PromoForm() {
   const qc = useQueryClient();
+  const syncAdmin = useAdminMutationSync();
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "promo"],
     queryFn: () => adminApi.get("promo").json<PromoFormValues>(),
@@ -87,7 +89,8 @@ export function PromoForm() {
     try {
       await adminApi.put("promo", { json: promo });
       toast.success("Đã cập nhật ưu đãi");
-      qc.invalidateQueries({ queryKey: ["admin", "promo"] });
+      await qc.invalidateQueries({ queryKey: ["admin", "promo"] });
+      await syncAdmin();
       form.reset(promo);
     } catch {
       toast.error("Lưu thất bại");

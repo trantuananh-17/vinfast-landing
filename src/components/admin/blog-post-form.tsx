@@ -28,6 +28,7 @@ import {
 } from "@/components/admin/admin-labeled-field";
 import { BlogPostCtaFields } from "@/components/admin/blog/blog-post-cta-fields";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import {
   blogMetaFormSchema,
   type BlogMetaFormValues,
@@ -95,6 +96,7 @@ export function BlogPostForm({
   };
 }) {
   const router = useRouter();
+  const syncAdmin = useAdminMutationSync();
   const initialCategory =
     (initial?.tags?.[0] as BlogCategory | undefined) ?? BLOG_CATEGORIES[0];
 
@@ -209,6 +211,7 @@ export function BlogPostForm({
           ctaHref: normalizedCtaHref ?? "",
         }),
       );
+      await syncAdmin("blog-posts");
       router.push("/admin/blog-posts");
     } catch {
       toast.error("Lưu thất bại");

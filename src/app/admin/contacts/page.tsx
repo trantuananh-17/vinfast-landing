@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -37,6 +36,7 @@ import {
 import { CursorPaginationBar } from "@/components/admin/cursor-pagination-bar";
 import { AdminTableSkeleton } from "@/components/admin/admin-table-skeleton";
 import { useAdminCursorList } from "@/hooks/use-admin-cursor-list";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import { adminApi } from "@/lib/admin-api";
 
 type Contact = {
@@ -57,8 +57,8 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function AdminContactsPage() {
-  const qc = useQueryClient();
   const router = useRouter();
+  const syncAdmin = useAdminMutationSync();
   const searchParams = useSearchParams();
   const [selected, setSelected] = useState<Contact | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -86,7 +86,7 @@ export default function AdminContactsPage() {
     try {
       await adminApi.patch(`contacts/${id}`, { json: { status } });
       toast.success("Đã cập nhật");
-      await qc.invalidateQueries({ queryKey: ["admin", "contacts"] });
+      await syncAdmin("contacts");
       setSelected(null);
     } catch {
       toast.error("Cập nhật thất bại");
@@ -98,7 +98,7 @@ export default function AdminContactsPage() {
     try {
       await adminApi.delete(`contacts/${id}`);
       toast.success("Đã xóa yêu cầu liên hệ");
-      await qc.invalidateQueries({ queryKey: ["admin", "contacts"] });
+      await syncAdmin("contacts");
       setDeleteConfirmOpen(false);
       setSelected(null);
     } catch {

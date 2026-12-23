@@ -2,6 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq, ilike } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import { resolveVinfastSourceUrl } from "@/lib/vehicle-detail-link";
 import { pickHeroImage, resolveDefaultColorId } from "@/lib/vehicle-colors";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
@@ -11,7 +12,6 @@ import { loadVehiclePdpSpecsPublished } from "@/server/lib/vehicle-pdp-specs-db"
 import { loadVehiclePdpSummaryPublished } from "@/server/lib/vehicle-pdp-summary-db";
 import { loadVehiclePdpFeaturesPublished } from "@/server/lib/vehicle-pdp-features-db";
 import { loadVehiclePdpHighlightsPublished } from "@/server/lib/vehicle-pdp-highlights-db";
-import { loadVehiclePdpHeroPublished } from "@/server/lib/vehicle-pdp-hero-db";
 import { redisCacheGet, redisCacheSet } from "@/server/lib/redis-cache";
 import {
   getVehiclePublicCacheVersion,
@@ -92,13 +92,12 @@ export const publicVehiclesRouter = new Hono()
       where: and(eq(vehicles.slug, slug), eq(vehicles.isPublished, true)),
     });
     if (!row) return c.json({ error: "Not found" }, 404);
-    const [pdpSpecs, pdpSummary, pdpFeatures, pdpHighlights, pdpHero] =
+    const [pdpSpecs, pdpSummary, pdpFeatures, pdpHighlights] =
       await Promise.all([
         loadVehiclePdpSpecsPublished(row.id),
         loadVehiclePdpSummaryPublished(row.id),
         loadVehiclePdpFeaturesPublished(row.id),
         loadVehiclePdpHighlightsPublished(row.id),
-        loadVehiclePdpHeroPublished(row.id),
       ]);
     const palette = await listVehicleColorPalette({ activeOnly: false });
     const payload = {
@@ -107,7 +106,6 @@ export const publicVehiclesRouter = new Hono()
       pdpSummary,
       pdpFeatures,
       pdpHighlights,
-      pdpHero,
     };
     if (cacheVersion !== "off") {
       void redisCacheSet(cacheKey, payload, vehiclePublicCacheTtlSeconds());
@@ -145,7 +143,10 @@ function mapVehicle(
     heroImage: hero,
     colorVariants,
     defaultColorId,
-    vinfastSourceUrl: row.vinfastSourceUrl,
+    vinfastSourceUrl: resolveVinfastSourceUrl(
+      row.vinfastSourceUrl,
+      row.slug,
+    ),
     specNote: row.specNote,
     catalogOnlyPriceLabel: row.catalogOnlyPriceLabel,
   };

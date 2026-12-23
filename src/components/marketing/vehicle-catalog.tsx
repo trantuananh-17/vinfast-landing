@@ -25,6 +25,7 @@ import {
 import type { VehiclePublic } from "@/lib/landing-api-types";
 import { useLandingVehiclesQuery } from "@/hooks/use-landing-queries";
 import { formatVnd } from "@/lib/format";
+import { isExternalHttpUrl } from "@/lib/vehicle-detail-link";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { pickHeroImage, shortColorLabel } from "@/lib/vehicle-colors";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -364,18 +365,27 @@ export function VehicleCatalog({
                 <p className="text-sm text-muted-foreground">{detail.specNote}</p>
               )}
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap">
-                {detail.vinfastSourceUrl && (
+                {detail.vinfastSourceUrl ? (
                   <Button variant="outline" className="sm:flex-1" asChild>
-                    <Link
-                      href={detail.vinfastSourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Xem thông số
-                      <ExternalLink className="size-4 opacity-70" aria-hidden />
-                    </Link>
+                    {isExternalHttpUrl(detail.vinfastSourceUrl) ? (
+                      <a
+                        href={detail.vinfastSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Xem thông số
+                        <ExternalLink
+                          className="size-4 opacity-70"
+                          aria-hidden
+                        />
+                      </a>
+                    ) : (
+                      <Link href={detail.vinfastSourceUrl}>
+                        Xem chi tiết
+                      </Link>
+                    )}
                   </Button>
-                )}
+                ) : null}
                 <Button className="sm:flex-1" asChild>
                   <Link href="#lienhe" onClick={() => setDetail(null)}>
                     Tư vấn mẫu xe này

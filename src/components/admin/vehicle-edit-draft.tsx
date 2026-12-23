@@ -14,7 +14,6 @@ import {
 
 export type VehicleEditTab =
   | "catalog"
-  | "pdp-hero"
   | "pdp-summary"
   | "pdp-features"
   | "pdp-highlights"

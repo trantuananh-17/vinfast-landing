@@ -1,6 +1,4 @@
-/**
- * Mẫu tham chiếu / prefill form admin — **không** dùng render PDP public.
- */
+/** Tagline / ảnh tuỳ chọn theo slug — PDP public (không còn admin DB). */
 export type PdpHeroContent = {
   vehicleImageSrc: string;
   vehicleImageDesktopSrc?: string;

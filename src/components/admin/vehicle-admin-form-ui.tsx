@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { adminApi } from "@/lib/admin-api";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import { VehiclePdpAdminNav } from "@/components/admin/vehicle-pdp-admin-nav";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
 import { EntityContainer } from "@/components/admin/entity-components";
@@ -241,6 +242,7 @@ export function VehiclePublishToggleRemote({
 }) {
   const [pending, setPending] = useState(false);
   const [publishHint, setPublishHint] = useState<string | null>(null);
+  const syncAdmin = useAdminMutationSync();
 
   async function persist(next: boolean) {
     setPending(true);
@@ -250,6 +252,7 @@ export function VehiclePublishToggleRemote({
       });
       onPublishedChange(next);
       setPublishHint(null);
+      await syncAdmin("vehicles");
     } catch {
       toast.error("Không cập nhật được trạng thái hiển thị.");
     } finally {

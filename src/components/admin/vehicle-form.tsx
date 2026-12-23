@@ -63,6 +63,8 @@ import {
   createVehicleFormSnapshot,
   vehicleSnapshotsEqual,
 } from "@/lib/vehicle-form-snapshot";
+import { vehiclePdpPath } from "@/lib/vehicle-detail-link";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 
 export type VehicleFormValues = {
   id?: string;
@@ -182,6 +184,7 @@ export function VehicleForm({
   palette: VehicleColorPaletteEntry[];
 }) {
   const router = useRouter();
+  const syncAdmin = useAdminMutationSync();
   const seeded = normalizeFormValues(initial ?? emptyVehicle, palette);
   const [catalogDraft, setCatalogDraft] = useHydratedTabDraft("catalog", () => ({
     values: seeded,
@@ -384,8 +387,8 @@ export function VehicleForm({
       };
       form.reset(savedValues);
       setBaseline(createVehicleFormSnapshot(savedValues));
+      await syncAdmin("vehicles");
       router.push("/admin/vehicles");
-      router.refresh();
     } catch {
       toast.error("Lưu thất bại");
     } finally {
@@ -402,7 +405,8 @@ export function VehicleForm({
     values.slug?.trim() || slugifyClient(values.name || "xe") || "xe";
 
   const entityId = values.slug ?? values.id ?? previewSlug;
-  const catalogPreviewHref = `/xe/${previewSlug}`;
+  const catalogPreviewHref = vehiclePdpPath(previewSlug);
+  const vinfastLinkDraft = (values.vinfastSourceUrl ?? "").trim();
 
   const deleteVariantLabel =
     deleteVariantIndex != null
@@ -712,9 +716,16 @@ export function VehicleForm({
 
         <FormSection title="Tham chiếu & ghi chú">
           <div className="grid gap-5">
-            <FieldGroup label="Link VinFast">
+            <FieldGroup
+              label="Link VinFast"
+              hint={
+                vinfastLinkDraft
+                  ? `Đang dùng link tùy chỉnh. Xóa hết ô trên rồi Lưu để dùng trang chi tiết mặc định: ${catalogPreviewHref}`
+                  : `Để trống khi Lưu sẽ tự gán ${catalogPreviewHref} — khách mở trang chi tiết xe trên web đại lý (nút «Xem chi tiết» trong catalog). Có thể thay bằng URL vinfastauto.com nếu cần.`
+              }
+            >
               <Input
-                placeholder="https://"
+                placeholder={`${catalogPreviewHref} hoặc https://vinfastauto.com/...`}
                 className={adminFieldInputClass}
                 {...form.register("vinfastSourceUrl")}
               />

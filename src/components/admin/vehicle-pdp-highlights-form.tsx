@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminConfirm } from "@/hooks/use-admin-confirm";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 import { adminApi } from "@/lib/admin-api";
 import type {
   PdpHighlightSlideMock,
@@ -123,6 +124,7 @@ export function VehiclePdpHighlightsForm({
   const [dragSlideIndex, setDragSlideIndex] = useState<number | null>(null);
   const [dropSlideIndex, setDropSlideIndex] = useState<number | null>(null);
   const { ask, confirmDialog } = useAdminConfirm();
+  const syncAdmin = useAdminMutationSync();
   const previewHref = `/xe/${vehicleSlug}#pdp-highlights`;
   const isDirty = JSON.stringify(highlights) !== savedFingerprint;
 
@@ -208,6 +210,7 @@ export function VehiclePdpHighlightsForm({
         savedFingerprint: JSON.stringify(normalizedForSave),
       });
       setFieldErrors({});
+      await syncAdmin();
       toast.success("Đã lưu carousel highlights.");
     } catch {
       toast.error("Không lưu được. Kiểm tra dữ liệu và thử lại.");

@@ -21,6 +21,7 @@ import {
 } from "@/lib/form-schemas/landing-information";
 import type { LandingSiteSettings, SocialLinks } from "@/lib/landing-site-settings";
 import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
 
 const SOCIAL_FIELDS: { key: keyof SocialLinks; label: string }[] = [
   { key: "facebook", label: "Facebook" },
@@ -63,6 +64,7 @@ export function LandingInformationSettings({
   });
 
   const { errors, isSubmitting } = form.formState;
+  const syncAdmin = useAdminMutationSync();
 
   async function onSubmit(data: LandingInformationFormValues) {
     try {
@@ -76,6 +78,7 @@ export function LandingInformationSettings({
       });
       toast.success("Đã lưu thông tin đại lý.");
       form.reset(data);
+      await syncAdmin();
     } catch {
       toast.error("Không lưu được.");
     }

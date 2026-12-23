@@ -17,7 +17,7 @@ export default async function MarketingLayout({
   return (
     <>
       <SiteHeader />
-      <main>{children}</main>
+      <main className="relative z-0 bg-white">{children}</main>
       <SiteFooter settings={site} />
     </>
   );
