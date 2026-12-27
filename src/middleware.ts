@@ -5,7 +5,7 @@ import {
   getPublicSiteHostname,
   hostSplitEnabled,
   isLocalDevHost,
-} from "@/lib/site-hosts";
+} from "@/features/marketing/lib/site-hosts";
 
 function httpsOrigin(host: string): string {
   return `https://${host}`;

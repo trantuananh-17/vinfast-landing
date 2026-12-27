@@ -1,7 +1,7 @@
 import cron from "node-cron";
 import { runDbBackupLocal } from "@/server/jobs/db-backup-local";
-import { reconcileCloudBackupJobs } from "@/server/lib/cloud-backup-jobs";
-import { purgeOrphanMediaUploads } from "@/server/lib/media-registry";
+import { reconcileCloudBackupJobs } from "@/server/modules/backup/lib/cloud-backup-jobs";
+import { purgeOrphanMediaUploads } from "@/server/modules/media/lib/media-registry";
 
 const tz = process.env.CRON_TZ ?? "Asia/Ho_Chi_Minh";
 const mediaSchedule = process.env.CRON_MEDIA_PURGE_SCHEDULE ?? "0 4 * * *";

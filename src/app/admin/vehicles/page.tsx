@@ -5,8 +5,8 @@ import { useMemo, useState } from "react";
 import {
   EntityContainer,
   EntityHeader,
-} from "@/components/admin/entity-components";
-import { CursorPaginationBar } from "@/components/admin/cursor-pagination-bar";
+} from "@/features/admin/components/entity-components";
+import { CursorPaginationBar } from "@/features/admin/components/cursor-pagination-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,10 +25,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AdminTableSkeleton } from "@/components/admin/admin-table-skeleton";
-import { useAdminCursorList } from "@/hooks/use-admin-cursor-list";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { VEHICLE_CATEGORIES } from "@/lib/vehicle-categories";
+import { AdminTableSkeleton } from "@/features/admin/components/admin-table-skeleton";
+import { useAdminCursorList } from "@/features/admin/hooks/use-admin-cursor-list";
+import { useDebouncedValue } from "@/features/shared/hooks/use-debounced-value";
+import { VEHICLE_CATEGORIES } from "@/features/vehicles/lib/vehicle-categories";
 
 type VehicleRow = {
   id: string;

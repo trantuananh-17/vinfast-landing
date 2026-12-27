@@ -1,6 +1,6 @@
-import { VehicleColorPaletteSettings } from "@/components/admin/vehicle-color-palette-settings";
-import { requireAdmin } from "@/lib/session";
-import { listVehicleColorPalette } from "@/server/lib/vehicle-color-palette-db";
+import { VehicleColorPaletteSettings } from "@/features/admin/components/vehicle-color-palette-settings";
+import { requireAdmin } from "@/features/admin/lib/session";
+import { listVehicleColorPalette } from "@/server/modules/vehicle/repositories/vehicle-color-palette.repository";
 
 export default async function VehicleColorsSettingsPage() {
   await requireAdmin();

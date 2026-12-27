@@ -1,19 +1,19 @@
 import { notFound } from "next/navigation";
-import { VehiclePdpHeroBanner } from "@/components/marketing/vehicle-pdp/vehicle-pdp-hero-banner";
-import { VehiclePdpHeroTagline } from "@/components/marketing/vehicle-pdp/vehicle-pdp-hero-tagline";
-import { VehiclePdpProductSummary } from "@/components/marketing/vehicle-pdp/vehicle-pdp-product-summary";
-import { VehiclePdpFeatures } from "@/components/marketing/vehicle-pdp/vehicle-pdp-features";
-import { VehiclePdpHighlights } from "@/components/marketing/vehicle-pdp/vehicle-pdp-highlights";
-import { VehiclePdpLeadFooter } from "@/components/marketing/vehicle-pdp/vehicle-pdp-lead-footer";
-import { VehiclePdpPageMeta } from "@/components/marketing/vehicle-pdp/vehicle-pdp-page-meta";
-import { JsonLdVehicleProduct } from "@/components/seo/json-ld";
-import { buildSeoMetadata } from "@/lib/seo-metadata";
-import { VehiclePdpSpecs } from "@/components/marketing/vehicle-pdp/vehicle-pdp-specs";
-import { VehiclePdpWarranty } from "@/components/marketing/vehicle-pdp/vehicle-pdp-warranty";
-import { getPublicVehicleBySlug } from "@/lib/landing-api";
-import { notFoundIfLandingMissing } from "@/lib/landing-not-found";
-import { resolveVehiclePdpHero } from "@/lib/resolve-vehicle-pdp-hero";
-import { mergePdpProductSummary } from "@/server/lib/vehicle-pdp-summary-db";
+import { VehiclePdpHeroBanner } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-hero-banner";
+import { VehiclePdpHeroTagline } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-hero-tagline";
+import { VehiclePdpProductSummary } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-product-summary";
+import { VehiclePdpFeatures } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-features";
+import { VehiclePdpHighlights } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-highlights";
+import { VehiclePdpLeadFooter } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-lead-footer";
+import { VehiclePdpPageMeta } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-page-meta";
+import { JsonLdVehicleProduct } from "@/features/seo/components/json-ld";
+import { buildSeoMetadata } from "@/features/marketing/lib/seo-metadata";
+import { VehiclePdpSpecs } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-specs";
+import { VehiclePdpWarranty } from "@/features/marketing/components/vehicle-pdp/vehicle-pdp-warranty";
+import { getPublicVehicleBySlug } from "@/features/marketing/lib/landing-api";
+import { notFoundIfLandingMissing } from "@/features/marketing/lib/landing-not-found";
+import { resolveVehiclePdpHero } from "@/features/vehicles/lib/resolve-vehicle-pdp-hero";
+import { mergePdpProductSummary } from "@/server/modules/vehicle/repositories/vehicle-pdp-summary.repository";
 
 export const dynamic = "force-dynamic";
 

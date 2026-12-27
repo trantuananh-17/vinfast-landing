@@ -1,6 +1,2 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+/** Shadcn CLI & legacy imports — implementation lives in features/shared. */
+export { cn } from "@/features/shared/lib/utils";

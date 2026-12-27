@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import {
   getSeoCanonicalOrigin,
   isSeoIndexingEnabled,
-} from "@/lib/seo-origin";
-import { listPublicSitemapUrls } from "@/server/lib/seo-sitemap-urls";
+} from "@/features/marketing/lib/seo-origin";
+import { listPublicSitemapUrls } from "@/server/modules/landing/lib/seo-sitemap-urls";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isSeoIndexingEnabled()) {

@@ -1,15 +1,15 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import Link from "next/link";
-import { FadeIn } from "@/components/motion/fade-in";
-import { buildSeoMetadata } from "@/lib/seo-metadata";
+import { FadeIn } from "@/features/shared/components/motion/fade-in";
+import { buildSeoMetadata } from "@/features/marketing/lib/seo-metadata";
 import {
   SITE_NEWS_INDEX_DESCRIPTION,
   SITE_NEWS_INDEX_TITLE,
-} from "@/lib/seo-site";
-import type { BlogListResponse } from "@/lib/landing-api-types";
-import { prefetchLandingBlogIndex } from "@/lib/landing-prefetch.server";
-import { landingQueryKeys } from "@/lib/landing-query-keys";
-import { getServerQueryClient } from "@/lib/query-client";
+} from "@/features/marketing/lib/seo-site";
+import type { BlogListResponse } from "@/features/marketing/lib/landing-api-types";
+import { prefetchLandingBlogIndex } from "@/features/marketing/lib/landing-prefetch.server";
+import { landingQueryKeys } from "@/features/marketing/lib/landing-query-keys";
+import { getServerQueryClient } from "@/features/marketing/lib/query-client";
 
 export const revalidate = 60;
 

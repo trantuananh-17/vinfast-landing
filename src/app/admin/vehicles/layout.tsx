@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/features/admin/lib/session";
 
 export default async function VehiclesAdminLayout({
   children,

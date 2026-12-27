@@ -1,5 +1,5 @@
-import { getPublicBlog } from "@/lib/landing-api";
-import { marketingJsonResponse } from "@/server/lib/marketing-route-cache";
+import { getPublicBlog } from "@/features/marketing/lib/landing-api";
+import { marketingJsonResponse } from "@/server/modules/landing/lib/marketing-route-cache";
 
 export const revalidate = 60;
 

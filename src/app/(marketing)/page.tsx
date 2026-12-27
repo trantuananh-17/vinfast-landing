@@ -1,28 +1,28 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { ContactSection } from "@/components/marketing/contact-section";
-import { DealerIntroSection } from "@/components/marketing/dealer-intro-section";
-import { HeroCarousel } from "@/components/marketing/hero-carousel";
-import { NewsPreview } from "@/components/marketing/news-preview";
-import { PromoBanner } from "@/components/marketing/promo-banner";
-import { ServicesSection } from "@/components/marketing/services-section";
-import { VehicleCatalog } from "@/components/marketing/vehicle-catalog";
-import { emptyLanding } from "@/lib/landing-fallback";
-import { LANDING_HOME_BLOG_PREVIEW_LIMIT } from "@/lib/landing-home";
-import { prefetchLandingHomePage } from "@/lib/landing-prefetch.server";
+import { ContactSection } from "@/features/marketing/components/contact-section";
+import { DealerIntroSection } from "@/features/marketing/components/dealer-intro-section";
+import { HeroCarousel } from "@/features/marketing/components/hero-carousel";
+import { NewsPreview } from "@/features/marketing/components/news-preview";
+import { PromoBanner } from "@/features/marketing/components/promo-banner";
+import { ServicesSection } from "@/features/marketing/components/services-section";
+import { VehicleCatalog } from "@/features/marketing/components/vehicle-catalog";
+import { emptyLanding } from "@/features/marketing/lib/landing-fallback";
+import { LANDING_HOME_BLOG_PREVIEW_LIMIT } from "@/features/marketing/lib/landing-home";
+import { prefetchLandingHomePage } from "@/features/marketing/lib/landing-prefetch.server";
 import type {
   BlogListResponse,
   LandingPromoPublic,
   VehiclesListResponse,
-} from "@/lib/landing-api-types";
-import type { LandingSiteSettings } from "@/lib/landing-site-settings";
-import { DEFAULT_LANDING_SITE_SETTINGS } from "@/lib/landing-site-settings";
-import { landingQueryKeys } from "@/lib/landing-query-keys";
-import { getServerQueryClient } from "@/lib/query-client";
-import { buildSeoMetadata } from "@/lib/seo-metadata";
+} from "@/features/marketing/lib/landing-api-types";
+import type { LandingSiteSettings } from "@/features/marketing/lib/landing-site-settings";
+import { DEFAULT_LANDING_SITE_SETTINGS } from "@/features/marketing/lib/landing-site-settings";
+import { landingQueryKeys } from "@/features/marketing/lib/landing-query-keys";
+import { getServerQueryClient } from "@/features/marketing/lib/query-client";
+import { buildSeoMetadata } from "@/features/marketing/lib/seo-metadata";
 import {
   SITE_DEFAULT_DESCRIPTION,
   SITE_HOME_TITLE,
-} from "@/lib/seo-site";
+} from "@/features/marketing/lib/seo-site";
 
 export const revalidate = 60;
 

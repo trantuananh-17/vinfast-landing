@@ -32,12 +32,12 @@ import {
 import {
   EntityContainer,
   EntityHeader,
-} from "@/components/admin/entity-components";
-import { CursorPaginationBar } from "@/components/admin/cursor-pagination-bar";
-import { AdminTableSkeleton } from "@/components/admin/admin-table-skeleton";
-import { useAdminCursorList } from "@/hooks/use-admin-cursor-list";
-import { useAdminMutationSync } from "@/hooks/use-admin-mutation-sync";
-import { adminApi } from "@/lib/admin-api";
+} from "@/features/admin/components/entity-components";
+import { CursorPaginationBar } from "@/features/admin/components/cursor-pagination-bar";
+import { AdminTableSkeleton } from "@/features/admin/components/admin-table-skeleton";
+import { useAdminCursorList } from "@/features/admin/hooks/use-admin-cursor-list";
+import { useAdminMutationSync } from "@/features/admin/hooks/use-admin-mutation-sync";
+import { adminApi } from "@/features/admin/lib/admin-api";
 
 type Contact = {
   id: string;

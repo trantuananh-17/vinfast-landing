@@ -1,4 +1,4 @@
-import { VehicleEditDraftProvider } from "@/components/admin/vehicle-edit-draft";
+import { VehicleEditDraftProvider } from "@/features/admin/components/vehicle-edit-draft";
 
 export default async function VehicleEditLayout({
   children,

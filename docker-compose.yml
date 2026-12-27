@@ -12,10 +12,10 @@ x-app-env: &app-env
   PGPASSWORD: vinfast
   DATABASE_URL: postgresql://vinfast:vinfast@postgres:5432/vinfast
   REDIS_URL: redis://redis:6379
-  APP_URL: http://localhost:3000
-  NEXT_PUBLIC_APP_URL: http://localhost:3000
-  BETTER_AUTH_URL: http://localhost:3000
-  INTERNAL_APP_URL: http://app:3000
+  APP_URL: ${APP_URL:-http://localhost:3000}
+  NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${APP_URL:-http://localhost:3000}}
+  INTERNAL_APP_URL: ${INTERNAL_APP_URL:-http://app:3000}
 
 x-data-volumes: &data-volumes
   - vinfast_uploads:/app/uploads

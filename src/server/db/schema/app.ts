@@ -8,11 +8,11 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import type { VehicleColorVariant } from "@/lib/vehicle-colors";
+import type { VehicleColorVariant } from "@/features/vehicles/lib/vehicle-colors";
 import type {
   HeroSlide,
   SocialLinks,
-} from "@/lib/landing-site-settings";
+} from "@/features/marketing/lib/landing-site-settings";
 
 export type { VehicleColorVariant };
 

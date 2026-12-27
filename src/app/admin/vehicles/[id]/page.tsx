@@ -1,9 +1,9 @@
-import { VehicleForm, type VehicleFormValues } from "@/components/admin/vehicle-form";
-import { requireAdmin } from "@/lib/session";
+import { VehicleForm, type VehicleFormValues } from "@/features/admin/components/vehicle-form";
+import { requireAdmin } from "@/features/admin/lib/session";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
-import { normalizeColorVariants } from "@/server/lib/vehicle-colors";
-import { listVehicleColorPalette } from "@/server/lib/vehicle-color-palette-db";
+import { normalizeColorVariants } from "@/server/modules/vehicle/lib/vehicle-colors";
+import { listVehicleColorPalette } from "@/server/modules/vehicle/repositories/vehicle-color-palette.repository";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 

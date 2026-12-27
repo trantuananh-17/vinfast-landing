@@ -1,8 +1,8 @@
-import { VehiclePdpSpecsForm } from "@/components/admin/vehicle-pdp-specs-form";
-import { requireAdmin } from "@/lib/session";
+import { VehiclePdpSpecsForm } from "@/features/admin/components/vehicle-pdp-specs-form";
+import { requireAdmin } from "@/features/admin/lib/session";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
-import { loadVehiclePdpSpecsAdmin } from "@/server/lib/vehicle-pdp-specs-db";
+import { loadVehiclePdpSpecsAdmin } from "@/server/modules/vehicle/repositories/vehicle-pdp-specs.repository";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 

@@ -35,6 +35,10 @@ yarn-error.log*
 .env
 .env*.local
 
+# VPS / SSH ghi chú cục bộ (không commit)
+deploy/*.local.md
+deploy/.ssh/
+
 # UI audit session (local only)
 docs/ui-audit/.auth/
 
@@ -42,8 +46,8 @@ docs/ui-audit/.auth/
 /test-results/
 /playwright-report/
 
-# drizzle
-drizzle/meta
+# drizzle — journal + snapshots cần trong image/clone (migrate)
+# drizzle/meta
 
 # typescript
 *.tsbuildinfo

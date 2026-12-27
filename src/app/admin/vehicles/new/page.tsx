@@ -1,6 +1,6 @@
-import { requireAdmin } from "@/lib/session";
-import { VehicleForm } from "@/components/admin/vehicle-form";
-import { listVehicleColorPalette } from "@/server/lib/vehicle-color-palette-db";
+import { requireAdmin } from "@/features/admin/lib/session";
+import { VehicleForm } from "@/features/admin/components/vehicle-form";
+import { listVehicleColorPalette } from "@/server/modules/vehicle/repositories/vehicle-color-palette.repository";
 
 export default async function NewVehiclePage() {
   await requireAdmin();

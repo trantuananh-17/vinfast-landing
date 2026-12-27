@@ -1,4 +1,4 @@
-import { purgeOrphanMediaUploads } from "@/server/lib/media-registry";
+import { purgeOrphanMediaUploads } from "@/server/modules/media/lib/media-registry";
 
 purgeOrphanMediaUploads()
   .then((r) => {

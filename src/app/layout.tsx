@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
-import { rootMetadataBase } from "@/lib/seo-metadata";
+import { rootMetadataBase } from "@/features/marketing/lib/seo-metadata";
 import "./globals.css";
 
 export const metadata: Metadata = rootMetadataBase();

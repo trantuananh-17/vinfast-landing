@@ -1,5 +1,5 @@
 import { handle } from "hono/vercel";
-import app from "@/server/hono/app";
+import app from "@/server/api/app";
 
 export const runtime = "nodejs";
 

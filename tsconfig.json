@@ -38,6 +38,6 @@
   "exclude": [
     "node_modules",
     "scripts",
-    "src/components/admin/legacy"
+    "src/features/admin/components/legacy"
   ]
 }

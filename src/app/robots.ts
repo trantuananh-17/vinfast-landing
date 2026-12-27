@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import {
   getSeoCanonicalOrigin,
   isSeoIndexingEnabled,
-} from "@/lib/seo-origin";
+} from "@/features/marketing/lib/seo-origin";
 
 export default function robots(): MetadataRoute.Robots {
   if (!isSeoIndexingEnabled()) {

@@ -1,4 +1,4 @@
-import type { MediaUploadKind } from "@/lib/media-upload-kind";
+import type { MediaUploadKind } from "@/features/vehicles/lib/media-upload-kind";
 
 export type MediaScope = "vehicle" | "blog" | "landing";
 

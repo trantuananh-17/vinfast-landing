@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlogPostCtaLink } from "@/components/marketing/blog-post-cta-link";
-import { BlogPostViewTracker } from "@/components/marketing/blog-post-view-tracker";
-import { JsonLdArticle } from "@/components/seo/json-ld";
-import { MarkdownArticle } from "@/lib/markdown";
-import { getPublicBlogPost } from "@/lib/landing-api";
-import { notFoundIfLandingMissing } from "@/lib/landing-not-found";
-import { buildSeoMetadata } from "@/lib/seo-metadata";
+import { BlogPostCtaLink } from "@/features/marketing/components/blog-post-cta-link";
+import { BlogPostViewTracker } from "@/features/marketing/components/blog-post-view-tracker";
+import { JsonLdArticle } from "@/features/seo/components/json-ld";
+import { MarkdownArticle } from "@/features/blog/lib/markdown";
+import { getPublicBlogPost } from "@/features/marketing/lib/landing-api";
+import { notFoundIfLandingMissing } from "@/features/marketing/lib/landing-not-found";
+import { buildSeoMetadata } from "@/features/marketing/lib/seo-metadata";
 
 export const dynamic = "force-dynamic";
 

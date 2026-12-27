@@ -1,5 +1,5 @@
-import { BlogPostForm } from "@/components/admin/blog-post-form";
-import { requireAuth } from "@/lib/session";
+import { BlogPostForm } from "@/features/admin/components/blog-post-form";
+import { requireAuth } from "@/features/admin/lib/session";
 import { db } from "@/server/db/client";
 import { blogPosts } from "@/server/db/schema";
 import { eq } from "drizzle-orm";

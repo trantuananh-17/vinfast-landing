@@ -1,5 +1,5 @@
-import { AdminLayoutClient } from "@/components/admin/admin-layout-client";
-import { requireAuth } from "@/lib/session";
+import { AdminLayoutClient } from "@/features/admin/components/admin-layout-client";
+import { requireAuth } from "@/features/admin/lib/session";
 
 export default async function AdminLayout({
   children,

@@ -1,12 +1,12 @@
-import { VehiclePdpSummaryForm } from "@/components/admin/vehicle-pdp-summary-form";
-import { requireAdmin } from "@/lib/session";
+import { VehiclePdpSummaryForm } from "@/features/admin/components/vehicle-pdp-summary-form";
+import { requireAdmin } from "@/features/admin/lib/session";
 import {
   resolvePdpProductSummaryPreset,
   type VehiclePdpSummaryDbSlice,
-} from "@/lib/vehicle-pdp-product-summary-presets";
+} from "@/features/vehicles/lib/vehicle-pdp-product-summary-presets";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
-import { loadVehiclePdpSummaryAdmin } from "@/server/lib/vehicle-pdp-summary-db";
+import { loadVehiclePdpSummaryAdmin } from "@/server/modules/vehicle/repositories/vehicle-pdp-summary.repository";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 

@@ -14,12 +14,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/admin/lib/auth-client";
 import {
   loginFormSchema,
   type LoginFormValues,
-} from "@/lib/form-schemas/auth";
-import { rhfAdminSubmitOptions } from "@/lib/rhf-admin";
+} from "@/features/shared/lib/form-schemas/auth";
+import { rhfAdminSubmitOptions } from "@/features/admin/lib/rhf-admin";
 
 function LoginForm() {
   const router = useRouter();

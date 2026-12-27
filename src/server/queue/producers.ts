@@ -1,7 +1,7 @@
 import {
   registerDbCloudBackupJob,
   registerMediaCloudBackupJob,
-} from "@/server/lib/cloud-backup-jobs";
+} from "@/server/modules/backup/lib/cloud-backup-jobs";
 
 export { pushCloudBackupJobToQueue } from "@/server/queue/cloud-backup-queue";
 

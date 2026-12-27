@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
-import { folderForMediaKind } from "@/lib/media-upload-kind";
-import type { MediaUploadKind } from "@/lib/media-upload-kind";
+import { folderForMediaKind } from "@/features/vehicles/lib/media-upload-kind";
+import type { MediaUploadKind } from "@/features/vehicles/lib/media-upload-kind";
 import { MEDIA_STAGING_PREFIX } from "@/server/media/staging";
 import { getLocalMediaRoot } from "@/server/media/local-paths";
 import type { MediaScope, MediaStorage, StoredMedia } from "./types";

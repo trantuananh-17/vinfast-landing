@@ -1,9 +1,9 @@
-import { VehiclePdpFeaturesForm } from "@/components/admin/vehicle-pdp-features-form";
-import { requireAdmin } from "@/lib/session";
-import { emptyPdpFeaturesPreset } from "@/lib/vehicle-pdp-features-presets";
+import { VehiclePdpFeaturesForm } from "@/features/admin/components/vehicle-pdp-features-form";
+import { requireAdmin } from "@/features/admin/lib/session";
+import { emptyPdpFeaturesPreset } from "@/features/vehicles/lib/vehicle-pdp-features-presets";
 import { db } from "@/server/db/client";
 import { vehicles } from "@/server/db/schema";
-import { loadVehiclePdpFeaturesAdmin } from "@/server/lib/vehicle-pdp-features-db";
+import { loadVehiclePdpFeaturesAdmin } from "@/server/modules/vehicle/repositories/vehicle-pdp-features.repository";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 

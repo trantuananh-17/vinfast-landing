@@ -2,9 +2,9 @@ import Link from "next/link";
 import {
   EntityContainer,
   EntityHeader,
-} from "@/components/admin/entity-components";
+} from "@/features/admin/components/entity-components";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireAuth } from "@/lib/session";
+import { requireAuth } from "@/features/admin/lib/session";
 
 const editorCards = [
   {

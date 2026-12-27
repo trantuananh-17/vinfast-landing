@@ -4,7 +4,7 @@ import {
   markCloudBackupCompleted,
   markCloudBackupProcessing,
   recordCloudBackupAttemptFailure,
-} from "@/server/lib/cloud-backup-jobs";
+} from "@/server/modules/backup/lib/cloud-backup-jobs";
 import { getRedisConnection, closeRedisConnection } from "@/server/queue/connection";
 import {
   QUEUE_CLOUD_BACKUP,

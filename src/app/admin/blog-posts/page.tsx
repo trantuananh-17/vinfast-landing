@@ -4,8 +4,8 @@ import Link from "next/link";
 import {
   EntityContainer,
   EntityHeader,
-} from "@/components/admin/entity-components";
-import { CursorPaginationBar } from "@/components/admin/cursor-pagination-bar";
+} from "@/features/admin/components/entity-components";
+import { CursorPaginationBar } from "@/features/admin/components/cursor-pagination-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,9 +16,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AdminTableSkeleton } from "@/components/admin/admin-table-skeleton";
-import { useAdminCursorList } from "@/hooks/use-admin-cursor-list";
-import { formatAdminDateTime } from "@/lib/format-admin-date";
+import { AdminTableSkeleton } from "@/features/admin/components/admin-table-skeleton";
+import { useAdminCursorList } from "@/features/admin/hooks/use-admin-cursor-list";
+import { formatAdminDateTime } from "@/features/admin/lib/format-admin-date";
 
 type Post = {
   id: string;

@@ -1,5 +1,5 @@
-import { PromoForm } from "@/components/admin/promo-form";
-import { requireAdmin } from "@/lib/session";
+import { PromoForm } from "@/features/admin/components/promo-form";
+import { requireAdmin } from "@/features/admin/lib/session";
 
 export default async function LandingPromoAdminPage() {
   await requireAdmin();
